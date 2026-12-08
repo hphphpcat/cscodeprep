@@ -1,13 +1,7 @@
-https://:project.pages.dev/*
+https://:subdomain.workers.dev/*
   X-Robots-Tag: noindex, nofollow
 
 /404.html
-  X-Robots-Tag: noindex, nofollow
-
-/content/*
-  X-Robots-Tag: noindex, nofollow
-
-/scripts/*
   X-Robots-Tag: noindex, nofollow
 
 /sitemap.xml

@@ -24,9 +24,6 @@
 /zh/companies.html /zh/companies/ 301
 /zh/companies/index.html /zh/companies/ 301
 
-# Feed & protection
+# Feed aliases
 /feed /sitemap.rss 301
 /rss.xml /sitemap.rss 301
-/scripts/* /404.html 404
-/content/* /404.html 404
-/README.md /404.html 404
