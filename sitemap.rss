@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>CSCodePrep — North America SWE &amp; MLE Interview Guides</title>
+    <link>https://cscodeprep.com/</link>
+    <atom:link href="https://cscodeprep.com/sitemap.rss" rel="self" type="application/rss+xml" />
+    <description>In-depth OA diagnostics, Virtual Onsite rubrics, OOD patterns, and distributed system design playbooks.</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 08 Dec 2026 20:57:59 GMT</lastBuildDate>
+    <item>
+      <title>Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search &amp; Sweep-Line Assignment</title>
+      <link>https://cscodeprep.com/guides/amazon-sde2-phone-screen-interview-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/amazon-sde2-phone-screen-interview-guide</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep &amp; Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation.</description>
+    </item>
+    <item>
+      <title>OpenAI &amp; Anthropic SWE Virtual Onsite Guide (2026/2027): Multi-Part Coding &amp; LLM/Messaging System Design</title>
+      <link>https://cscodeprep.com/guides/openai-anthropic-swe-vo-interview-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/openai-anthropic-swe-vo-interview-guide</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Side-by-side 2026/2027 engineering interview guide for OpenAI and Anthropic SWE roles: progressive 3–4 stage practical coding (1KB chunked KV serialization &amp; debounced stack-sample profiler) and deep-dive System Design (Slack large-channel read fan-out &amp; multi-tenant streaming LLM inference API).</description>
+    </item>
+    <item>
+      <title>Citadel &amp; Citadel Securities SWE Guide (2026/2027): HackerRank OA &amp; CoderPad NBBO Order Book VO</title>
+      <link>https://cscodeprep.com/guides/citadel-quant-swe-oa-coderpad-vo-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/citadel-quant-swe-oa-coderpad-vo-guide</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Technical breakdown of Citadel and Citadel Securities 2026/2027 Software Engineer interviews: 65-minute HackerRank OA algorithmic reductions (DSU palindrome orbits &amp; 10^9 coordinate compression sweep-line) and live CoderPad multi-exchange NBBO order book design.</description>
+    </item>
+    <item>
+      <title>TikTok CodeSignal OA Guide 2026/2027: 4 High-Frequency Questions &amp; 70-Minute Pacing Rubric</title>
+      <link>https://cscodeprep.com/guides/tiktok-oa-codesignal-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/tiktok-oa-codesignal-guide</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Complete engineering diagnostic for the 2026/2027 TikTok North America SWE &amp; MLE CodeSignal OA: why strong candidates stall at 480/600, optimal Q1→Q2→Q4→Q3 execution order, canonical cyclic digit hashing, O(10·N) modulo-K concatenation buckets, and rigid-body gravity simulation.</description>
+    </item>
+    <item>
+      <title>Amazon SDE Interview Process Guide (2026/2027): HackerRank OA, 4-Round VO Loop, OOD &amp; LP Rubric</title>
+      <link>https://cscodeprep.com/guides/amazon-sde-oa-vo-interview-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/amazon-sde-oa-vo-interview-guide</guid>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 GMT</pubDate>
+      <description>End-to-end preparation guide for Amazon North America SDE I (New Grad) and SDE II (L5) loops: HackerRank OA + Work Style Simulation traps, extensible Locker/Parking OOD, heap-based interval scheduling, and how Bar Raisers score Leadership Principles.</description>
+    </item>
+    <item>
+      <title>Palantir Interview Process Guide (2026/2027): HackerRank OA, Karat Screen, Decomposition &amp; Learning VO</title>
+      <link>https://cscodeprep.com/guides/palantir-interview-process-oa-vo-decomp</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/palantir-interview-process-oa-vo-decomp</guid>
+      <pubDate>Thu, 26 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Comprehensive 2026/2027 playbook for Palantir Software Engineer (SWE) and Forward Deployed Software Engineer (FDSE): HackerRank OA combinatorics &amp; paginated REST APIs, Karat timing discipline, plus how to ace Palantir&apos;s unique Decomposition and Learning Onsite rounds.</description>
+    </item>
+    <item>
+      <title>Uber SWE Interview Process Guide (2026/2027): CodeSignal OA, Graph Coding &amp; Surge Pricing System Design</title>
+      <link>https://cscodeprep.com/guides/uber-interview-process-oa-system-design</link>
+      <guid isPermaLink="true">https://cscodeprep.com/guides/uber-interview-process-oa-system-design</guid>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Deep-dive guide to Uber&apos;s 2026/2027 SWE &amp; Backend interview loop: CodeSignal screening expectations, multi-source graph &amp; Dijkstras live coding, and production architecture for real-time H3 geo-sharded dispatch &amp; surge pricing.</description>
+    </item>
+    <item>
+      <title>Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</title>
+      <link>https://cscodeprep.com/zh/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+      <description>基于北美社招 Amazon SDE II (L5) 真实技术电面（Technical Phone Screen）评分标准拆解：如何在 55 分钟（及面试官压缩时长突发场景）内稳拿 Dive Deep / Ownership 行为高分，并一次写对单调速率二分（Batch Drain Rate）与半开区间容量复用分配（Sweep-Line vs. Min-Heap Host Assignment）完整追问链。</description>
+    </item>
+    <item>
+      <title>OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</title>
+      <link>https://cscodeprep.com/zh/guides/openai-vo-slack-kvserialization-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/openai-vo-slack-kvserialization-guide</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <description>完整复盘 OpenAI VO 两个模块：System Design 轮「Design Slack」从核心组件、消息数据流到大频道 fan-out 读时扇出与数据库分片扩展，以及 Coding 轮「Key-Value Store」从 get/put/delete 到 JSON 序列化持久化、1KB 文件分片与 meta 索引、partial load 的工程演进。</description>
+    </item>
+    <item>
+      <title>Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</title>
+      <link>https://cscodeprep.com/zh/guides/snowflake-vo-kvstore-tree-quota-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/snowflake-vo-kvstore-tree-quota-guide</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>深度复盘 Snowflake Backend SDE 电面三轮：从基础 HashMap 起步升级为支持 begin/commit/rollback 且 O(1) 均摊的事务型 Key-Value Store，限高树的最少删除节点策略（节点删除后子节点上挂父节点），以及需做容量估算与回收策略权衡的配额管理服务（Quota Management Service）。</description>
+    </item>
+    <item>
+      <title>Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</title>
+      <link>https://cscodeprep.com/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <description>深度还原 Anthropic 高门槛 SDE 全流程面试（HM Code Review + 四轮 Virtual Onsite）：详解采样调用栈转生命周期事件流及连续 N 次防抖（Debounce）Follow-up 代码、多租户流式 LLM Inference API（连续批处理与 KV Cache 内存水位调度）、Snowflake 与双 Buffer 分布式 ID 取舍。</description>
+    </item>
+    <item>
+      <title>Stripe SDE 电面与 VO 真题拆解：发票对账（Invoice Reconciliation）三级瀑布优先级与手续费豁免</title>
+      <link>https://cscodeprep.com/zh/guides/stripe-vo-invoice-reconciliation-waterfall-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/stripe-vo-invoice-reconciliation-waterfall-guide</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>深度复盘 Stripe SDE 技术电面与 Virtual Onsite 经典多阶段真题 Invoice Reconciliation：涵盖逗号备注安全切分、整数美分无损运算、Memo ID → 等额账单 → 手续费容差 ±F 的三级严格瀑布匹配状态机，以及自测回归用例设计。</description>
+    </item>
+    <item>
+      <title>Citadel SWE CoderPad 与 VO 真题拆解：多交易所 BBO 与全市场 NBBO 订单簿引擎设计</title>
+      <link>https://cscodeprep.com/zh/guides/citadel-swe-vo-coderpad-nbbo-order-book-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/citadel-swe-vo-coderpad-nbbo-order-book-guide</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>深度还原 Citadel 软件工程（SWE）CoderPad 电面与 VO 核心交易系统真题：从只增模式 O(1) 多交易所 BBO / 全市场 NBBO 报价簿起步，平滑演进至支持撤单（Cancel）、改量与部分成交的价位聚合 + 懒删除双层极值堆完整 Python / C++ 实现。</description>
+    </item>
+    <item>
+      <title>Databricks 四轮 VO 复盘精讲：成本感知运输问题、MxN TicTacToe AI 与 AutoML 系统设计</title>
+      <link>https://cscodeprep.com/zh/guides/databricks-vo-transport-tictactoe-automl-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/databricks-vo-transport-tictactoe-automl-guide</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <description>完整复盘 Databricks 四轮 VO：算法轮 Transportation Problem 从 BFS 寻路到成本感知最短路的 Follow-up 演进、Coding 轮 MxN TicTacToe 类的落子与胜负判定及 AI 自动落子扩展、Behavioral 轮的 STAR 项目深挖，以及压轴 System Design 轮的黑盒 AutoML 服务架构。</description>
+    </item>
+    <item>
+      <title>TikTok 2026/2027 NG &amp; Intern CodeSignal OA 四道高频题精讲：挂点诊断与 70 分钟满分策略</title>
+      <link>https://cscodeprep.com/zh/guides/tiktok-oa-codesignal-four-questions-guide</link>
+      <guid isPermaLink="true">https://cscodeprep.com/zh/guides/tiktok-oa-codesignal-four-questions-guide</guid>
+      <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+      <description>从候选人高频挂点诊断与 CodeSignal GCA 600 分评分机制出发，完整拆解 TikTok 2026/2027 秋招与春招四道典型 OA 真题：滑动窗口波动阈值、循环数位等价对、二维重力连通块消除模拟，以及同余桶拼接整除计数 O(N) 实现。</description>
+    </item>
+  </channel>
+</rss>

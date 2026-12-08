@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep</title>
+    <meta name="description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/zh/companies/google-swe-loop/" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/companies/google-swe-loop/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/zh/companies/google-swe-loop/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/companies/google-swe-loop/" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep Engineering Interview Guides RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep" />
+    <meta property="og:description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
+    <meta property="og:url" content="https://cscodeprep.com/zh/companies/google-swe-loop/" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep" />
+    <meta name="twitter:description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Google 2026/2027 面试还会发纯白板/无自动补全编辑器吗？","acceptedAnswer":{"@type":"Answer","text":"Google 专用面试编辑器依然保持极简风格（无代码执行、无强 IDE 自动补全），强烈建议赛前用纯文本模式练习手写语法与边界追踪。"}},{"@type":"Question","name":"Meta 面试第二题没来得及写完还有希望通过吗？","acceptedAnswer":{"@type":"Answer","text":"极难。Meta 对 Coding 吞吐量要求极其刚性，标准节奏是前 15–17 分钟解决第一题（含 Dry Run），留足 20 分钟以上彻底完成第二题。"}},{"@type":"Question","name":"Google L4 考不考 System Design？","acceptedAnswer":{"@type":"Answer","text":"绝大多数 L3/L4 候选人以 3 轮 Coding + 1 轮 Googleyness 为主，L5（Senior）必考分布式 System Design。"}},{"@type":"Question","name":"可以针对 Google HC Rubric 或 Meta 40 分钟双题做 1v1 压测吗？","acceptedAnswer":{"@type":"Answer","text":"可以。预约后会严格按 45 分钟禁运行模式做双题计时演练，并逐项出具四维 Rubric 诊断反馈。"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+    <body>
+      <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/zh/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美 SWE / MLE 面试辅导与考纲实验室</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/zh/">首页</a></li>
+            <li><a href="/zh/coaching">1v1 辅导方案</a></li>
+            <li><a href="/zh/companies/" aria-current="page">大厂考纲</a></li>
+            <li><a href="/zh/guides/">真题与系统设计</a></li>
+            <li><a href="/zh/mentors">导师团队</a></li>
+            <li><a href="/zh/contact" class="nav-cta">预约模拟与咨询</a></li>
+            <li><a href="/companies/google-swe-loop/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+      <main id="content">
+        <section class="page-banner">
+          <div class="container">
+            <div class="breadcrumb"><a href="/zh/">首页</a> / <a href="/zh/companies/">大厂考纲</a> / <span>GOOGLE</span></div>
+            <h1>Google &amp; Meta 2026/2027 SWE 全流程考纲与评分 Rubric 中心</h1>
+            <p>Google 看重“从模糊开放题推导最优算法与清晰代码抽象”，Meta 看重“40 分钟无运行环境下连解两道变体题并主动 Dry Run”。一页打通两大顶级大厂的 Hiring Committee 过关密码。</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">GOOGLE LOOP MATRIX</p>
+                <h2>Google (L3–L5) vs. Meta (E3–E5) 核心考核对照</h2>
+                <p class="section-sub">精准区分两家风格差异，避免把背模板习惯带错考场。</p>
+              </div>
+              <a class="btn btn-primary" href="/zh/contact">预约针对性 Mock 模拟</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>考核阶段</th>
+                    <th>时长与形式</th>
+                    <th>核心评分重点</th>
+                    <th>常见失分点</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Google · 电话面 + 3 轮 Coding VO</strong></td><td>45 分钟 1 道开放式深挖题（支持多级 Follow-up）</td><td>图论（最短路/拓扑/双向 BFS）、区间/扫描线、树与动态规划、代码模块化</td><td>直接背现成套路忽略题意澄清，或代码写完不做复杂度/边界分析</td></tr>
+                  <tr><td><strong>Google · System Design (L5+) &amp; Googleyness</strong></td><td>45m 分布式架构 + 45m 行为面</td><td>倒排索引分片、一致性哈希、大规模批流检索与包容协作案例</td><td>忽视超大规模数据倾斜与热点 Shard 治理</td></tr>
+                  <tr><td><strong>Meta · 电面 + 2 轮 Coding VO</strong></td><td>45 分钟（禁用 Run 按钮）连写 2 题</td><td>原题加空间/规模约束（如 O(1) 空间 LCA、极度不均衡稀疏向量点积）</td><td>第一题超时写不完第二题；写完不做逐行指针 Dry Run 被考官抓 Bug</td></tr>
+                  <tr><td><strong>Meta · Product/Infra Design &amp; PE Track</strong></td><td>45 分钟架构/Linux 排障</td><td>高吞吐 Feed/消息存储权衡；PE 岗考察流式大文件处理与 USE Linux 排障</td><td>PE 编码一次性 <code>readlines()</code> 爆内存；排障无分层逻辑瞎猜</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">CALIBRATION RUBRICS</p>
+                <h2>关键高分评分标准</h2>
+              </div>
+            </div>
+            <div class="grid-3">
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 01</span>
+                  <h3>Google HC 最看重“无提示推进（Low Hint）”</h3>
+                  <p>写代码前先用 2 分钟把暴力解与最优解的复杂度边界讲透；遇到 Follow-up 时主动拆分子问题，把考官变成合作者而非提示机。</p>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 02</span>
+                  <h3>Meta Verification 维度决定 Strong Hire</h3>
+                  <p>禁用运行环境下，写完代码必须亲自挑 1 个常规例 + 1 个边界例逐行口述变量变化，自己抓出 Off-by-one 反而加分。</p>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 03</span>
+                  <h3>提前练熟 O(1) 空间与流式变体</h3>
+                  <p>Meta 极爱在经典题上砍掉 HashMap 空间预算或改大文件流式输入，平时刷题务必同时掌握空间压缩版。</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">PLAYBOOKS &amp; GUIDES</p>
+                <h2>配套深度真题与系统设计文章</h2>
+              </div>
+            </div>
+            <div class="grid-2">
+              <article class="card">
+                <div>
+                  <span class="card-kicker">Google</span>
+                  <h3><a href="/zh/guides/google-graph-distributed-search-guide">Google L4/L5 图论与分布式搜索面试全景指南：从双向 BFS 到倒排索引分片</a></h3>
+                  <p>系统拆解 Google L4/L5 面试中最常出现的两类高区分度考核：复杂图论建模（状态扩展 Dijkstra、双向 BFS、动态连通性）与大规模分布式倒排搜索的尾延迟控制。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-11-23</span>
+                  <a class="link-accent" href="/zh/guides/google-graph-distributed-search-guide">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">Meta / E3–E5 SWE &amp; PE</span>
+                  <h3><a href="/zh/guides/meta-swe-pe-oa-vo-rubric-guide">Meta SWE / Production Engineer 2026/2027 电面与 VO 全攻略：40 分钟双题 Rubric 与变体挂点诊断</a></h3>
+                  <p>深度拆解 Meta（Facebook）2026/2027 北美 E3/E4/E5 SWE 与 Production Engineer（PE）面试官真实评分 Rubric：剖析“40 分钟禁用运行按钮连写两道变体题”的速度陷阱、无父指针 vs 有父指针 O(1) 空间 LCA、流式大文件解析与 Linux 排障高频追问。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-11-26</span>
+                  <a class="link-accent" href="/zh/guides/meta-swe-pe-oa-vo-rubric-guide">阅读全文 →</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">FAQ</p>
+                <h2>高频备考疑问</h2>
+              </div>
+            </div>
+            <div class="faq-list">
+              <div class="faq-item"><h3>Google 2026/2027 面试还会发纯白板/无自动补全编辑器吗？</h3><p>Google 专用面试编辑器依然保持极简风格（无代码执行、无强 IDE 自动补全），强烈建议赛前用纯文本模式练习手写语法与边界追踪。</p></div>
+              <div class="faq-item"><h3>Meta 面试第二题没来得及写完还有希望通过吗？</h3><p>极难。Meta 对 Coding 吞吐量要求极其刚性，标准节奏是前 15–17 分钟解决第一题（含 Dry Run），留足 20 分钟以上彻底完成第二题。</p></div>
+              <div class="faq-item"><h3>Google L4 考不考 System Design？</h3><p>绝大多数 L3/L4 候选人以 3 轮 Coding + 1 轮 Googleyness 为主，L5（Senior）必考分布式 System Design。</p></div>
+              <div class="faq-item"><h3>可以针对 Google HC Rubric 或 Meta 40 分钟双题做 1v1 压测吗？</h3><p>可以。预约后会严格按 45 分钟禁运行模式做双题计时演练，并逐项出具四维 Rubric 诊断反馈。</p></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/zh/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 380px; font-size: 0.88rem;">
+              专注北美科技公司 SWE / MLE / Quant 岗位的 1v1 Mock 面试辅导、OA 考纲拆解与分布式系统设计训练营。
+            </p>
+          </div>
+          <div>
+            <h4>导航</h4>
+            <ul class="footer-links">
+              <li><a href="/zh/">中文首页</a></li>
+              <li><a href="/zh/coaching">1v1 辅导方案</a></li>
+              <li><a href="/zh/companies/">大厂面试考纲中心</a></li>
+              <li><a href="/zh/guides/">工程真题与系统设计</a></li>
+              <li><a href="/zh/mentors">资深工程师导师</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>预约与联系</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/zh/contact#wechat">扫码添加排期顾问</a></li>
+              <li>覆盖时区：US PST / EST · UK · APAC</li>
+              <li>语言切换：<a href="/companies/google-swe-loop/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>North America Technical Interview Coaching &amp; Rubric Lab</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

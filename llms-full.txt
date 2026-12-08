@@ -1,0 +1,3834 @@
+# CSCodePrep — Full Engineering & Interview Rubric Corpus
+---
+Source: https://cscodeprep.com
+---
+Contact: shy991207@gmail.com
+---
+
+---
+## Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search & Sweep-Line Assignment
+URL: https://cscodeprep.com/guides/amazon-sde2-phone-screen-interview-guide
+Date: 2026-12-07
+
+## 1. Anatomy of an Amazon L5 Phone Screen: Why Strong Coders Still Get Down-Leveled
+
+For experienced engineers interviewing across Seattle, Bellevue, Bay Area, Austin, and New York, the **Amazon SDE II (L5) Technical Phone Screen** acts as a high-signal calibration gate before the team invests four senior engineers in a full Virtual Onsite Loop.
+
+Candidates who treat the phone screen as a casual warm-up usually stumble on one of three hidden rubric traps:
+
+| Evaluation Gate | Clock Budget | Strong L5 Inclined Signal | Common L4 / Not-Inclined Trap |
+| --- | --- | --- | --- |
+| **Gate 1: Leadership Principles** | 18–22 mins (2 LPs × 3 drill-down layers) | Hypothesis-driven root-cause analysis + durable prevention **Mechanism** + hard delta metrics | Spending 5 minutes on project background, saying *"we decided"*, or stopping at a one-off patch |
+| **Gate 2: Progressive Live Coding** | 28–32 mins (no code execution) | Clarifying `[start, end)` vs. `[start, end]` in 60s, clean primary solution, seamless follow-up extension | Consuming 25 minutes on Part 1 sorting and leaving heap slot-assignment or scale follow-ups unfinished |
+| **Gate 3: Compressed-Clock Resilience** | Occasional 35-min window (on-call delay) | Compressing initial STAR narrative to 90 seconds and running 3 boundary dry-run cases unprompted | Reciting rehearsed 6-minute monologues and starving your own coding window |
+
+---
+
+## 2. Winning the First 20 Minutes: High-Frequency L5 LP Probes
+
+Phone-screen interviewers are assigned 1–2 specific Leadership Principles — overwhelmingly **`Dive Deep` + `Ownership`** paired with **`Invent and Simplify` + `Deliver Results`**. Structure each story around a **2-minute headline-first spine** so the interviewer's follow-ups pull out your strongest technical decisions:
+
+1. **Non-Obvious Root-Cause Triage (`Dive Deep` + `Ownership`)**
+   - **Prompt Archetype**: *"Tell me about a time you tracked down a subtle production degradation or data corruption where surface symptoms were misleading."*
+   - **L5 Execution**: Open with the blast radius and final SLA recovery in one sentence. Next, walk through **two competing hypotheses you tested and falsified** using concrete signals (e.g., flamegraphs, lock-contention counters, shard skew histograms). Close with the **systemic Mechanism** you instituted (canary regression gate, backpressure circuit breaker) so that entire class of failure could never recur.
+2. **Workflow / Architectural Simplification & Failure Ownership (`Invent & Simplify` / `Earn Trust`)**
+   - **Prompt Archetype**: *"Describe a legacy bottleneck you simplified without being asked, or a technical bet you owned that missed the mark."*
+   - **L5 Execution**: Quantify exact engineering leverage (e.g., cutting deployment verification from 4 hours to 18 minutes across 30 engineers, or reducing DynamoDB write amplification by 62%). When discussing a setback, own your flawed assumption directly in the first 20 seconds, detail the containment plan, and highlight the design review checklist it produced.
+
+---
+
+## 3. Coding Archetype 1: Schedule Conflict → Peak Capacity → Exact Host Assignment
+
+Amazon frequently wraps interval scheduling inside AWS compute reservations, fulfillment dock slotting, or calendar conflict services, escalating across three stages:
+
+1. **Part A (Fast Overlap Check)**: Lock down endpoint semantics first — *"If Job A finishes at `t = 30` and Job B starts at `t = 30`, can the same host run Job B immediately?"* Under standard half-open `[start, end)` semantics, sort by `start` and flag conflict iff `curr_start < prev_end`.
+2. **Part B (Peak Fleet Count via Sweep Line)**: Emit `(start, +1)` and `(end, -1)`. Because `end == next_start` frees capacity before acquiring it, `-1` **must sort before `+1`** at identical timestamps.
+3. **Part C (L5 Follow-Up — Exact Worker/Room ID Mapping)**: Sweep line loses individual host identities. Switching to a **min-heap of `(free_timestamp, host_id)`** answers both minimum fleet size *and* the exact host assignment per request in `O(N log N)` time.
+
+```python
+import heapq
+from typing import List, Tuple
+
+
+def has_overlap(intervals: List[Tuple[int, int]]) -> bool:
+    """Part A: O(N log N) conflict check for half-open [start, end) windows."""
+    if len(intervals) < 2:
+        return False
+    ordered = sorted(intervals, key=lambda x: x[0])
+    for i in range(1, len(ordered)):
+        if ordered[i][0] < ordered[i - 1][1]:
+            return True
+    return False
+
+
+def peak_concurrency_sweep(intervals: List[Tuple[int, int]]) -> int:
+    """Part B: Sweep-line peak capacity; (-1) sorts before (+1) on exact endpoint ties."""
+    events: List[Tuple[int, int]] = []
+    for start, end in intervals:
+        if start < end:
+            events.append((start, 1))
+            events.append((end, -1))
+
+    events.sort()
+    running = peak = 0
+    for _, delta in events:
+        running += delta
+        if running > peak:
+            peak = running
+    return peak
+
+
+def allocate_worker_hosts(
+    intervals: List[Tuple[int, int]],
+) -> Tuple[int, List[int]]:
+    """
+    Part C (L5 Extension): Returns (total_hosts_needed, host_id_for_each_input_index).
+    Time: O(N log N) | Auxiliary Space: O(N).
+    """
+    n = len(intervals)
+    if n == 0:
+        return 0, []
+
+    indexed = sorted(enumerate(intervals), key=lambda item: item[1][0])
+    busy_hosts: List[Tuple[int, int]] = []  # (free_at_time, host_id)
+    assigned_host = [-1] * n
+    fleet_size = 0
+
+    for orig_idx, (start, end) in indexed:
+        if busy_hosts and busy_hosts[0][0] <= start:
+            _, hid = heapq.heappop(busy_hosts)
+        else:
+            hid = fleet_size
+            fleet_size += 1
+
+        assigned_host[orig_idx] = hid
+        heapq.heappush(busy_hosts, (end, hid))
+
+    return fleet_size, assigned_host
+```
+
+---
+
+## 4. Coding Archetype 2: Answer-Space Binary Search (Minimum Batch Drain Rate)
+
+Another staple L5 phone-screen problem models **SQS shard backlog draining or fulfillment conveyor pacing** (isomorphic to monotonic rate search): given `N` independent backlog queues `batches[i]`, a worker processes at most `rate` items from a single queue per hour (idling the remainder of that hour if the queue empties early). Find the **minimum integer `rate`** needed to drain all queues within `sla_hours`.
+
+### Three Rubric Details Interviewers Listen For
+
+1. **Upfront Infeasibility Guard**: Since each non-empty queue consumes at least 1 hour regardless of throughput, `sla_hours < count(non_empty)` is physically impossible — return `-1` in `O(1)`.
+2. **Explicit Monotonicity Proof**: Total hours `H(rate) = sum(ceil(b / rate))` is monotonically non-increasing with `rate`, partitioning `[1, max(batches)]` cleanly into `[False*, True*]`.
+3. **Overflow-Safe Integer Ceiling**: Avoid floating-point `math.ceil(b / rate)` (IEEE-754 precision loss above `2^53`) and prefer `1 + (b - 1) // rate` (which also avoids `b + rate` signed 32-bit overflow when ported to C++ or Java).
+
+```python
+from typing import List
+
+
+def min_hourly_drain_rate(batches: List[int], sla_hours: int) -> int:
+    """
+    Computes the minimum per-hour per-queue drain rate to clear all backlogs within sla_hours.
+    Returns -1 if sla_hours is smaller than the number of non-empty queues.
+    Time: O(N * log(max(batches))) | Auxiliary Space: O(1).
+    """
+    active = [b for b in batches if b > 0]
+    if not active:
+        return 0
+    if sla_hours < len(active):
+        return -1
+
+    lo, hi = 1, max(active)
+    if sla_hours == len(active):
+        return hi
+
+    def meets_sla(rate: int) -> bool:
+        hours_needed = 0
+        for items in active:
+            hours_needed += (items - 1) // rate + 1
+            if hours_needed > sla_hours:
+                return False
+        return True
+
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if meets_sla(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+
+    return lo
+```
+
+---
+
+## 5. The Final 4-Minute No-Compiler Verification Checklist
+
+Before handing control back to your interviewer on Chime:
+1. **Degenerate Single-Queue Trace**: Walk `batches = [9], sla_hours = 1` (`-> 9`) and `batches = [9], sla_hours = 9` (`-> 1`) to confirm `lo < hi` terminates without off-by-one loops.
+2. **Boundary Tie Trace**: Walk `intervals = [(10, 20), (20, 35)]` and highlight `busy_hosts[0][0] <= start` reusing Host `0`.
+3. **Precise Complexity Callout**: Explicitly state `M = max(batches)` when reporting `O(N log M)` time and `O(1)` auxiliary space so you never conflate value-domain binary search with `O(N log N)` comparison sorting.
+
+---
+## OpenAI & Anthropic SWE Virtual Onsite Guide (2026/2027): Multi-Part Coding & LLM/Messaging System Design
+URL: https://cscodeprep.com/guides/openai-anthropic-swe-vo-interview-guide
+Date: 2026-12-05
+
+## 1. How Frontier AI Labs Evaluate SWEs Differently from Big Tech
+
+OpenAI and Anthropic hire general Backend, Infrastructure, and Product Systems engineers who may not train foundation models daily, yet operate under extreme throughput and reliability constraints:
+
+| Dimension | Traditional FAANG Loop | OpenAI & Anthropic Loop (2026/2027) |
+| --- | --- | --- |
+| **Coding Format** | 1–2 isolated algorithm puzzles, often without running code | Single **3-to-4 stage real-world component** executed with live unit tests in CoderPad / IDE |
+| **Primary Coding Signal** | Optimal asymptotic trick | Clean state modularity, binary/length-prefixed serialization edge cases, concurrency & testing rigor |
+| **System Design Style** | Broad 6-box overview across 45 mins | Rapid 5-minute skeleton followed by **40 minutes of relentless failure-mode & bottleneck probing** |
+
+---
+
+## 2. OpenAI Coding Deep Dive: KV Store with 1KB File Chunking & Partial Load
+
+### Progressive Prompt Evolution
+
+- **Part 1**: In-memory `put(key, val)`, `get(key)`, `delete(key)`.
+- **Part 2**: Persist and restore arbitrary keys/values (containing newlines, quotes, colons) to disk without delimiter injection bugs — **length-prefixed framing (`<len>:<bytes>`)** beats ad-hoc CSV splitting every time.
+- **Part 3 & 4**: The underlying blob filesystem strictly rejects any file larger than **`MAX_CHUNK_BYTES = 1024`**, and startup `restore()` cannot eagerly load gigabytes of cold values into RAM.
+
+### Clean Chunked Index Architecture
+
+```python
+from dataclasses import dataclass
+import json
+from typing import Dict, List, Optional
+
+
+@dataclass
+class SliceRef:
+    chunk_id: int
+    offset: int
+    length: int
+
+
+class VirtualChunkDisk:
+    """Simulates a storage backend where each file is strictly <= max_bytes."""
+
+    def __init__(self, max_bytes: int = 1024) -> None:
+        self.max_bytes = max_bytes
+        self.files: Dict[str, bytes] = {}
+
+    def write(self, name: str, payload: bytes) -> None:
+        if len(payload) > self.max_bytes:
+            raise ValueError(f"Chunk {name} exceeds {self.max_bytes} bytes")
+        self.files[name] = payload
+
+    def read(self, name: str) -> bytes:
+        return self.files[name]
+
+
+class ChunkedKVStore:
+    def __init__(self, disk: VirtualChunkDisk, chunk_limit: int = 1024) -> None:
+        self.disk = disk
+        self.chunk_limit = chunk_limit
+        self._mem: Dict[str, str] = {}
+        self._index: Dict[str, List[SliceRef]] = {}
+
+    def put(self, key: str, value: str) -> None:
+        self._mem[key] = value
+
+    def delete(self, key: str) -> None:
+        self._mem.pop(key, None)
+        self._index.pop(key, None)
+
+    def flush(self) -> None:
+        """Splits serialized values across <=1KB data chunks and writes a compact manifest."""
+        self._index.clear()
+        chunk_id = 0
+        buf = bytearray()
+
+        def seal_current_chunk() -> None:
+            nonlocal chunk_id, buf
+            if buf:
+                self.disk.write(f"data_{chunk_id}.bin", bytes(buf))
+                chunk_id += 1
+                buf = bytearray()
+
+        for key, val in self._mem.items():
+            raw = val.encode("utf-8")
+            cursor = 0
+            refs: List[SliceRef] = []
+            while cursor < len(raw) or (len(raw) == 0 and not refs):
+                space = self.chunk_limit - len(buf)
+                if space == 0:
+                    seal_current_chunk()
+                    space = self.chunk_limit
+                take = min(space, len(raw) - cursor)
+                start_off = len(buf)
+                buf.extend(raw[cursor : cursor + take])
+                refs.append(SliceRef(chunk_id, start_off, take))
+                cursor += take
+                if len(buf) == self.chunk_limit and cursor < len(raw):
+                    seal_current_chunk()
+            self._index[key] = refs
+
+        seal_current_chunk()
+        # Persist compact key -> slice list index (can also be sharded if keyspace grows)
+        manifest = {
+            k: [[r.chunk_id, r.offset, r.length] for r in refs]
+            for k, refs in self._index.items()
+        }
+        self.disk.write("meta_index.json", json.dumps(manifest).encode("utf-8"))
+
+    def load_index_only(self) -> None:
+        """O(keys) fast startup without reading cold data chunks."""
+        self._mem.clear()
+        raw_meta = json.loads(self.disk.read("meta_index.json").decode("utf-8"))
+        self._index = {
+            k: [SliceRef(cid, off, ln) for cid, off, ln in items]
+            for k, items in raw_meta.items()
+        }
+
+    def get(self, key: str) -> Optional[str]:
+        if key in self._mem:
+            return self._mem[key]
+        refs = self._index.get(key)
+        if refs is None:
+            return None
+        out = bytearray()
+        for ref in refs:
+            chunk = self.disk.read(f"data_{ref.chunk_id}.bin")
+            out.extend(chunk[ref.offset : ref.offset + ref.length])
+        val = out.decode("utf-8")
+        self._mem[key] = val
+        return val
+```
+
+---
+
+## 3. Anthropic Coding & System Design Highlights
+
+1. **Sampling Stack Profiler → Debounced Start/End Events**: Given periodic call-stack snapshots `(timestamp, ["main", "handle_req", "parse"])`, emit `[START]` / `[END]` transitions by finding the **Longest Common Prefix (LCP)** between consecutive stack snapshots; when Part 2 adds *"only emit functions appearing in >= N consecutive samples"*, maintain `pending_counts` per stack depth and pop in strict **LIFO reverse order** when frames exit.
+2. **Multi-Tenant Streaming LLM Inference API**:
+   - **Gateway & Token-Aware Rate Limiting**: Standard request-per-second limiters fail because a 64k-context prompt consumes 200x more GPU HBM than a 200-token prompt — reserve **estimated input + max_output tokens** upfront and reconcile actual usage upon `[DONE]`.
+   - **Continuous Iteration-Level Batching & Prefix KV Caching**: Route same-organization system prompts via **consistent hashing with bounded load** to maximize GPU KV-cache prefix hits while avoiding single-worker hot spots.
+
+---
+## Citadel & Citadel Securities SWE Guide (2026/2027): HackerRank OA & CoderPad NBBO Order Book VO
+URL: https://cscodeprep.com/guides/citadel-quant-swe-oa-coderpad-vo-guide
+Date: 2026-12-02
+
+## 1. Citadel vs. Big Tech SWE Interviews: What Actually Changes
+
+At Citadel and Citadel Securities (Chicago, New York, Miami, London), SWE interviews test **mechanical sympathy, exact asymptotic bounds, and clean state invariants under rapid updates**:
+
+| Stage | Format | Key Differences vs. Standard FAANG |
+| --- | --- | --- |
+| **HackerRank OA** | 65–75 mins (2 Hard-leaning Qs) | Tight runtime limits; 64-bit integer arithmetic and `O(N log N)` / `O(N α(N))` required to clear hidden stress tests |
+| **CoderPad Technical Screen** | 45–60 mins | Multi-part stateful class design with live `assert` execution; interviewers inspect memory overhead & data locality |
+| **Virtual Onsite (3–4 Rounds)** | Algorithms + Low-Latency Design + Systems Internals | Deep follow-ups on CPU cache lines, hash-table probing vs. flat arrays, lock contention, and network packet batching |
+
+---
+
+## 2. HackerRank OA Core Pattern: 10^9 Coordinate-Compressed Sweep-Line
+
+A recurring Citadel OA archetype asks: *"Given `N <= 2·10^5` active liquidity or compute reservations `[start_day, end_day, weight]` over a horizon `[1, 10^9]`, compute the maximum concurrent weight (or total days where active count >= K)."*
+
+Allocating a difference array of size `10^9` immediately triggers `MemoryError`. Instead, emit `+weight` at `start_day` and `-weight` at `end_day + 1`, sort unique event coordinates, and sweep across compressed intervals `[x_i, x_{i+1} - 1]`:
+
+```python
+from collections import defaultdict
+from typing import List, Tuple
+
+
+def sweep_compressed_horizon(
+    intervals: List[Tuple[int, int, int]], min_weight_threshold: int
+) -> Tuple[int, int]:
+    """
+    intervals: list of (start_inclusive, end_inclusive, weight) with 1 <= l <= r <= 10^9.
+    Returns (peak_weight, total_days_meeting_threshold).
+    """
+    deltas = defaultdict(int)
+    for left, right, w in intervals:
+        deltas[left] += w
+        deltas[right + 1] -= w
+
+    coords = sorted(deltas.keys())
+    running = 0
+    peak = 0
+    qualifying_days = 0
+
+    for idx in range(len(coords) - 1):
+        pos = coords[idx]
+        next_pos = coords[idx + 1]
+        running += deltas[pos]
+        if running > peak:
+            peak = running
+        if running >= min_weight_threshold:
+            qualifying_days += next_pos - pos
+
+    return peak, qualifying_days
+```
+
+---
+
+## 3. CoderPad VO Flagship: Multi-Exchange BBO & Consolidated NBBO Engine
+
+### Problem Progression in Live CoderPad
+
+1. **Part 1**: Receive quote updates `(exchange_id, bid_price, bid_size, ask_price, ask_size)` representing the latest Top-of-Book for `exchange_id`. Query `get_exchange_bbo(exchange_id)` in `O(1)`.
+2. **Part 2**: Query **National Best Bid and Offer (NBBO)** across all exchanges:
+   - **National Best Bid**: Highest `bid_price` across all active exchanges, plus the **sum of `bid_size`** across all exchanges tied at that exact best bid price.
+   - **National Best Ask**: Lowest `ask_price` across all active exchanges, plus the **sum of `ask_size`** across all exchanges tied at that exact best ask price.
+3. **Part 3 Follow-Up**: Handle quote withdrawals (`size == 0`) and thousands of updates per millisecond without `O(M)` linear scans on every NBBO read.
+
+### Production-Grade Implementation: Price-Aggregated Maps + Lazy Heaps
+
+By tracking `exchange_quotes[exchange]` alongside `bid_level_size[price]` and a lazy max-heap of bid prices (min-heap for asks), every quote replacement decrements the old price level's total size in `O(1)`, increments the new price level in `O(1)`, and evicts zero-size stale prices lazily from the heap top:
+
+```python
+from collections import defaultdict
+import heapq
+from typing import Dict, Optional, Tuple
+
+
+class NBBOOrderBook:
+    def __init__(self) -> None:
+        # exchange -> (bid_px, bid_sz, ask_px, ask_sz)
+        self._exch: Dict[str, Tuple[int, int, int, int]] = {}
+        self._bid_totals: Dict[int, int] = defaultdict(int)
+        self._ask_totals: Dict[int, int] = defaultdict(int)
+        self._bid_heap: List[int] = []  # store -price for max-heap
+        self._ask_heap: List[int] = []  # store +price for min-heap
+
+    def on_quote(
+        self, exchange: str, bid_px: int, bid_sz: int, ask_px: int, ask_sz: int
+    ) -> None:
+        if exchange in self._exch:
+            old_bpx, old_bsz, old_apx, old_asz = self._exch[exchange]
+            if old_bsz > 0:
+                self._bid_totals[old_bpx] -= old_bsz
+            if old_asz > 0:
+                self._ask_totals[old_apx] -= old_asz
+
+        self._exch[exchange] = (bid_px, bid_sz, ask_px, ask_sz)
+
+        if bid_sz > 0:
+            if self._bid_totals[bid_px] == 0:
+                heapq.heappush(self._bid_heap, -bid_px)
+            self._bid_totals[bid_px] += bid_sz
+
+        if ask_sz > 0:
+            if self._ask_totals[ask_px] == 0:
+                heapq.heappush(self._ask_heap, ask_px)
+            self._ask_totals[ask_px] += ask_sz
+
+    def get_exchange_bbo(self, exchange: str) -> Optional[Tuple[int, int, int, int]]:
+        return self._exch.get(exchange)
+
+    def get_nbbo(self) -> Tuple[Optional[Tuple[int, int]], Optional[Tuple[int, int]]]:
+        best_bid: Optional[Tuple[int, int]] = None
+        while self._bid_heap:
+            px = -self._bid_heap[0]
+            sz = self._bid_totals.get(px, 0)
+            if sz > 0:
+                best_bid = (px, sz)
+                break
+            heapq.heappop(self._bid_heap)
+
+        best_ask: Optional[Tuple[int, int]] = None
+        while self._ask_heap:
+            px = self._ask_heap[0]
+            sz = self._ask_totals.get(px, 0)
+            if sz > 0:
+                best_ask = (px, sz)
+                break
+            heapq.heappop(self._ask_heap)
+
+        return best_bid, best_ask
+```
+
+> **C++ Low-Latency Follow-Up Tip**: In C++ interviews, mention storing integer ticks (`int64_t` price in `1e-4` dollar units) instead of IEEE-754 `double` keys to eliminate floating-point hashing bugs (`0.1 + 0.2 != 0.3`).
+
+---
+## TikTok CodeSignal OA Guide 2026/2027: 4 High-Frequency Questions & 70-Minute Pacing Rubric
+URL: https://cscodeprep.com/guides/tiktok-oa-codesignal-guide
+Date: 2026-11-30
+
+## 1. Why Experienced Candidates Still Miss the 600/600 Cutoff on TikTok's OA
+
+Across the 2026–2027 New Grad, Intern, and L4/L5 hiring cycles in San Jose, Seattle, and New York, TikTok's online assessment follows the **70-minute, 4-problem CodeSignal GCA / custom assessment format**. Reviewing dozens of candidate post-mortems shows that sub-530 scores rarely come from unfamiliarity with algorithms — they come from **three predictable execution traps**:
+
+| Failure Pattern | What Happens During the 70-Min Clock | Score Impact | Corrective Strategy |
+| --- | --- | --- | --- |
+| **Q3 Simulation Sinkhole** | Spending 40+ minutes debugging off-by-one row/column indices on Q3 | Only 8 minutes left for Q4; naive `O(N^2)` solution hits TLE on hidden tests | Clear Q1+Q2 in 10 mins, **solve Q4 immediately**, then spend 25 calm minutes on Q3 |
+| **Q2 Leading-Zero Ambiguity** | Treating `"100"` shifted to `"010"` as integer `10` and matching it with 2-digit numbers | Fails 2–3 hidden corner-case suites | Keep fixed string length `D` and hash each string's lexicographically minimal rotation |
+| **Q4 Self-Pair Overcounting** | Counting `(i, i)` when matching remainder buckets for `concat(a[i], a[j]) % k == 0` | Passes sample tests where self-concat isn't divisible, fails all large hidden batches | Subtract `1` whenever `(a[i] * 10^len(a[i]) + a[i]) % k == 0` |
+
+---
+
+## 2. Q1 & Q2: 10-Minute Clean Templates
+
+### Problem 1: Bounded Strictly Monotonic Triplets
+
+Given an integer array `views` and a non-negative integer `limit`, return an array of length `len(views) - 2` where index `i` is `1` if `(views[i], views[i+1], views[i+2])` is strictly increasing or strictly decreasing **and** `abs(views[i+2] - views[i]) <= limit`, or `0` otherwise.
+
+```python
+from typing import List
+
+
+def bounded_monotonic_windows(views: List[int], limit: int) -> List[int]:
+    if len(views) < 3:
+        return []
+    out: List[int] = []
+    for i in range(len(views) - 2):
+        a, b, c = views[i], views[i + 1], views[i + 2]
+        is_strict = (a < b < c) or (a > b > c)
+        out.append(1 if (is_strict and abs(c - a) <= limit) else 0)
+    return out
+```
+
+### Problem 2: Cyclic Digit Shift Equivalent Pairs
+
+Given an array of positive integers `nums` (`len(nums) <= 10^5`, `nums[i] <= 10^9`), count pairs `(i, j)` with `i < j` such that `nums[i]` and `nums[j]` have the exact same number of decimal digits and `str(nums[j])` can be obtained by cyclically shifting `str(nums[i])`.
+
+Instead of generating a set per pair, compute the **canonical minimal rotation** of each decimal string in `O(D^2)` where `D <= 10`:
+
+```python
+from collections import Counter
+from typing import List
+
+
+def count_cyclic_pairs(nums: List[int]) -> int:
+    seen: Counter[str] = Counter()
+    pairs = 0
+    for num in nums:
+        s = str(num)
+        d = len(s)
+        doubled = s + s
+        canon = min(doubled[offset : offset + d] for offset in range(d))
+        pairs += seen[canon]
+        seen[canon] += 1
+    return pairs
+```
+
+---
+
+## 3. Q4 Priority Target: Decimal Concatenation Divisible by K
+
+Given positive integers `a` (`1 <= len(a) <= 10^5`, `1 <= a[i] <= 10^9`) and `k` (`1 <= k <= 10^5`), count ordered pairs `(i, j)` with `i != j` such that concatenating `a[i]` and `a[j]` in base 10 is divisible by `k`.
+
+### Modular Reduction in `O(10 · N)`
+
+If `a[j]` has `L` decimal digits (`1 <= L <= 10`), then:
+
+`(a[i] * 10^L + a[j]) % k == 0`  ⇔  `a[j] % k == (-a[i] * 10^L) % k`
+
+Group all elements by `(digit_length, val % k)` first, then sweep `a[i]` across all 10 possible right-hand lengths:
+
+```python
+from collections import defaultdict
+from typing import Dict, List
+
+
+def count_divisible_concat(a: List[int], k: int) -> int:
+    pow10 = [1] * 11
+    for d in range(1, 11):
+        pow10[d] = (pow10[d - 1] * 10) % k
+
+    buckets: List[Dict[int, int]] = [defaultdict(int) for _ in range(11)]
+    digit_lens = [0] * len(a)
+
+    for idx, val in enumerate(a):
+        d = len(str(val))
+        digit_lens[idx] = d
+        buckets[d][val % k] += 1
+
+    total = 0
+    for idx, val in enumerate(a):
+        left_rem = val % k
+        for d in range(1, 11):
+            if not buckets[d]:
+                continue
+            needed_right = (-left_rem * pow10[d]) % k
+            total += buckets[d].get(needed_right, 0)
+
+        # Exclude invalid self-pairing (i == j)
+        own_len = digit_lens[idx]
+        if (left_rem * pow10[own_len] + left_rem) % k == 0:
+            total -= 1
+
+    return total
+```
+
+---
+
+## 4. Q3 Clean Finish: Rigid Connected Figure & Obstacle Gravity
+
+Given an `R × C` board containing empty cells `'.'`, fixed obstacles `'*'`, and a single rigid figure made of `'#'` cells, determine the **minimum number of `'*'` obstacles that must be destroyed** so the rigid figure can fall all the way until its lowest cell touches row `R - 1`.
+
+### Diagnostic Insight
+
+Because the entire `'#'` figure translates downward as one rigid body without rotating, reaching the bottom row requires shifting every `'#'` cell down by exactly `shift = (R - 1) - max_row_of_figure`. Any `'*'` obstacle located at `(nr, c)` with `r < nr <= r + shift` beneath any figure cell `(r, c)` lies on the sweep trajectory and must be removed. Collecting swept obstacle coordinates in a `set` prevents double-counting when two `'#'` cells in the same column pass through the same `'*'`.
+
+```python
+from typing import List, Set, Tuple
+
+
+def min_obstacles_destroyed(board: List[List[str]]) -> int:
+    rows, cols = len(board), len(board[0])
+    figure_cells: List[Tuple[int, int]] = []
+    bottom_fig_row = -1
+
+    for r in range(rows):
+        for c in range(cols):
+            if board[r][c] == "#":
+                figure_cells.append((r, c))
+                if r > bottom_fig_row:
+                    bottom_fig_row = r
+
+    if bottom_fig_row == -1 or bottom_fig_row == rows - 1:
+        return 0
+
+    shift = (rows - 1) - bottom_fig_row
+    swept_obstacles: Set[Tuple[int, int]] = set()
+
+    for r, c in figure_cells:
+        end_r = min(rows - 1, r + shift)
+        for nr in range(r + 1, end_r + 1):
+            if board[nr][c] == "*":
+                swept_obstacles.add((nr, c))
+
+    return len(swept_obstacles)
+```
+
+---
+## Amazon SDE Interview Process Guide (2026/2027): HackerRank OA, 4-Round VO Loop, OOD & LP Rubric
+URL: https://cscodeprep.com/guides/amazon-sde-oa-vo-interview-guide
+Date: 2026-11-28
+
+## 1. Amazon 2026/2027 SDE Funnel & Bar Raiser Scoring Structure
+
+Whether you are interviewing for **SDE I (University Grad / Fungible SDE)** or **SDE II (L5)** in Seattle, Bellevue, Austin, or New York, Amazon evaluates technical depth and Leadership Principles with equal veto power:
+
+| Stage | Format & Duration | Core Evaluation Signals | Top Candidate Failure Mode |
+| --- | --- | --- | --- |
+| **Stage 1: Online Assessment** | 70m Coding (2 Qs) + Work Simulation + Work Style | Greedy/prefix-sum `O(N log N)` efficiency + LP alignment consistency | Treating the Work Style survey casually with neutral middle-of-the-road answers |
+| **VO Round 1: Coding + LP** | 25m LP + 30m Graphs / Trees / Sliding Window | Bug-free production syntax, complexity trade-offs, edge-case coverage | Jumping into BFS/DFS before clarifying disconnected components or cycles |
+| **VO Round 2: OOD / Maintainable Code** | 20m LP + 35m Object-Oriented Design | SOLID separation, Strategy pattern for policies, clean entity ownership | Dumping 200 lines of logic inside a single monolithic `ParkingLot` class |
+| **VO Round 3: Coding / Bar Raiser** | 25m Deep LP Probe + 30m Heap / Interval / DP | Ownership under ambiguity + optimal data structure selection | Using "we" instead of "I" during LP follow-ups; no quantified impact metrics |
+| **VO Round 4: System Design (L5+) / Coding (L4)** | L5: Distributed Architecture; L4: 3rd Algo/Design hybrid | Read/write QPS sizing, DynamoDB partition key design, DLQ retries | Proposing distributed transactions across microservices without idempotency keys |
+
+---
+
+## 2. OOD Round Deep Dive: Extensible Amazon Pickup Locker System
+
+When an interviewer gives a deliberately vague prompt like *"Design the software for an Amazon Hub Locker pickup station"*, spend the first 3 minutes locking down requirements:
+1. Package & compartment size tiers (`SMALL`, `MEDIUM`, `LARGE`) with **smallest-fit-first** allocation;
+2. One-time pickup token generation and expiration eviction;
+3. Separation between **allocation strategy** and **physical locker state** so cold-storage or VIP rules can be added without rewriting `LockerStation`.
+
+```python
+from abc import ABC, abstractmethod
+from collections import deque
+from enum import IntEnum
+from typing import Deque, Dict, Optional
+import secrets
+
+
+class SizeTier(IntEnum):
+    SMALL = 1
+    MEDIUM = 2
+    LARGE = 3
+
+
+class Package:
+    def __init__(self, package_id: str, size: SizeTier) -> None:
+        self.package_id = package_id
+        self.size = size
+
+
+class Compartment:
+    def __init__(self, comp_id: str, size: SizeTier) -> None:
+        self.comp_id = comp_id
+        self.size = size
+        self.current_package: Optional[Package] = None
+
+    def assign(self, pkg: Package) -> None:
+        self.current_package = pkg
+
+    def release(self) -> Optional[Package]:
+        pkg = self.current_package
+        self.current_package = None
+        return pkg
+
+
+class AllocationPolicy(ABC):
+    @abstractmethod
+    def acquire_compartment(
+        self, free_pools: Dict[SizeTier, Deque[Compartment]], required: SizeTier
+    ) -> Optional[Compartment]:
+        raise NotImplementedError
+
+
+class BestFitUpgradePolicy(AllocationPolicy):
+    """Allocates the smallest available compartment >= package size in O(1)."""
+
+    def acquire_compartment(
+        self, free_pools: Dict[SizeTier, Deque[Compartment]], required: SizeTier
+    ) -> Optional[Compartment]:
+        for tier in SizeTier:
+            if tier >= required and free_pools[tier]:
+                return free_pools[tier].popleft()
+        return None
+
+
+class Ticket:
+    def __init__(self, code: str, compartment: Compartment, expires_epoch: int) -> None:
+        self.code = code
+        self.compartment = compartment
+        self.expires_epoch = expires_epoch
+
+
+class LockerStation:
+    def __init__(self, policy: AllocationPolicy) -> None:
+        self._policy = policy
+        self._free_pools: Dict[SizeTier, Deque[Compartment]] = {
+            tier: deque() for tier in SizeTier
+        }
+        self._active_tickets: Dict[str, Ticket] = {}
+
+    def register_compartment(self, comp: Compartment) -> None:
+        self._free_pools[comp.size].append(comp)
+
+    def deposit_package(self, pkg: Package, now_epoch: int, ttl_sec: int = 259200) -> Optional[str]:
+        comp = self._policy.acquire_compartment(self._free_pools, pkg.size)
+        if comp is None:
+            return None
+        comp.assign(pkg)
+        code = secrets.token_hex(4).upper()
+        self._active_tickets[code] = Ticket(code, comp, now_epoch + ttl_sec)
+        return code
+
+    def pickup_by_code(self, code: str, now_epoch: int) -> Optional[Package]:
+        ticket = self._active_tickets.get(code)
+        if ticket is None or now_epoch > ticket.expires_epoch:
+            return None
+        del self._active_tickets[code]
+        pkg = ticket.compartment.release()
+        self._free_pools[ticket.compartment.size].append(ticket.compartment)
+        return pkg
+```
+
+---
+
+## 3. High-Frequency Coding Pattern: Peak Concurrent Rooms & Free-Slot Gaps
+
+Amazon frequently combines **Meeting Rooms II (min-heap)** and **Merge Intervals** into a single two-part VO problem: *"Compute the minimum fleet/room capacity needed, and also return all contiguous idle windows `[t1, t2]` where zero tasks are running."*
+
+```python
+import heapq
+from typing import List, Tuple
+
+
+def analyze_schedule(intervals: List[Tuple[int, int]]) -> Tuple[int, List[Tuple[int, int]]]:
+    if not intervals:
+        return 0, []
+
+    ordered = sorted(intervals, key=lambda x: (x[0], x[1]))
+    end_heap: List[int] = []
+    peak_rooms = 0
+
+    merged_start, merged_end = ordered[0]
+    idle_gaps: List[Tuple[int, int]] = []
+
+    for start, end in ordered:
+        # 1. Maintain active rooms via min-heap of end timestamps
+        while end_heap and end_heap[0] <= start:
+            heapq.heappop(end_heap)
+        heapq.heappush(end_heap, end)
+        if len(end_heap) > peak_rooms:
+            peak_rooms = len(end_heap)
+
+        # 2. Track merged busy span & extract strictly positive zero-load gaps
+        if start > merged_end:
+            idle_gaps.append((merged_end, start))
+            merged_start, merged_end = start, end
+        elif end > merged_end:
+            merged_end = end
+
+    return peak_rooms, idle_gaps
+```
+
+---
+
+## 4. Preparing Your 6-Story Leadership Principles Matrix
+
+Because all four interviewers debrief together in the post-loop huddle, repeating the same internship bug-fix story twice immediately signals shallow experience. Map **6 distinct technical stories** across Amazon's core LPs before loop day:
+- **Customer Obsession + Earn Trust**: Resolving a production pain point surfaced by user telemetry before stakeholders escalated.
+- **Ownership + Dive Deep**: Debugging a cross-service latency regression outside your immediate team's repo using flamegraphs or distributed traces.
+- **Bias for Action + Deliver Results**: Shipping a scoped MVP under a tight deadline with explicit rollback feature flags.
+- **Have Backbone; Disagree and Commit**: Backing an architectural objection with benchmark numbers, or committing 100% once the team chose an alternative path.
+
+---
+## Palantir Interview Process Guide (2026/2027): HackerRank OA, Karat Screen, Decomposition & Learning VO
+URL: https://cscodeprep.com/guides/palantir-interview-process-oa-vo-decomp
+Date: 2026-11-26
+
+## 1. Palantir SWE vs. FDSE 2026/2027 End-to-End Funnel
+
+Palantir recruits for two distinct engineering tracks in New York, Denver, Palo Alto, Washington D.C., and London. Understanding how each stage is scored prevents preparing the wrong skillset:
+
+| Stage | Format | What Evaluators Grade |
+| --- | --- | --- |
+| **1. HackerRank OA** | 75–90 mins (2–3 problems) | Modular combinatorics, REST API JSON aggregation, and graph dependency waves |
+| **2. Karat Technical Screen** | 60 mins (10m complexity Q&A + 45m 2–3 incremental coding tasks) | Completing **at least 2 full coding parts** with working output; clean helper functions |
+| **3. VO: Coding** | 45–60 mins | Graph traversal, intervals, or trie/string parsing with incremental requirement twists |
+| **4. VO: Decomposition (Decomp)** | 60 mins | Translating a messy real-world domain problem (hospital beds, supply chain delays, airline crew routing) into **entities, schemas, APIs, and bottleneck trade-offs** |
+| **5. VO: Learning** | 60 mins | Reading an unfamiliar multi-file spec or mini-library on the spot, debugging an issue, and implementing a new feature cleanly |
+| **6. Hiring Manager Round** | 45 mins | High-ownership past debugging stories + crisp alignment on **Why Palantir & Why SWE vs. FDSE** |
+
+---
+
+## 2. Signature Round 1: How to Structure Palantir's "Decomposition" Interview
+
+Candidates trained only on "Design Twitter at 1M QPS" often bomb Palantir's **Decomp** round by throwing Kafka and Redis shards at a problem before modeling the domain logic. Follow this 4-phase cadence:
+
+1. **Users, Decisions & Core Workflow (Minutes 0–8)**: Ask *who* uses the tool and *what high-stakes operational decision* they make (e.g., an airline dispatcher reassigning crews within 15 minutes of a storm cancellation).
+2. **Canonical Data Model & Invariants (Minutes 8–22)**: Sketch explicit entities, primary/foreign keys, temporal validity (`valid_from`, `valid_to`), and conflict constraints (e.g., FAA rest-hour invariants, optimistic concurrency `version_id` when two dispatchers edit the same flight).
+3. **Read/Write APIs & Algorithmic Hot Path (Minutes 22–42)**: Define concrete endpoints (`POST /reassignments/simulate`, `POST /reassignments/commit`) and zoom into the hardest computation (e.g., bipartite matching or shortest feasible crew swap graph).
+4. **Permissions & Failure Modes (Minutes 42–55)**: Palantir cares deeply about **row/column-level access control (ACL propagation)** and auditability when upstream data feeds arrive late or out of order.
+
+---
+
+## 3. Signature Round 2: Acing the "Learning" Interview
+
+In the **Learning** round, the interviewer hands you documentation or an existing codebase using an unfamiliar DSL, bit-packing protocol, or custom rule engine:
+- **Do not read silently for 15 minutes**: Narrate invariants out loud as you scan (*"Okay, `RuleNode.evaluate()` short-circuits on `UNKNOWN` states unless `strict=True`..."*).
+- **Validate mental models with a 30-second trace** before editing code.
+- Match the existing repository's error-handling idioms and immutability conventions rather than rewriting everything in your personal style.
+
+---
+
+## 4. High-Frequency OA & Coding Pattern: Wave-Ordered Dependency Startup (Kahn's DAG Levels)
+
+Palantir frequently tests service orchestration or pipeline execution order: *"Given `n` microservices and directed dependencies `prereq -> target`, group services into parallel startup waves; within each wave, sort service IDs lexicographically, and detect circular dependencies."*
+
+```python
+from collections import defaultdict, deque
+import heapq
+from typing import Dict, List, Tuple
+
+
+def compute_startup_waves(
+    services: List[str], edges: List[Tuple[str, str]]
+) -> List[List[str]]:
+    """
+    Returns ordered startup waves where all prerequisites of wave k complete in waves < k.
+    Returns [] if a dependency cycle prevents full initialization.
+    """
+    indegree: Dict[str, int] = {svc: 0 for svc in services}
+    adj: Dict[str, List[str]] = defaultdict(list)
+
+    for prereq, target in edges:
+        adj[prereq].append(target)
+        indegree[target] = indegree.get(target, 0) + 1
+
+    ready = [svc for svc, deg in indegree.items() if deg == 0]
+    heapq.heapify(ready)
+
+    waves: List[List[str]] = []
+    processed = 0
+
+    while ready:
+        current_wave: List[str] = []
+        next_ready: List[str] = []
+
+        while ready:
+            u = heapq.heappop(ready)
+            current_wave.append(u)
+            processed += 1
+            for v in adj[u]:
+                indegree[v] -= 1
+                if indegree[v] == 0:
+                    next_ready.append(v)
+
+        waves.append(current_wave)
+        for item in next_ready:
+            heapq.heappush(ready, item)
+
+    return waves if processed == len(indegree) else []
+```
+
+---
+## Uber SWE Interview Process Guide (2026/2027): CodeSignal OA, Graph Coding & Surge Pricing System Design
+URL: https://cscodeprep.com/guides/uber-interview-process-oa-system-design
+Date: 2026-11-24
+
+## 1. Uber SWE Interview Loop Breakdown (L4 vs. L5A)
+
+Uber's engineering bar emphasizes **real-time state mutation, concurrency safety, and geospatial/graph reasoning** far more than abstract brainteasers:
+
+| Interview Round | Duration | What Uber Interviewers Expect |
+| --- | --- | --- |
+| **Online Assessment / Phone Screen** | 60–70 mins | CodeSignal GCA (target 550+/600) or live CoderPad with executable unit tests (BFS with state bitmask, interval sweep, or rate limiter class) |
+| **VO Coding 1: Algorithms & Graphs** | 45–60 mins | Multi-source BFS, Dijkstra with dynamic edge weights, Union-Find, or topological dependency scheduling — code **must compile and pass asserts** |
+| **VO Coding 2: Low-Level / Concurrency** | 45–60 mins | Thread-safe task scheduler, delayed job queue with worker pool, or in-memory pub-sub broker |
+| **VO System Design (Critical for L5A)** | 60 mins | Real-time Ride Dispatch, Surge Pricing Engine, Eats ETA Prediction, or Distributed Payment Ledger |
+| **VO Behavioral / Manager Depth** | 45 mins | Past production architecture deep dive, incident post-mortem ownership, and cross-functional trade-offs |
+
+---
+
+## 2. System Design Flagship: Real-Time Dispatch & Surge Pricing Engine
+
+### Back-of-the-Envelope Scale Targets
+
+- **Active Drivers Sending GPS Pings**: `1.5M` concurrent drivers × `1 ping / 4s` ≈ **`375,000` write QPS** (peak `750k/s`).
+- **Rider Fare Quotes & Match Requests**: **`60,000` read/quote QPS**, **`15,000` trip creation QPS**.
+- **Latency SLA**: Driver location update ingestion `< 150ms`; Fare quote + H3 surge lookup `P99 < 80ms`.
+
+### Why H3 Hexagons Beat Geohash Rectangles for Dispatch
+
+Standard rectangular Geohashes suffer from unequal distances between diagonal vs. cardinal neighbors and sudden distortion near latitude bands. **Uber H3** partitions the globe into hierarchical hexagons (e.g., Resolution 8 ≈ `0.74 km²` for surge pricing; Resolution 9 ≈ `0.1 km²` for street-level pickup):
+1. Every hexagon has **6 equidistant neighbors**, making `kRing(cell_id, k=1)` expansion uniform in every direction;
+2. Driver GPS pings map to `h3_index = latLngToCell(lat, lng, res=9)` in `O(1)` CPU arithmetic without spatial index tree locks;
+3. Partitioning Kafka topics and sharded in-memory Location Stores by **coarse H3 parent cell (Resolution 5 / Metro ID)** keeps 99% of nearby driver lookups inside a single shard.
+
+---
+
+## 3. Eliminating Boundary Thrashing & Locking Fare Quotes
+
+Interviewers always probe two production failure modes:
+
+1. **Spatial Cliff & Price Thrashing**: If Cell A has `30` riders / `3` drivers (`2.2x` surge) while adjacent Cell B (`50` meters across the street) has `2` riders / `10` drivers (`1.0x`), riders walk across the street and cause violent oscillation.
+   - **Solution**: Compute raw supply/demand counts in 30-second Flink tumbling/hopping windows per H3 cell, then apply a **spatial kernel smoothing filter** over the center cell (`weight = 0.5`) and its 6 `kRing(1)` neighbors (`weight = 0.5 / 6` each), plus an EMA temporal damper limiting multiplier jumps to `±0.15x` per window.
+2. **Quote Consistency Between Preview and "Request Ride"**: What if surge jumps from `1.3x` to `1.8x` while the rider is reviewing Apple Pay?
+   - **Solution**: When the rider opens the fare screen, the Pricing Service writes or signs a **`quote_id` payload (`rider_id, origin_h3, multiplier=1.3, exp=now+90s`)**. Booking within 90 seconds honors `1.3x` deterministically; expired tokens return HTTP `409 Conflict` prompting a clean UI refresh.
+
+---
+
+## 4. Runnable Reference: K-Ring Smoothed Surge Calculator & Dispatch Matcher
+
+```python
+from dataclasses import dataclass
+import time
+from typing import Dict, List, Optional
+
+
+@dataclass
+class HexMetrics:
+    active_riders: int
+    idle_drivers: int
+
+
+class SurgeAndDispatchEngine:
+    def __init__(self, max_surge: float = 3.0, quote_ttl_sec: int = 90) -> None:
+        self.max_surge = max_surge
+        self.quote_ttl_sec = quote_ttl_sec
+        self.cell_metrics: Dict[str, HexMetrics] = {}
+        self.prev_multiplier: Dict[str, float] = {}
+        self.quotes: Dict[str, tuple[float, float]] = {}
+
+    def compute_smoothed_surge(self, center_h3: str, neighbors_h3: List[str]) -> float:
+        center = self.cell_metrics.get(center_h3, HexMetrics(0, 0))
+        weighted_demand = 0.5 * center.active_riders
+        weighted_supply = 0.5 * center.idle_drivers
+
+        if neighbors_h3:
+            w = 0.5 / len(neighbors_h3)
+            for nb in neighbors_h3:
+                m = self.cell_metrics.get(nb, HexMetrics(0, 0))
+                weighted_demand += w * m.active_riders
+                weighted_supply += w * m.idle_drivers
+
+        # Laplace smoothing (+2.0) prevents division-by-zero spikes in sparse suburbs
+        ratio = (weighted_demand + 2.0) / (weighted_supply + 2.0)
+        raw_mult = 1.0 if ratio <= 1.05 else min(self.max_surge, 1.0 + 0.45 * (ratio - 1.0))
+
+        # Temporal EMA damping against sudden flicker
+        last = self.prev_multiplier.get(center_h3, 1.0)
+        smoothed = round(0.7 * raw_mult + 0.3 * last, 2)
+        self.prev_multiplier[center_h3] = smoothed
+        return smoothed
+
+    def issue_quote(self, quote_id: str, center_h3: str, neighbors_h3: List[str]) -> float:
+        mult = self.compute_smoothed_surge(center_h3, neighbors_h3)
+        self.quotes[quote_id] = (mult, time.time() + self.quote_ttl_sec)
+        return mult
+
+    def lock_quote_for_trip(self, quote_id: str) -> Optional[float]:
+        entry = self.quotes.get(quote_id)
+        if entry is None:
+            return None
+        mult, expires_at = entry
+        if time.time() > expires_at:
+            return None
+        return mult
+```
+
+---
+## Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解
+URL: https://cscodeprep.com/zh/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide
+Date: 2026-12-08
+
+## 一、Amazon SDE II (L5) 电面真实结构：为什么 L4 式答法会在社招电面折戟？
+
+在近期北美西雅图（Seattle / Bellevue）、湾区与纽约的社招批次中，不少未命中 HackerRank OA 免试直通条件、或从其他大厂跳槽投递 **Amazon SDE II (L5)** 的工程师，第一关面对的都是由目标组或同 Org 资深工程师主持的 **55 分钟 Chime + LiveCode 技术电面（Technical Phone Screen）**。
+
+很多候选人误以为电面只是“刷一道中等题验明正身”，结果代码写完却在两天后收到冷冻期拒信。复盘面试官在内部评估表里的真实打分项，L5 电面实际同时卡死两条硬指标：
+
+| 评估模块 | 时间预算 | L5 Inclined（通过）核心信号 | 典型 L4 / 挂面失分表现 |
+| --- | --- | --- | --- |
+| **Part 1：LP 行为与项目审视** | 18–22 分钟（通常 2 题连追 3 层） | 独立界定跨模块根因、用可观测性数据证伪错误假设、落地自动化防复发机制（Mechanism） | 只讲“修了一个空指针 Bug”或全程用“我们组决定”，缺少个人技术拍板与前后量化对比 |
+| **Part 2：基础编码到生产级变体** | 28–32 分钟（无编译运行按钮） | 90 秒澄清闭/半开边界 → 写出零语法瑕疵主解 → 10 分钟内无缝扩展出资源槽位映射/单调性证明 | 把 25 分钟耗在第一问基础排序上，导致核心的堆分配/大规模边界追问只剩口头空谈 |
+| **突发抗压：压缩时钟管理** | 偶发仅剩 35 分钟（考官 On-call 晚到） | 主动提炼“结论先行”短句回答 LP，写完代码不等提醒自觉跑完 3 组极端用例走查 | 照念事先背好的 6 分钟冗长项目背景，把自己的写码时间挤爆 |
+
+---
+
+## 二、前 20 分钟决胜局：高频 L5 Leadership Principles 拆解与“三层追问”防御
+
+Amazon 电面不会泛泛闲聊，考官手头带着明确分配的 1–2 条领导力准则（最常见组合为 **`Dive Deep` + `Ownership`**，以及 **`Invent and Simplify` + `Deliver Results`**）。以下是社招电面出现率最高的两类提问原型及 L5 高分结构：
+
+### 1. 根因深挖型（Dive Deep + Ownership）：线上隐蔽故障与排错树
+
+- **典型问法**：*“Walk me through a time when you diagnosed a non-obvious production issue or latency regression where initial symptoms pointed in the wrong direction.”*
+- **L5 叙事骨架（控制在 2 分钟内交付主干）**：
+  1. **一句话定性结果（Headline First）**：先交代业务冲击面与最终止损收益（例如：“我主导排查了结算网关偶发 P99 延迟从 80ms 飙升至 1.9s 的跨可用区抖动，定位到连接池半开探活锁竞争，修复后尾延迟下降 86% 且全年零复发”）。
+  2. **排错证伪链（为什么体现 L5 深度）**：不要流水账式报错，重点讲**你提出了哪两个竞争假设、分别抓取了什么指标（Flamegraph、TCP 重传率、连接池等待队列）排除了表面嫌疑**。
+  3. **超越补丁的制度闭环（Mechanism）**：如果故事停在“改了个配置重启恢复”，得分最高只有 L4；必须补上一句**你事后加了什么压测门禁、混沌注入或监控告警阈值**，让同类缺陷在 CI/预发阶段即被拦截。
+
+### 2. 效率重构与挫败复盘型（Invent & Simplify / Earn Trust）
+
+- **典型问法**：*“Tell me about an engineering process or legacy bottleneck you simplified proactively, or a technical call you made that missed expectations.”*
+- **防踩坑法则**：
+  - 谈**流程简化**时，严禁停留在“帮大家写了个脚本很方便”——必须给出**硬量化前后差值**（如发版回归耗时从 4.5 小时压至 22 分钟、每周释放团队 12 人时手工核对成本）。
+  - 谈**决策失误/延期**时，切忌找外部借口（“PM 改需求”、“下游组接口崩了”）。遵循 **「失误决策点 → 暴露出的爆炸半径 → 24 小时止损动作 → 沉淀出的架构 Checklist」** 四步闭环，反而最能赢得考官信任。
+
+---
+
+## 三、原型一：时间轴冲突检测 → 最小容量计算 → 物理节点精确分配
+
+在 AWS 计算调度、物流装卸月台排班或日历系统中，面试官极爱用“一组时间区间 `[start, end]`”做由浅入深的三连跳测试，精准识别候选人是“只会背题号”还是具备扎实工程建模功底。
+
+### 第一跳：端点约定澄清与 `O(N log N)` 冲突快速短路
+
+动笔前第一句话必须主动向面试官锁死**区间开闭语义**：
+> *“If task A ends at timestamp `10` and task B starts at `10`, can the exact same worker/room pick up task B immediately without cooldown?”*
+
+在绝大多数生产调度场景中答案是 **允许无缝衔接（即半开区间 `[start, end)`）**。此时按起点升序排列后，仅当 `curr_start < prev_end`（严格小于）才构成真实冲突。
+
+### 第二跳 & 第三跳：扫描线峰值统计 vs. 最小堆返回每项任务的专属节点 ID
+
+如果面试官只问**全局最少需要多少台机器/会议室**，**事件扫描线（Sweep Line）** 空间最紧凑；但在 L5 电面中，考官往往紧接着追问第三跳：**“不仅要返回峰值机器数，请直接输出每个任务被分配到了哪一台具体机器编号 `0..K-1`”**——这时扫描线因为丢失了具体机器的身份标识无法直接作答，而**维护 `(释放时间, 机器编号)` 的最小堆**只需改 4 行代码即可一石二鸟！
+
+- **扫描线易错红线**：当 `t` 时刻同时发生上一场结束 `(t, -1)` 与下一场开始 `(t, +1)`，排序元组必须把 `-1` 排在 `+1` 前面（先释放再申请），否则会把无缝交接误算成多占 1 台机器。
+
+```python
+import heapq
+from typing import List, Tuple
+
+
+def has_schedule_conflict(intervals: List[Tuple[int, int]]) -> bool:
+    """第一跳：半开区间 [start, end) 判定是否存在任意两任务时间重叠。"""
+    if len(intervals) < 2:
+        return False
+    ordered = sorted(intervals, key=lambda seg: seg[0])
+    for i in range(1, len(ordered)):
+        if ordered[i][0] < ordered[i - 1][1]:
+            return True
+    return False
+
+
+def peak_capacity_sweep_line(intervals: List[Tuple[int, int]]) -> int:
+    """第二跳（轻量统计版）：事件扫描线求最大并发度，同时间戳严格先处理释放 (-1) 再处理占用 (+1)。"""
+    events: List[Tuple[int, int]] = []
+    for start, end in intervals:
+        if start < end:
+            events.append((start, 1))
+            events.append((end, -1))
+
+    # Python tuple 默认先排时间戳，时间相同时 -1 排在 +1 之前，确保无缝复用不虚增峰值
+    events.sort()
+    active = peak = 0
+    for _, delta in events:
+        active += delta
+        if active > peak:
+            peak = active
+    return peak
+
+
+def assign_tasks_to_workers(
+    intervals: List[Tuple[int, int]],
+) -> Tuple[int, List[int]]:
+    """
+    第三跳（L5 生产扩展版）：返回 (最少所需节点数 K, 与原输入下标一一对应的 worker_id 分配表)。
+    时间复杂度 O(N log N)，额外空间 O(N)。
+    """
+    n = len(intervals)
+    if n == 0:
+        return 0, []
+
+    # 保留原始任务下标，避免排序后丢失调用方请求顺序
+    indexed = sorted(enumerate(intervals), key=lambda item: item[1][0])
+    # 最小堆元素: (free_at_time, worker_id)
+    busy_heap: List[Tuple[int, int]] = []
+    assignment = [-1] * n
+    next_worker_id = 0
+
+    for orig_idx, (start, end) in indexed:
+        if busy_heap and busy_heap[0][0] <= start:
+            # 复用最早空闲且已满足 <= start 的物理节点
+            _, wid = heapq.heappop(busy_heap)
+        else:
+            wid = next_worker_id
+            next_worker_id += 1
+
+        assignment[orig_idx] = wid
+        heapq.heappush(busy_heap, (end, wid))
+
+    return next_worker_id, assignment
+```
+
+---
+
+## 四、原型二：答案空间单调二分（最小批次消费速率 / Koko 同构模型）
+
+另一类在 Amazon L5 电面高频现身的题目通常包装为 **SQS 分片积压清理、仓库分拣机节拍设定或经典批次消费模型**：给定 `N` 个独立任务队列积压量 `batches[i]`，单工作周期最多只能锁定其中一个队列消费 `rate` 个单元（若该队列剩余不足 `rate` 个则清空该队列并等待下一周期），求在硬性截止窗口 `sla_hours` 内清空全部积压的**最小吞吐速率 `rate`**。
+
+### 面试官等待你主动说出口的 3 个满分细节
+
+1. **先声明不可能性防御（Fast Fail）**：由于每个周期最多处理一个队列，当 `sla_hours < len(batches)` 时，哪怕速率无穷大也绝对无法按时清零，应 `O(1)` 直接返回 `-1`（或抛出不可达异常）——这一句边界检查在无提醒情况下写出，在 Rubric 上直接记为 Strong Signal。
+2. **用两句话口述单调性（Monotonic Predicate Proof）**：
+   - 定义判定函数 `can_drain(rate)`：总周期数 `T(rate) = sum(ceil(b / rate))`。因为对任意正整数 `b`，当 `rate` 增大时 `ceil(b / rate)` 单调不增，所以可行域在 `[1, max(batches)]` 上必然呈 `[False, ..., False, True, ..., True]` 的两段式阶跃形态，寻找首个 `True` 的左边界二分严格成立。
+3. **无浮点误差且防溢出的整数上取整**：
+   - 严禁写 `math.ceil(b / rate)`（在极大 64 位整数下 IEEE-754 双精度只有 53 bit 尾数，会产生精度截断误判！）。
+   - Python 中用 `(b - 1) // rate + 1`；若使用 C++ / Java，写成 `1 + (b - 1) / rate` 比 `(b + rate - 1) / rate` 更安全，彻底杜绝 `b + rate` 越过 `INT_MAX` 溢出成负数。
+
+```python
+from typing import List
+
+
+def min_drain_throughput(batches: List[int], sla_hours: int) -> int:
+    """
+    计算在 sla_hours 周期内排空所有独立批次积压的最小单周期吞吐率。
+    若物理上不可达（sla_hours < 非空批次数），返回 -1。
+    时间复杂度: O(N * log(max(batches)))，额外空间复杂度: O(1)。
+    """
+    non_empty = [b for b in batches if b > 0]
+    if not non_empty:
+        return 0
+    if sla_hours < len(non_empty):
+        return -1
+
+    low = 1
+    high = max(non_empty)
+
+    # 优化剪枝：当总时限恰好等于队列个数时，单周期必须一次吞下最大队列
+    if sla_hours == len(non_empty):
+        return high
+
+    def can_finish_within_sla(rate: int) -> bool:
+        hours_used = 0
+        for count in non_empty:
+            # 等价于 ceil(count / rate)，零浮点误差且跨语言移植无 (count + rate) 溢出风险
+            hours_used += (count - 1) // rate + 1
+            if hours_used > sla_hours:
+                return False
+        return True
+
+    while low < high:
+        mid = low + (high - low) // 2
+        if can_finish_within_sla(mid):
+            high = mid
+        else:
+            low = mid + 1
+
+    return low
+```
+
+---
+
+## 五、LiveCode 无编译环境下的“最后 4 分钟主动验证模板”
+
+Amazon Chime 配套的在线白板默认不运行代码。写完最后一行右括号后，不要停下来问 *"Does this look good?"*，立刻按下面四步主动收尾：
+
+1. **单元素与下界退化测试**：代入 `batches = [7], sla_hours = 1` 与 `batches = [7], sla_hours = 7`，口头验证 `low == high` 不会死循环且返回精确边界 `7` 和 `1`。
+2. **非整除中位卡点测试**：代入 `batches = [4, 11, 20, 23, 30], sla_hours = 6`，快速口算 `mid` 收缩方向，确认命中最小可行整数而非偏大 1 的次优解。
+3. **端点贴合测试（针对区间题）**：代入 `[(0, 15), (15, 30)]`，指着 `busy_heap[0][0] <= start` 里的 `<=` 强调复用成立、总节点数维持 `1`。
+4. **主动报出精确时空复杂度**：对二分题明确区分输入长度 `N` 与值域上界 `M = max(batches)`，准确说出时间 `O(N log M)`、额外空间 `O(1)`（避免把 `log M` 口误说成 `log N`）。
+
+---
+## OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化
+URL: https://cscodeprep.com/zh/guides/openai-vo-slack-kvserialization-guide
+Date: 2026-12-06
+
+## 一、OpenAI VO 风格与节奏
+
+OpenAI 的技术面试开放但追问深，每个话题都会被展开成工程级细节，且时间紧张、通常不给太多提示。这场 VO 全程约 1.5 小时，分 System Design 与 Coding 两个模块。核心打法是：**先铺框架（1 分钟）→ 展开细节（3 分钟）→ 进入 trade-off（5 分钟）**，边写边讲。
+
+| 模块 | 题目 | 核心考点 | 追问深入点 |
+| --- | --- | --- | --- |
+| **System Design** | Design Slack | 组件划分、消息数据流、fan-out、DB 扩展 | 大频道 fan-out；数据库 scaling |
+| **Coding** | Key-Value Store | get/put/delete + 序列化持久化 | 1KB 分片；meta 索引；partial load |
+
+## 二、System Design：Design Slack
+
+### 1. 核心组件与数据流
+
+先给整体架构骨架：
+- **Core Components**：`User`、`Channel`、`Message`、`Notification`；
+- **Data Flow**：`message → message queue → storage → delivery`；
+- **Scaling concern**：fan-out、caching、database sharding。
+
+### 2. 大频道 fan-out 的核心取舍
+
+面试官听完骨架立刻切入：「How would you handle fan-out for large channels?」标准答案落在 fan-out 策略的选择：
+
+- **写时扇出（Write-time fan-out）**：发消息时立刻写入所有订阅者的收件箱。读延迟低，但对大频道（上万订阅者）扩展性极差——一次写入要放大上万次。
+- **读时扇出（Read-time fan-out）**：大频道不写扩散，用户拉取时再合并。对大频道扩展性好，但读路径稍重。
+
+关键表达句式（性能取舍）：`"If we choose write-time fan-out, we get better latency for readers but worse scalability for large channels, so I'd rather push fan-out to read time."`
+
+补充「推送系统」：消息进入 `notification queue`，异步推送（notification push）到在线用户，避免同步阻塞写路径。
+
+### 3. 数据库 scaling 三步框架
+
+面试官追问 DB 扩展，用三步框架答：`vertical scale → horizontal shard → async queue`。分片键选 `channel_id`（按频道分片，同一频道消息局部化），用户关系与频道成员另表存。
+
+## 三、Coding：Key-Value Store（序列化 + 分片持久化）
+
+### 1. 基础版：get/put/delete
+
+先写内存 KV store，边写边讲：
+
+```python
+from typing import Any, Dict, Optional
+
+
+class SimpleKVStore:
+    def __init__(self) -> None:
+        self.data: Dict[str, Any] = {}
+
+    def put(self, key: str, value: Any) -> None:
+        self.data[key] = value
+
+    def get(self, key: str) -> Optional[Any]:
+        return self.data.get(key)
+
+    def delete(self, key: str) -> None:
+        self.data.pop(key, None)
+```
+
+### 2. Follow-up 1：如何持久化
+
+「I'd serialize the in-memory dictionary into a file using JSON or binary format, then deserialize it back when loading.」
+
+```python
+import json
+import os
+from typing import Any, Dict
+
+
+class PersistentKVStore(SimpleKVStore):
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        self.path = path
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                self.data: Dict[str, Any] = json.load(f)
+
+    def save(self) -> None:
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(self.data, f, ensure_ascii=False)
+```
+
+### 3. Follow-up 2：每个文件限 1KB，如何分片存储
+
+面试官升级：「What if each file has a 1KB limit, and you must split the serialized data across multiple files?」标准方案三步：
+1. **数据切块（chunking）**：把序列化后的数据按 1KB 切成多块写多个文件（`part_0.json`, `part_1.json`, ...）；
+2. **meta 索引文件**：记录每个 key 对应的文件编号（与偏移），`key → (file_id, offset)`；
+3. **partial load**：按需只加载需要的分片，加速启动。
+
+```python
+import json
+import os
+from typing import Any, Dict
+
+
+class ChunkedKVStore:
+    CHUNK_SIZE = 1024  # 1KB per file
+
+    def __init__(self, dir_path: str) -> None:
+        self.dir_path = dir_path
+        os.makedirs(dir_path, exist_ok=True)
+        self.meta_path = os.path.join(dir_path, "meta.json")
+        self.meta: Dict[str, str] = {}   # key -> file name
+        self._loaded: Dict[str, Dict[str, Any]] = {}  # 惰性加载缓存
+        if os.path.exists(self.meta_path):
+            with open(self.meta_path, "r", encoding="utf-8") as f:
+                self.meta = json.load(f)
+
+    def put(self, key: str, value: Any) -> None:
+        # 简化：单 key 单独序列化到一个 chunk 文件（实际应按大小打包多 key）
+        fname = f"chunk_{key}.json"
+        with open(os.path.join(self.dir_path, fname), "w", encoding="utf-8") as f:
+            json.dump({key: value}, f)
+        self.meta[key] = fname
+        self._save_meta()
+
+    def get(self, key: str) -> Optional[Any]:
+        fname = self.meta.get(key)
+        if not fname:
+            return None
+        if fname not in self._loaded:  # partial load：仅加载所需分片
+            with open(os.path.join(self.dir_path, fname), "r", encoding="utf-8") as f:
+                self._loaded[fname] = json.load(f)
+        return self._loaded[fname].get(key)
+
+    def _save_meta(self) -> None:
+        with open(self.meta_path, "w", encoding="utf-8") as f:
+            json.dump(self.meta, f)
+```
+
+> 面试要点：这类题**先 verbalize 再实现**。把「切块 → meta 索引 → partial load」的结构讲清楚，比写完所有代码更重要；面试官更看重表达逻辑与工程直觉。
+
+## 四、OpenAI VO 备考要点
+
+1. **节奏**：结构化表达——1 分钟讲清结构、3 分钟展开细节、5 分钟进入 trade-off，别一上来扎进细节。
+2. **Coding 同步 verbalize**：边写边讲推理过程；OpenAI 不追求刷题速度，重视「思考与表达并行」。
+3. **System Design 落到 trade-off**：每个组件都要能讲「为什么这样选、代价是什么」（如写时 vs 读时扇出、纵向 vs 横向扩展）。
+
+---
+## Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务
+URL: https://cscodeprep.com/zh/guides/snowflake-vo-kvstore-tree-quota-guide
+Date: 2026-12-05
+
+## 一、Snowflake Backend SDE 电面画像
+
+Snowflake 的后端 SDE 电面整体偏「工程向」：题目表面简单（HashMap、树高），但 follow-up 持续追问真实后端系统的设计语义（事务隔离、回滚成本、资源回收）。面试官更关心你是否理解状态与成本，而非语法技巧。
+
+| 轮次 | 题目 | 核心考点 | 深度追问 |
+| --- | --- | --- | --- |
+| **Coding 1** | 事务型 Key-Value Store | get/set/remove + begin/commit/rollback（O(1) 均摊） | 嵌套 begin、commit 合并语义、rollback 不扫全量 |
+| **Coding 2** | 限高树最少删除节点 | DFS 求高 → 结构修改下的最优决策 | 删除后子节点上挂父节点；自底向上决策 |
+| **System Design** | Quota Management Service | quota 申请/归还 + 未使用回收 | 并发规模、粒度、push vs lazy 回收、锁竞争与延迟一致性 |
+
+## 二、Coding 1：支持事务的 Key-Value Store
+
+### 1. 从 HashMap 到事务栈
+
+基础 `get/set/remove` 用 HashMap 秒写。真正的考点是 follow-up：支持 `begin / commit / rollback` 事务，且 `O(1)`（均摊）。核心思路：
+
+- **事务栈**：每次 `begin` 压入一个事务帧（undo log），记录本事务内的原始值；
+- **set/remove**：若当前有活跃事务，先在顶层帧记录「键的旧值/是否原本存在」，再修改主存储；
+- **commit**：把顶层帧的变更并入父层（或直接丢弃帧但保留主存储状态，取决于语义），弹出帧；
+- **rollback**：只回放顶层帧的 undo log 恢复主存储，`O(变更数)`，弹栈。
+
+### 2. 完整实现（undo log + 嵌套栈）
+
+```python
+from typing import Any, Dict, List, Optional
+
+
+class TransactionalKVStore:
+    _TOMBSTONE = object()  # 表示「键原本不存在」的哨兵
+
+    def __init__(self) -> None:
+        self.data: Dict[str, Any] = {}
+        # 事务栈：每个元素是 {key: (old_value_or_TOMBSTONE)}
+        self.tx_stack: List[Dict[str, Any]] = []
+
+    def get(self, key: str) -> Optional[Any]:
+        return self.data.get(key)
+
+    def set(self, key: str, value: Any) -> None:
+        self._log(key)
+        self.data[key] = value
+
+    def remove(self, key: str) -> None:
+        self._log(key)
+        if key in self.data:
+            del self.data[key]
+
+    def _log(self, key: str) -> None:
+        if not self.tx_stack:
+            return
+        frame = self.tx_stack[-1]
+        # 只在首次修改该键时记录旧值
+        if key not in frame:
+            frame[key] = self.data.get(key, self._TOMBSTONE)
+
+    def begin(self) -> None:
+        self.tx_stack.append({})
+
+    def commit(self) -> None:
+        if not self.tx_stack:
+            raise RuntimeError("No active transaction")
+        frame = self.tx_stack.pop()
+        # 合并语义：把顶层变更并入父层（若父层存在且尚未记录该键）
+        if self.tx_stack:
+            parent = self.tx_stack[-1]
+            for key, old in frame.items():
+                if key not in parent:
+                    parent[key] = old
+        # 无父层时，直接丢弃帧（主存储已包含最新值）
+
+    def rollback(self) -> None:
+        if not self.tx_stack:
+            raise RuntimeError("No active transaction")
+        frame = self.tx_stack.pop()
+        for key, old in frame.items():
+            if old is self._TOMBSTONE:
+                self.data.pop(key, None)
+            else:
+                self.data[key] = old
+```
+
+**语义澄清**：
+- **嵌套 begin**：栈式嵌套，内层事务的 `commit` 把变更并入外层（外层 `rollback` 仍能整体撤销）；若题面要求「内层 commit 立即固化、外层 rollback 不撤销内层」，则 commit 不并入父层，直接丢帧即可——先问清。
+- **rollback 成本**：只回放顶层帧记录过的键，`O(本事务修改数)`，而非全量扫描主存储。
+
+## 三、Coding 2：限高树最少删除节点
+
+### 1. 删除语义与最优决策
+
+给一棵树求高度（DFS/BFS 热身）。Follow-up：给定目标高度 `H`，最少删除多少个节点，使树高 `<= H`。**关键陷阱**：删除某节点后，其子节点不会消失，而是**直接挂到该节点的父节点下面**继续参与高度计算——删除不等于「砍掉整棵子树」。
+
+因此「删最深的节点」往往不是最优：删掉一个中间节点，其所有子节点整体上移一层，可能比删多个叶子更省删除数。正确做法是**自底向上决策**，思考哪些节点的删除对整体高度的降幅最大。
+
+### 2. 自底向上贪心 / 子树预算 DP
+
+一种通用建模：对每个节点 `u`，计算其子树当前深度；自底向上，若某节点到最深叶子的相对深度超过预算，则删除该节点（其子树整体上挂一层）。更严谨地可用「子树高度预算」的树形 DP：`dp[u]` 表示在 `u` 的子树内为使高度不超过预算所需的最小删除数。
+
+```python
+from typing import Dict, List
+
+
+def tree_height(adj: Dict[int, List[int]], root: int) -> int:
+    def dfs(u: int, parent: int) -> int:
+        max_d = 0
+        for v in adj.get(u, []):
+            if v != parent:
+                max_d = max(max_d, dfs(v, u) + 1)
+        return max_d
+    return dfs(root, -1)
+
+
+def min_deletions_to_bound_height(
+    adj: Dict[int, List[int]],
+    root: int,
+    budget: int,
+) -> int:
+    """
+    自底向上：返回 (以 u 为根的子树的当前相对高度, 该子树内已删除节点数)
+    当某节点相对高度将超过 budget 时，删除该节点（子树上挂一层）。
+    """
+    def postorder(u: int, parent: int):
+        # 先递归子节点，得到各子树的 (高度, 删除数)
+        child_results = []
+        for v in adj.get(u, []):
+            if v != parent:
+                child_results.append(postorder(v, u))
+
+        total_del = sum(d for _, d in child_results)
+        # 子节点上挂后，本节点的子树高度 = max(子高度) + 1（无子则 0）
+        subtree_h = (max((h for h, _ in child_results), default=-1) + 1)
+
+        if subtree_h > budget:
+            # 删除本节点：子树整体上挂到父节点，相当于本节点被删除
+            return 0, total_del + 1
+        return subtree_h, total_del
+
+    _, deletions = postorder(root, -1)
+    return deletions
+```
+
+> 说明：上述贪心/DP 需结合题面精确的「预算含义」（是整棵树高度还是到最近删除点的距离）。现场先和面试官确认「高度」定义（边数 vs 节点数）与「删除后子节点上挂」语义，再落 DP；核心是**自底向上、按子树高度超预算即删**，避免暴力模拟所有删法。
+
+## 四、System Design：Quota Management Service（配额管理服务）
+
+### 需求与容量估算
+
+支持 quota 申请/归还，每个用户有配额上限，并处理「申请了 quota 却长期未使用」的情况。面试官全程抓 back-of-the-envelope：并发用户规模、quota 粒度、未使用 quota 的回收方式及各自权衡。
+
+### 核心设计要点
+
+1. **数据模型**：`user_quota`（上限）、`user_used`（已用）、`quota_lease`（申请记录 + 租约 TTL）。
+2. **申请/归还**：`acquire(user, amount)` 原子校验 `used + amount <= limit` 并 `used += amount`；`release` 反向归还。用 Redis/DB 原子操作或行级锁保证并发正确。
+3. **未使用回收**：两种策略——
+   - **Push 回收**：定时任务扫描过期租约主动回收（简单但需全量扫描，资源浪费与延迟一致性好）；
+   - **Lazy 回收**：在下次 `acquire` 或访问时惰性检查租约 TTL 并回收（无后台扫描，但可能瞬时超卖，需配合乐观锁）。
+   - 权衡点：**资源浪费、锁竞争、延迟一致性**三者之间取舍。
+4. **粒度与分片**：quota 粒度越细越灵活但元数据越多；按 `user_id` 分片水平扩展，热点用户单独隔离。
+
+**面试官关注点**：不是画「Redis + DB + API」的空洞架构，而是从真实业务约束出发，意识到「未使用 quota 回收」这个最易被忽略却代价很高的问题，并能比较 push vs lazy 的权衡。
+
+---
+## Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器
+URL: https://cscodeprep.com/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide
+Date: 2026-12-04
+
+## 一、Anthropic SDE 面试全链路节奏与考察画像
+
+许多按传统刷题套路备战 Anthropic 的工程师会在 HM 面或 VO 第一轮折戟——Anthropic 几乎不考脱离工程语义的脑筋急转弯，而是把**性能剖析器（Profiler）、高并发分布式协调器与大模型在线推理底座**搬进 60 分钟面谈中，要求代码具备清晰的抽象边界与异常不变式。
+
+| 面试轮次 | 时长与形式 | 真题核心命题 | 核心打分维度 |
+| --- | --- | --- | --- |
+| **HM Interview** | 60m · Code Review + 扩容推演 | 审查一段有竞争条件与连接泄漏的服务代码，并推演 10x 流量改造 | 锁粒度识别、异步超时泄漏、无状态水平拆分 |
+| **VO Round 1（Coding）** | 60m · 状态机与数据流 | **Generate Function Profiling Events** + 连续 `N` 次采样防抖确认 | LCP 栈帧进出顺序、首次确认与流尾截断边界、零冗余发射 |
+| **VO Round 2（Sys Design）** | 60m · AI Infra 架构 | **Multi-Tenant Streaming LLM Inference API** | RPM/TPM 限流、分桶连续批处理、KV Cache 显存防爆、SSE 断连回收 |
+| **VO Round 3（Coding/Design）** | 60m · 分布式原语 | **64-bit `nextId()` 分布式唯一趋势递增发号器** | 时钟回拨三层防御、etcd 租约机器号、绝对连续号段双 Buffer 对比 |
+| **VO Round 4（Mission/BQ）** | 60m · 使命与伦理推理 | Constitutional AI、隐私边界、安全对齐与产品迭代速度冲突时的决策框架 | 结构化独立思辨能力（拒绝空洞口号） |
+
+## 二、VO Coding 1 真题：调用栈采样转函数性能剖析事件（含 `N` 次防抖追问）
+
+### 1. 基础版：最长公共前缀（LCP）栈帧差分
+
+性能采样器每隔固定周期抓取一次线程调用栈快照 `(timestamp, ["main", "handle_req", "parse_json"])`（列表下标 `0` 为栈底外层函数，末尾为栈顶当前执行函数）。我们需要对比前后两次调用栈，输出形如 `(timestamp, "start" | "end", func_name)` 的事件序列：
+- 设上一次生效栈为 `prev`，当前生效栈为 `curr`，两者的最长公共前缀长度为 `lcp`（满足 `prev[:lcp] == curr[:lcp]`）；
+- **先退出旧栈深层函数**：`prev[lcp:]` 中的函数已经返回，必须**从栈顶向栈底（逆序）**依次发出 `"end"` 事件；
+- **再进入新栈新增函数**：`curr[lcp:]` 中的函数刚刚被调用，必须**从外层向内层（正序）**依次发出 `"start"` 事件。
+
+### 2. Follow-up 升级：连续出现 `>= N` 次才确认状态（Noise Debouncing）
+
+面试官紧接着追加约束：采样器存在瞬态抖动，**只有当同一个调用栈快照连续出现至少 `n` 次时，才认定该调用栈状态真实生效**，并在**第 `n` 次达标的那一时刻时间戳**将其与上一次已确认栈 `committed_stack` 做 LCP 对比发射事件！
+
+这里有三个极易踩坑的状态机陷阱：
+1. **初始态**：在任何调用栈首次凑齐连续 `n` 次之前，`committed_stack` 为空列表 `[]`；首个凑够 `n` 次的栈与 `[]` 对比，在达标时刻由外向内发出一组 `"start"`。
+2. **回跳去重**：假设已确认栈为 `A`，随后采样出现 `n - 1` 次短暂毛刺 `B`（未满 `n` 次，未确认），紧接着又变回 `A` 并连续出现了 `n` 次——此时新达标的栈 `A` 与 `committed_stack`（仍是 `A`）完全相同，`lcp == len(A)`，**不应发出任何重复事件**！
+3. **同一栈持续维持 `> n` 次**：在第 `n` 次发射完事件并更新 `committed_stack` 后，第 `n + 1, n + 2...` 次继续采样到同一个栈时静默跳过。
+
+```python
+from dataclasses import dataclass
+from typing import List, Sequence, Tuple
+
+
+@dataclass(frozen=True)
+class Sample:
+    timestamp: int
+    stack: Tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ProfileEvent:
+    timestamp: int
+    kind: str  # "start" or "end"
+    func: str
+
+
+class CallStackProfiler:
+    """支持连续 min_streak 次采样防抖确认的函数调用栈事件生成器。"""
+
+    def __init__(self, min_streak: int = 1) -> None:
+        if min_streak < 1:
+            raise ValueError("min_streak must be >= 1")
+        self.min_streak = min_streak
+        self.committed: Tuple[str, ...] = ()
+        self.candidate: Tuple[str, ...] | None = None
+        self.streak: int = 0
+
+    @staticmethod
+    def _diff_stacks(
+        ts: int,
+        old_stack: Tuple[str, ...],
+        new_stack: Tuple[str, ...],
+    ) -> List[ProfileEvent]:
+        if old_stack == new_stack:
+            return []
+
+        limit = min(len(old_stack), len(new_stack))
+        lcp = 0
+        while lcp < limit and old_stack[lcp] == new_stack[lcp]:
+            lcp += 1
+
+        events: List[ProfileEvent] = []
+        # 1. 旧栈超出公共前缀的部分：从内层栈顶向外层逆序结束
+        for idx in range(len(old_stack) - 1, lcp - 1, -1):
+            events.append(ProfileEvent(ts, "end", old_stack[idx]))
+
+        # 2. 新栈超出公共前缀的部分：从外层向内层栈顶正序开启
+        for idx in range(lcp, len(new_stack)):
+            events.append(ProfileEvent(ts, "start", new_stack[idx]))
+
+        return events
+
+    def ingest(self, sample: Sample) -> List[ProfileEvent]:
+        if sample.stack == self.candidate:
+            self.streak += 1
+        else:
+            self.candidate = sample.stack
+            self.streak = 1
+
+        # 仅在连续计数恰好达到阈值（或阈值之上但与 committed 不同）时提交迁移
+        if self.streak >= self.min_streak and sample.stack != self.committed:
+            emitted = self._diff_stacks(sample.timestamp, self.committed, sample.stack)
+            self.committed = sample.stack
+            return emitted
+
+        return []
+
+    def flush_end_of_trace(self, final_timestamp: int) -> List[ProfileEvent]:
+        """可选收尾接口：采样流彻底关闭时，将当前已确认栈中残留的活跃函数全部逆序闭合。"""
+        emitted = self._diff_stacks(final_timestamp, self.committed, ())
+        self.committed = ()
+        return emitted
+
+
+def generate_profiling_events(
+    raw_samples: Sequence[Tuple[int, Sequence[str]]],
+    min_streak: int = 1,
+) -> List[ProfileEvent]:
+    profiler = CallStackProfiler(min_streak=min_streak)
+    output: List[ProfileEvent] = []
+    for ts, stk in raw_samples:
+        output.extend(profiler.ingest(Sample(ts, tuple(stk))))
+    return output
+```
+
+主动封装 `flush_end_of_trace` 并在编码前询问面试官：“录制结束时是否需要为已确认栈里的剩余函数统一补发 `end` 事件？”会直接命中资深工程素养加分点。
+
+## 三、VO System Design 真题：面向开发者的流式 LLM 推理 API
+
+### 架构拆解四步法（紧扣 GPU 与 KV Cache 物理规律）
+
+1. **容量对齐（先定数字再画框）**：确认峰值并发 QPS、平均输入 Prompt 长度（如 `4K tokens`）与输出生成长度（如 `512 tokens`）、多租户等级 SLA（如 Tier-4 企业租户要求 `P95 TTFT < 400ms`、生成速率 `> 40 tokens/s`）。
+2. **网关接入与双维限流（API Gateway）**：不能只做普通 HTTP QPS 限流，必须同时做 **RPM（每分钟请求数）+ 预估输入/动态输出 TPM（每分钟 Token 令牌桶）** 控制，并在入口校验 `Idempotency-Key` 与目标模型版本快照（如 `claude-sonnet-2026xxxx`）。
+3. **分桶调度与前缀亲和路由（Scheduler & Prefix-Aware Router）**：
+   - **长短分离防队头阻塞**：Prefill（首轮计算）是算力密集型（Compute-bound），Decode（逐 Token 自回归）是显存带宽密集型（Memory-bandwidth-bound）。将超长上下文（`> 32K`）与短对话分入不同调度桶，采用 **Chunked Prefill + Continuous Batching（连续批处理，类似 vLLM PagedAttention）**，动态控制单步批大小上限以守住 P95 TTFT。
+   - **KV Cache 亲和性路由**：多轮对话或共享长 System Prompt 的请求，按前缀块哈希一致性路由至已缓存对应 KV Page 的 GPU Worker 组，命中率提升可直接省掉 70% 重复 Prefill 算力；当节点 KV 显存水位突破 `85%` 时，停止向该节点派发新请求，并对低优离线流量执行抢占换出（Swap/Recompute），绝不允许整卡 OOM 拖垮同批其它租户。
+4. **SSE 流式推送、断连取消与三态重试幂等**：
+   - 网关通过 SSE（Server-Sent Events）逐块下发增量 Token，客户端中途主动断开 TCP 时，网关立即通过控制平面向推理 Worker 发送 `Cancel(req_id)` 立即释放宝贵的 Paged KV 显存块并按**已实际生成的 Token 数**截断计费。
+   - **重试三态区分**：① 请求尚在队列未进入 GPU → 原地去重复用同一排队槽位；② 正在流式生成中 → 客户端带 `last_event_id` 重连至 Redis Stream 环形热缓冲续传增量，绝不重新触发二次 GPU 推理与双倍扣费；③ 已完整结束 → 直接返回缓存摘要元数据。
+
+## 四、VO Coding 2 真题：高并发 64 位 `nextId()` 发号系统与严苛追问
+
+### 1. 线程安全 Snowflake 生产级实现（含时钟回拨容错）
+
+位域划分：`[0 符号位 1b] | [毫秒时间戳差值 41b (约69年)] | [机器租约号 10b (1024节点)] | [毫秒内序列号 12b (4096/ms)]`，单机理论峰值约 **409.6 万 ID/秒**。
+
+针对面试官必追问的 **NTP 时钟回拨（Clock Drift Backward）**，在代码里直接内建三级防御：
+- 回拨幅度 `<= 5ms`：自旋/短暂睡眠等待物理时钟追平 `last_ts`；
+- 同一毫秒内 `seq` 突破 `4095`：自动推演借用下一逻辑毫秒 `til_next_millis`；
+- 回拨幅度过大（如 `> 5ms` 运维误调时钟）：立即触发告警并切换预先向 `etcd` 申请的**备用 `worker_id` 槽位**（或抛出熔断异常禁止发出重复 ID）。
+
+```python
+import threading
+import time
+from typing import Callable
+
+
+class SnowflakeIdGenerator:
+    EPOCH_MS = 1704067200000  # 2024-01-01T00:00:00Z
+    WORKER_BITS = 10
+    SEQ_BITS = 12
+
+    MAX_WORKER_ID = (1 << WORKER_BITS) - 1
+    MAX_SEQ = (1 << SEQ_BITS) - 1
+
+    WORKER_SHIFT = SEQ_BITS
+    TS_SHIFT = SEQ_BITS + WORKER_BITS
+    MAX_BACKWARD_WAIT_MS = 5
+
+    def __init__(
+        self,
+        worker_id: int,
+        clock_ms: Callable[[], int] | None = None,
+    ) -> None:
+        if not (0 <= worker_id <= self.MAX_WORKER_ID):
+            raise ValueError(f"worker_id must be in 0..{self.MAX_WORKER_ID}")
+        self.worker_id = worker_id
+        self._clock = clock_ms or (lambda: time.time_ns() // 1_000_000)
+        self._lock = threading.Lock()
+        self._last_ts = -1
+        self._seq = 0
+
+    def _wait_until(self, target_ms: int) -> int:
+        now = self._clock()
+        while now < target_ms:
+            diff_sec = (target_ms - now) / 1000.0
+            if diff_sec > 0.001:
+                time.sleep(diff_sec * 0.5)
+            now = self._clock()
+        return now
+
+    def next_id(self) -> int:
+        with self._lock:
+            now = self._clock()
+            if now < self._last_ts:
+                drift = self._last_ts - now
+                if drift <= self.MAX_BACKWARD_WAIT_MS:
+                    now = self._wait_until(self._last_ts)
+                else:
+                    raise RuntimeError(
+                        f"Clock moved backwards by {drift}ms; refuse duplicate ID emission."
+                    )
+
+            if now == self._last_ts:
+                self._seq = (self._seq + 1) & self.MAX_SEQ
+                if self._seq == 0:
+                    now = self._wait_until(self._last_ts + 1)
+            else:
+                self._seq = 0
+
+            self._last_ts = now
+            elapsed = now - self.EPOCH_MS
+            return (elapsed << self.TS_SHIFT) | (self.worker_id << self.WORKER_SHIFT) | self._seq
+```
+
+### 2. Follow-up 架构权衡速答矩阵
+
+- **Q：机器号 `worker_id` 如何动态防撞？** → 服务启动时向 `etcd` / `ZooKeeper` 注册带 TTL 续约租约（Lease）的槽位键；本地同时把当前分配的 `worker_id` 和最近一次 `last_ts` 异步刷盘，重启时若发现系统时间早于落盘水位则拒绝复用原槽位。
+- **Q：如果财务审计流水要求严格单调无空洞（Gapless Strictly Consecutive），还能用 Snowflake 吗？** → **绝对不能**！Snowflake 只保证趋势递增且不同毫秒之间必有空洞。严格连续必须牺牲无中心高可用，改用数据库单行事务乐观锁或 Raft 状态机串行分配；若允许节点崩溃时极少量跳号但日常高吞吐连续，则采用 **美团 Leaf 双 Buffer 号段预加载架构**（当前号段消耗至 `20%` 时后台线程异步拉取下一批 `[max_id, max_id + step)`，将 DB 写放大降低 `step` 倍）。
+
+---
+## Stripe SDE 电面与 VO 真题拆解：发票对账（Invoice Reconciliation）三级瀑布优先级与手续费豁免
+URL: https://cscodeprep.com/zh/guides/stripe-vo-invoice-reconciliation-waterfall-guide
+Date: 2026-12-02
+
+## 一、Stripe 技术面（Team Screen / VO Coding）通关法则
+
+Stripe 北美 SDE（New Grad 至 Staff 全职级）的现场编程轮在业内独树一帜：可以使用自己本地熟悉的 IDE 或 CoderPad、允许查标准库文档，但**时间极紧、需求环环相扣**。以高频母题 **Invoice Reconciliation（企业付款与应收发票核销）** 为例，前 5 分钟寒暄后只剩 40 分钟要连闯三关，如果在 Part 1 把解析器写成一坨面条代码，到 Part 3 加手续费容差时必然超时崩盘。
+
+| 递进阶段 | 新增业务规则 | 层内平局决胜 | 考场最高频 Bug |
+| --- | --- | --- | --- |
+| **Part 1：Memo 直连核销** | 备注格式固定为 `Paying off: <invoice_id>`，精确查找待付发票 | 唯一 ID 命中 | 直接 `split(",")` 把备注里的逗号切碎；金额转 `float` 引入 `0.0000001` 误差 |
+| **Part 2：等额回退匹配** | 备注变为任意汇款附言；仅当备注未命中有效待付发票时，回退查找等额账单 | 选 `due_date` 最早的发票（同日按 `invoice_id` 字典序或输入序） | 把备注已命中的发票和等额发票混在一起按 `due_date` 排序，导致优先级反转 |
+| **Part 3：电汇手续费容差 `F`** | 前两档均未命中时，允许发票金额落在闭区间 `[pay - F, pay + F]` | 同样选该档内 `due_date` 最早的发票，并标注差额豁免 | 漏包含端点 `abs(inv - pay) == F`；核销后未把发票标记为已结清导致一张发票被两笔付款重复核销 |
+
+## 二、数据建模与零精度损失解析器
+
+我们先确定输入协议与清洗规范：
+- **付款串（Payment）**：形如 `"payment_01,700,Bank wire transfer, international"` 或 `"payA,1000,Paying off: inv_3"`。前两段分别是付款单号与实收美分整数，**第二个逗号之后的所有内容整体作为备注 `memo`**（因此必须用 `line.split(",", 2)` 限定最多切两刀！）。
+- **发票列表（Invoices）**：每项形如 `"invoiceA,2026-03-15,1000"`，依次为发票 ID、ISO 日期 `YYYY-MM-DD` 与应付美分整数。ISO-8601 标准日期字符串天生满足**字典序严格等价于时间先后顺序**，无需引入慢速的 `datetime.strptime`。
+
+## 三、Part 1 → Part 3 模块化可扩展完整实现
+
+为了让面试官一眼看出高级工程师的代码品味，我们将**解析层**、**单笔三级瀑布匹配器**与**审计格式化输出层**干净拆开，每升一级只需在瀑布链里挂接一个候选过滤器：
+
+```python
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Tuple
+
+MEMO_INVOICE_RE = re.compile(r"^Paying off:\s*([A-Za-z0-9_-]+)\s*$")
+
+
+@dataclass(frozen=True)
+class Payment:
+    payment_id: str
+    amount_cents: int
+    memo: str
+
+
+@dataclass
+class Invoice:
+    invoice_id: str
+    due_date: str  # ISO YYYY-MM-DD
+    amount_cents: int
+    order_index: int  # 保留原始输入顺序用于同日平局决胜
+
+
+def parse_payment(raw: str) -> Payment:
+    parts = raw.split(",", 2)
+    if len(parts) != 3:
+        raise ValueError(f"Malformed payment record: {raw!r}")
+    pid, cents_str, memo = parts[0].strip(), parts[1].strip(), parts[2].strip()
+    return Payment(payment_id=pid, amount_cents=int(cents_str), memo=memo)
+
+
+def parse_invoices(raw_list: Sequence[str]) -> Dict[str, Invoice]:
+    pool: Dict[str, Invoice] = {}
+    for idx, raw in enumerate(raw_list):
+        parts = raw.split(",")
+        if len(parts) != 3:
+            raise ValueError(f"Malformed invoice record: {raw!r}")
+        iid, due, cents_str = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        pool[iid] = Invoice(
+            invoice_id=iid,
+            due_date=due,
+            amount_cents=int(cents_str),
+            order_index=idx,
+        )
+    return pool
+
+
+class InvoiceReconciler:
+    """支持 Tier-1 备注直连、Tier-2 等额最早到期、Tier-3 手续费容差 ±F 的核销引擎。"""
+
+    def __init__(
+        self,
+        raw_invoices: Sequence[str],
+        enable_exact_fallback: bool = True,
+        fee_tolerance_cents: int = 0,
+    ) -> None:
+        self.unpaid: Dict[str, Invoice] = parse_invoices(raw_invoices)
+        self.enable_exact_fallback = enable_exact_fallback
+        self.fee_tolerance_cents = fee_tolerance_cents
+
+    @staticmethod
+    def _due_priority(inv: Invoice) -> Tuple[str, int, str]:
+        # 先按到期日升序；同一天到期按输入先后（或面试官指定的 invoice_id 字典序）
+        return (inv.due_date, inv.order_index, inv.invoice_id)
+
+    def _match_tier1_memo(self, payment: Payment) -> Optional[Invoice]:
+        m = MEMO_INVOICE_RE.match(payment.memo)
+        if not m:
+            return None
+        target_id = m.group(1)
+        return self.unpaid.get(target_id)
+
+    def _match_tier2_exact(self, payment: Payment) -> Optional[Invoice]:
+        candidates = [
+            inv for inv in self.unpaid.values()
+            if inv.amount_cents == payment.amount_cents
+        ]
+        return min(candidates, key=self._due_priority) if candidates else None
+
+    def _match_tier3_tolerance(self, payment: Payment) -> Optional[Invoice]:
+        tol = self.fee_tolerance_cents
+        if tol <= 0:
+            return None
+        low = payment.amount_cents - tol
+        high = payment.amount_cents + tol
+        candidates = [
+            inv for inv in self.unpaid.values()
+            if low <= inv.amount_cents <= high
+        ]
+        return min(candidates, key=self._due_priority) if candidates else None
+
+    def reconcile_one(self, raw_payment: str) -> str:
+        pay = parse_payment(raw_payment)
+
+        # 严格单向瀑布：Tier 1 -> Tier 2 -> Tier 3
+        matched = self._match_tier1_memo(pay)
+        used_tolerance = False
+
+        if matched is None and self.enable_exact_fallback:
+            matched = self._match_tier2_exact(pay)
+
+        if matched is None and self.fee_tolerance_cents > 0:
+            matched = self._match_tier3_tolerance(pay)
+            used_tolerance = matched is not None
+
+        if matched is None:
+            return f"{pay.payment_id} left unmatched ({pay.amount_cents})"
+
+        # 从未结清池移除，防止后续重复核销
+        del self.unpaid[matched.invoice_id]
+
+        base_msg = (
+            f"{pay.payment_id} pays off {matched.amount_cents} "
+            f"for {matched.invoice_id} due on {matched.due_date}"
+        )
+        diff = matched.amount_cents - pay.amount_cents
+        if used_tolerance and diff != 0:
+            return f"{base_msg} ({abs(diff)} forgiven)"
+        return base_msg
+```
+
+## 四、现场主动写出的 4 组高含金量回归测试（Strong Hire 加分项）
+
+在 Stripe 面试收尾前留出 4 分钟主动运行以下 4 个断言测试，能瞬间向面试官证明你的生产级防御意识：
+
+```python
+def run_stripe_regression_suite() -> None:
+    invoices = [
+        "invoiceA,2026-01-01,1000",  # 到期最早，金额 1000
+        "invoiceB,2026-02-01,700",   # 等额 700，但到期较晚
+        "invoiceC,2026-06-01,700",   # 备注点名目标，到期最晚
+    ]
+
+    # Case 1: 验证 Tier 1 绝对优先于更早到期的等额发票 invoiceB
+    eng1 = InvoiceReconciler(invoices, enable_exact_fallback=True, fee_tolerance_cents=300)
+    res1 = eng1.reconcile_one("pay1,700,Paying off: invoiceC")
+    assert "for invoiceC" in res1
+
+    # Case 2: 验证 Tier 2 等额发票优先于到期更早的 Tier 3 容差发票 invoiceA
+    res2 = eng1.reconcile_one("pay2,700,Bank transfer, ref #882")
+    assert "for invoiceB" in res2 and "forgiven" not in res2
+
+    # Case 3: 前两档无候选后，实收 700 命中闭区间端点 [700-300, 700+300] 的 invoiceA(1000)
+    res3 = eng1.reconcile_one("pay3,700,International wire")
+    assert res3.endswith("for invoiceA due on 2026-01-01 (300 forgiven)")
+
+    # Case 4: 所有发票均已核销，再次打款安全返回 unmatched
+    res4 = eng1.reconcile_one("pay4,700,Paying off: invoiceA")
+    assert "unmatched" in res4
+```
+
+### 面试官必问澄清清单（开口前 60 秒主动确认）
+
+1. **同一档内两张发票 `due_date` 完全相同时**：按输入先后顺序保留第一张，还是按 `invoice_id` 字典序？
+2. **Part 1 备注指名的发票若实收金额与票面不等（例如少付手续费）**：是否仍强制核销，还是仅在金额匹配/容差内才生效？（把上述开关参数化即可 10 秒改完）。
+3. **差额方向定义**：手续费容差是双向 `[P - F, P + F]`（含溢缴与少付），还是仅限少付 `0 <= inv - pay <= F`？提前问清直接避开隐藏坑点。
+
+---
+## Citadel SWE CoderPad 与 VO 真题拆解：多交易所 BBO 与全市场 NBBO 订单簿引擎设计
+URL: https://cscodeprep.com/zh/guides/citadel-swe-vo-coderpad-nbbo-order-book-guide
+Date: 2026-12-01
+
+## 一、Citadel SWE 交易工程面考察内核
+
+在美股多交易所生态（NASDAQ、NYSE、CBOE BZX 等十余家撮合中心并存）中，每家交易所各自拥有局部最优买卖报价 **BBO（Best Bid and Offer）**，而全市场所有交易所合并后的最高买价（National Best Bid）与最低卖价（National Best Offer）构成了监管与路由核心指标 **NBBO**。
+
+Citadel 面试官喜欢用这道题做两级分层筛选：
+- **前 15 分钟（Base Requirement）**：仅接收新增挂单 `(exchange_id, price, quantity, side)`，实现 `O(1)` 查询单所 BBO 与全局 NBBO；
+- **后 25 分钟（Production Follow-up）**：引入 `order_id` 支持实时 `cancel_order(order_id)` 与 `reduce_order(order_id, fill_qty)`，要求当最优价位挂单被撤空时毫秒级自动回退至次优有效档位，并同步输出最优档位上的聚合总挂单量（Top-of-Book Aggregated Size）。
+
+| 演进阶段 | 数据结构组合 | `add` / `cancel` 复杂度 | `get_bbo` / `get_nbbo` 复杂度 |
+| --- | --- | --- | --- |
+| **Stage 1：只增订单流** | 哈希表记录各所 `(max_bid, min_ask)` + 全局双变量 | `O(1)` / 不支持 | 严格 `O(1)` |
+| **Stage 2：全生命周期 Python 版** | `order_map` + 价位量表 + 单所懒删除堆 + 全局单所最优懒删除堆 | 均摊 `O(log P + log E)` | 干净读 `O(1)`，均摊 `O(log P)` |
+| **Stage 2：低延迟 C++20 版** | `unordered_map` + 单所 `std::map` 红黑树 + 全局 `multiset` / 堆 | 严格最坏 `O(log P + log E)` | 严格 `O(1)`（直接读 `rbegin()/begin()`） |
+
+## 二、Stage 1：零冗余 `O(1)` 只增 BBO / NBBO 极速起手式
+
+面试开局先确认两个关键前置条件：① 价格精度（例如保留两位小数则统一乘 `100` 转为整数 `price_ticks`，或直接输入整数 Tick）；② 某方向尚无任何挂单时的返回值约定（通常返回 `None`）。5 分钟内先落盘干净的 Stage 1 跑通基础测试，稳住基本盘：
+
+```python
+from dataclasses import dataclass
+from typing import Dict, Optional, Tuple
+
+
+@dataclass
+class QuoteTop:
+    best_bid: Optional[int] = None
+    best_ask: Optional[int] = None
+
+
+class AppendOnlyNBBOEngine:
+    """Stage 1: 仅含正向新增挂单时的严格 O(1) BBO / NBBO 聚合器。"""
+
+    def __init__(self) -> None:
+        self.venues: Dict[str, QuoteTop] = {}
+        self.global_top = QuoteTop()
+
+    def add_order(
+        self,
+        exchange_id: str,
+        price_ticks: int,
+        quantity: int,
+        order_type: str,
+    ) -> None:
+        if quantity <= 0:
+            return
+        v_top = self.venues.setdefault(exchange_id, QuoteTop())
+        side = order_type.lower()
+
+        if side == "bid":
+            if v_top.best_bid is None or price_ticks > v_top.best_bid:
+                v_top.best_bid = price_ticks
+            if self.global_top.best_bid is None or price_ticks > self.global_top.best_bid:
+                self.global_top.best_bid = price_ticks
+        elif side == "ask":
+            if v_top.best_ask is None or price_ticks < v_top.best_ask:
+                v_top.best_ask = price_ticks
+            if self.global_top.best_ask is None or price_ticks < self.global_top.best_ask:
+                self.global_top.best_ask = price_ticks
+        else:
+            raise ValueError(f"Unknown order_type: {order_type!r}")
+
+    def get_exchange_bbo(self, exchange_id: str) -> Tuple[Optional[int], Optional[int]]:
+        v_top = self.venues.get(exchange_id)
+        if v_top is None:
+            return (None, None)
+        return (v_top.best_bid, v_top.best_ask)
+
+    def get_nbbo(self) -> Tuple[Optional[int], Optional[int]]:
+        return (self.global_top.best_bid, self.global_top.best_ask)
+```
+
+## 三、Stage 2 核心重头戏：支持撤单、减量与档位聚合的完整引擎
+
+当面试官追问 **“现在挂单会被撤销或成交消耗，且我们需要同时返回最优价与该价位的累计挂单量 `(price, total_qty)`，怎么改？”** 时，切忌每次 `get_nbbo()` 去遍历几十个交易所或排序价位字典！
+
+我们构建两级**按价位聚合 + 懒删除（Lazy Deletion）优先队列**体系：
+1. **单交易所侧 `VenueBook`**：
+   - `bid_qty[price]` / `ask_qty[price]` 汇总该交易所对应价位上的剩余有效总量；
+   - `bid_heap`（存 `-price` 实现大根堆）与 `ask_heap`（存 `+price` 小根堆）动态追踪该所的候选最优价；查询或变更时，若堆顶价格对应的 `qty == 0`，立即弹出丢弃！
+2. **全市场聚合侧 `ConsolidatedOrderBook`**：
+   - 维护全局大根堆 `global_bids`（存 `(-best_bid, exchange_id)`）与全局小根堆 `global_asks`（存 `(best_ask, exchange_id)`）；
+   - 每当某个交易所的局部 BBO 发生改变时，将其最新局部最优压入全局堆；查询 `get_nbbo()` 时，弹出全局堆顶直到其价格与对应交易所当前实时局部最优价完全一致！
+
+```python
+import heapq
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+
+@dataclass
+class LiveOrder:
+    order_id: str
+    exchange_id: str
+    side: str  # "bid" or "ask"
+    price: int
+    quantity: int
+
+
+class VenueBook:
+    def __init__(self) -> None:
+        self.bid_qty: Dict[int, int] = {}
+        self.ask_qty: Dict[int, int] = {}
+        self.bid_heap: List[int] = []  # 存 -price
+        self.ask_heap: List[int] = []  # 存 +price
+
+    def apply_delta(self, side: str, price: int, delta_qty: int) -> None:
+        if side == "bid":
+            new_q = self.bid_qty.get(price, 0) + delta_qty
+            if new_q <= 0:
+                self.bid_qty.pop(price, None)
+            else:
+                if price not in self.bid_qty:
+                    heapq.heappush(self.bid_heap, -price)
+                self.bid_qty[price] = new_q
+        else:
+            new_q = self.ask_qty.get(price, 0) + delta_qty
+            if new_q <= 0:
+                self.ask_qty.pop(price, None)
+            else:
+                if price not in self.ask_qty:
+                    heapq.heappush(self.ask_heap, price)
+                self.ask_qty[price] = new_q
+
+    def best_bid(self) -> Optional[Tuple[int, int]]:
+        while self.bid_heap:
+            px = -self.bid_heap[0]
+            q = self.bid_qty.get(px, 0)
+            if q > 0:
+                return (px, q)
+            heapq.heappop(self.bid_heap)
+        return None
+
+    def best_ask(self) -> Optional[Tuple[int, int]]:
+        while self.ask_heap:
+            px = self.ask_heap[0]
+            q = self.ask_qty.get(px, 0)
+            if q > 0:
+                return (px, q)
+            heapq.heappop(self.ask_heap)
+        return None
+
+
+class ConsolidatedOrderBook:
+    """支持实时挂单、撤单、部分成交的跨交易所 BBO / NBBO 订单簿。"""
+
+    def __init__(self) -> None:
+        self.orders: Dict[str, LiveOrder] = {}
+        self.venues: Dict[str, VenueBook] = {}
+        self.global_bids: List[Tuple[int, str]] = []  # (-price, exchange_id)
+        self.global_asks: List[Tuple[int, str]] = []  # (+price, exchange_id)
+
+    def _sync_venue_to_global(self, exchange_id: str, side: str) -> None:
+        vb = self.venues[exchange_id]
+        if side == "bid":
+            top = vb.best_bid()
+            if top is not None:
+                heapq.heappush(self.global_bids, (-top[0], exchange_id))
+        else:
+            top = vb.best_ask()
+            if top is not None:
+                heapq.heappush(self.global_asks, (top[0], exchange_id))
+
+    def add_order(
+        self,
+        order_id: str,
+        exchange_id: str,
+        price: int,
+        quantity: int,
+        order_type: str,
+    ) -> None:
+        if quantity <= 0 or order_id in self.orders:
+            return
+        side = order_type.lower()
+        order = LiveOrder(order_id, exchange_id, side, price, quantity)
+        self.orders[order_id] = order
+
+        vb = self.venues.setdefault(exchange_id, VenueBook())
+        prev_top = vb.best_bid() if side == "bid" else vb.best_ask()
+        vb.apply_delta(side, price, quantity)
+        curr_top = vb.best_bid() if side == "bid" else vb.best_ask()
+
+        if prev_top is None or (curr_top is not None and curr_top[0] != prev_top[0]):
+            self._sync_venue_to_global(exchange_id, side)
+
+    def reduce_or_cancel(self, order_id: str, cancel_qty: Optional[int] = None) -> bool:
+        order = self.orders.get(order_id)
+        if order is None:
+            return False
+
+        removed = order.quantity if (cancel_qty is None or cancel_qty >= order.quantity) else cancel_qty
+        if removed <= 0:
+            return False
+
+        order.quantity -= removed
+        if order.quantity == 0:
+            del self.orders[order_id]
+
+        vb = self.venues[order.exchange_id]
+        prev_top = vb.best_bid() if order.side == "bid" else vb.best_ask()
+        vb.apply_delta(order.side, order.price, -removed)
+        curr_top = vb.best_bid() if order.side == "bid" else vb.best_ask()
+
+        if prev_top != curr_top:
+            self._sync_venue_to_global(order.exchange_id, order.side)
+        return True
+
+    def get_exchange_bbo(
+        self, exchange_id: str
+    ) -> Tuple[Optional[int], Optional[int]]:
+        vb = self.venues.get(exchange_id)
+        if vb is None:
+            return (None, None)
+        b = vb.best_bid()
+        a = vb.best_ask()
+        return (b[0] if b else None, a[0] if a else None)
+
+    def get_nbbo(self) -> Tuple[Optional[int], Optional[int]]:
+        best_bid_px: Optional[int] = None
+        while self.global_bids:
+            neg_px, exch = self.global_bids[0]
+            px = -neg_px
+            cur = self.venues[exch].best_bid()
+            if cur is not None and cur[0] == px:
+                best_bid_px = px
+                break
+            heapq.heappop(self.global_bids)
+
+        best_ask_px: Optional[int] = None
+        while self.global_asks:
+            px, exch = self.global_asks[0]
+            cur = self.venues[exch].best_ask()
+            if cur is not None and cur[0] == px:
+                best_ask_px = px
+                break
+            heapq.heappop(self.global_asks)
+
+        return (best_bid_px, best_ask_px)
+```
+
+## 四、量化面试官最欣赏的 3 个交易微结构洞察
+
+1. **跨交易所瞬时锁市/倒挂（Locked & Crossed NBBO）**：虽然单家交易所内部撮合引擎保证 `best_bid < best_ask`，但在微秒级网络延迟下，交易所 A 的 `best_bid = 10005` 完全可能短暂高于交易所 B 的 `best_ask = 10004`（这正是高频套利策略捕捉的信号）。因此全局聚合时**千万不要写 `assert nbbo_bid < nbbo_ask`**！
+2. **缓存局部性优化（Low-Latency Cache Locality）**：若在 C++ 追问实盘微秒级优化，指出在活跃股票围绕平价上下几百个 Tick 窄幅波动的规律下，可用**定长环形数组（Flat Price-Indexed Ring Array）+ 位图前导零指令 `__builtin_clzll`** 取代红黑树 `std::map` 的随机堆指针跳转，将 L3 Cache Miss 降到接近零。
+3. **简历深挖（Behavioral）高压应对法则**：Citadel 的 20 分钟项目深挖严禁只讲“用了 Kafka / Redis”，必须给出**量化瓶颈指标（如 P99 尾延迟从 `18ms` 降至 `1.4ms`）、当时排除了哪两个备选方案、以及当前方案在什么极端负载下仍会失效**。
+
+---
+## Databricks 四轮 VO 复盘精讲：成本感知运输问题、MxN TicTacToe AI 与 AutoML 系统设计
+URL: https://cscodeprep.com/zh/guides/databricks-vo-transport-tictactoe-automl-guide
+Date: 2026-11-30
+
+## 一、Databricks 四轮 VO 全景与考核画像
+
+Databricks 的软件工程师终面通常四轮：Algorithm、Coding、Behavioral、System Design。整体题目不刁钻，但 **follow-up 深**——停留在刷题思维会在追问时露怯。System Design 围绕 Databricks 的 ML 平台场景（AutoML）展开，是决定录用的一轮。
+
+| 轮次 | 题目 | 核心考点 | Follow-up 深入点 |
+| --- | --- | --- | --- |
+| **Algorithm** | Transportation Problem | BFS 寻路 | 每种方式有 cost → 最小成本路径；避免重复计算 |
+| **Coding** | MxN TicTacToe `move(i,j)` | 状态管理 + 胜负判定 + 玩家切换 | `isAI` 自动落子模式 |
+| **Behavioral** | 项目深挖 | STAR 框架 | 技术难点、决策、个人贡献、结果 |
+| **System Design** | Black-box AutoML Service | API、DB schema、调度、版本、隔离 | 训练调度、实验存储、模型版本、多租户 |
+
+## 二、Algorithm Round：Transportation Problem（成本感知最短路）
+
+### 基础版 BFS → 进阶版 Dijkstra / UCS
+
+给定多种 transportation methods（不同运输方式/路径），求起点到终点的可行路径并计算成本。基础版用 BFS 找路径即可；进阶版**每种方式有不同 cost**，求最小成本路径——本质是带权最短路，用 Dijkstra（或代价一致的 Uniform-Cost Search）。
+
+```python
+import heapq
+from typing import Dict, List, Tuple
+
+
+def min_cost_transport(
+    graph: Dict[str, List[Tuple[str, int]]],
+    start: str,
+    end: str,
+) -> Tuple[int, List[str]]:
+    """
+    graph: {node: [(neighbor, cost), ...]}
+    返回 (最小成本, 对应路径)；不可达返回 (-1, [])
+    """
+    if start == end:
+        return 0, [start]
+
+    # Dijkstra + 记录前驱以重建路径
+    dist: Dict[str, int] = {start: 0}
+    prev: Dict[str, str] = {}
+    pq: List[Tuple[int, str]] = [(0, start)]
+    visited = set()
+
+    while pq:
+        cost, node = heapq.heappop(pq)
+        if node in visited:
+            continue
+        visited.add(node)
+        if node == end:
+            break
+        for nxt, w in graph.get(node, []):
+            nd = cost + w
+            if nd < dist.get(nxt, float("inf")):
+                dist[nxt] = nd
+                prev[nxt] = node
+                heapq.heappush(pq, (nd, nxt))
+
+    if end not in dist:
+        return -1, []
+
+    # 重建路径
+    path = [end]
+    while path[-1] != start:
+        path.append(prev[path[-1]])
+    path.reverse()
+    return dist[end], path
+```
+
+**Follow-up 应对**：
+1. **如何记录每条路径成本**：在图的邻接表里为每条边存 `(neighbor, cost)`；Dijkstra 的 `dist` 数组天然记录到每个节点的最小成本。
+2. **路径很多如何避免重复计算**：Dijkstra 的 `visited` 集合保证每个节点只被确定一次最短路，避免重复扩展；若查询频繁可引入 memoization 缓存节点到终点/起点的最短距离。
+3. **BFS 如何扩展为 cost-aware search**：把 BFS 的 FIFO 队列换成按累计成本排序的优先队列即 UCS；若所有边权为 1，UCS 退化为 BFS。
+
+## 三、Coding Round：MxN TicTacToe（含 AI 模式）
+
+### O(1) 胜负判定与玩家切换
+
+实现 `MxN` 棋盘 TicTacToe，核心方法 `move(i, j)`：当前玩家在 `(i,j)` 落子，更新棋盘、打印 board、判断当前玩家是否获胜。构造函数增加 `isAI` 参数控制 AI 自动落子。
+
+**O(1) 胜负判定**：维护每行、每列、两条对角线的计数（分别记录 `X` 与 `O` 的个数），落子时只更新该位置影响的行/列/对角线计数，检查是否达到获胜长度（行满 `N` 或列满 `M` 或对角线满 `min(M,N)`）。注意 MxN 棋盘胜负规则常为「连成一线」即赢，长度取当前行/列/对角线的满长。
+
+```python
+from typing import List, Optional
+
+
+class TicTacToe:
+    def __init__(self, m: int, n: int, is_ai: bool = False) -> None:
+        self.m = m
+        self.n = n
+        self.is_ai = is_ai
+        self.board: List[List[str]] = [["" for _ in range(n)] for _ in range(m)]
+        self.rows: List[List[int]] = [[0, 0] for _ in range(m)]      # [X, O]
+        self.cols: List[List[int]] = [[0, 0] for _ in range(n)]
+        self.diag: List[int] = [0, 0]
+        self.anti_diag: List[int] = [0, 0]
+        self.player = 0  # 0 -> 'X', 1 -> 'O'
+
+    def _symbol(self) -> str:
+        return "X" if self.player == 0 else "O"
+
+    def move(self, i: int, j: int) -> Optional[str]:
+        if not (0 <= i < self.m and 0 <= j < self.n) or self.board[i][j] != "":
+            raise ValueError("Invalid move")
+
+        p = self.player
+        self.board[i][j] = self._symbol()
+        self.rows[i][p] += 1
+        self.cols[j][p] += 1
+        if i == j:
+            self.diag[p] += 1
+        if i + j == self.n - 1:
+            self.anti_diag[p] += 1
+
+        self._print_board()
+
+        win_len = self.n if self.m == 1 else (self.m if self.n == 1 else min(self.m, self.n))
+        won = (
+            self.rows[i][p] == win_len
+            or self.cols[j][p] == win_len
+            or self.diag[p] == win_len
+            or self.anti_diag[p] == win_len
+        )
+
+        winner = self._symbol()
+        self.player = 1 - self.player  # 切换玩家
+        return winner if won else None
+
+    def ai_move(self) -> None:
+        """AI 模式：扫描第一个空位落子（可替换为 minimax / 启发式）。"""
+        if not self.is_ai:
+            return
+        for i in range(self.m):
+            for j in range(self.n):
+                if self.board[i][j] == "":
+                    self.move(i, j)
+                    return
+
+    def _print_board(self) -> None:
+        for row in self.board:
+            print("|".join(c if c else " " for c in row))
+```
+
+> **要点**：① 状态管理清晰（board + 行/列/对角线计数分离）；② 玩家切换在判定后执行；③ `isAI=True` 时 `ai_move()` 自动落子（面试可用第一个空位，进阶可讲 minimax 或启发式）。追问「平局 / 未结束」状态时，检查是否还有空位即可判断。
+
+## 四、Behavioral Round：STAR 项目深挖
+
+围绕简历深挖经典问题：最有挑战的项目、技术难点、如何解决、团队冲突、为何加入 Databricks。用 STAR 梳理每个项目：**技术挑战 → 决策过程 → 个人贡献 → 最终结果**，避免泛泛而谈。
+
+## 五、System Design：Black-box AutoML Service（压轴）
+
+### 需求与容量估算
+
+设计一个黑盒 AutoML 服务：用户上传数据集与目标，系统自动完成特征处理、模型选择、超参搜索并产出可部署模型。先估算：日活任务数、单任务训练时长（分钟到小时）、GPU/CPU 资源池规模，再定架构。
+
+### 核心设计要点
+
+1. **API 接口设计**：
+   - `POST /jobs` 提交训练任务（返回 `job_id`）；
+   - `GET /jobs/{id}` 查询状态（`QUEUED → RUNNING → SUCCEEDED/FAILED`）；
+   - `GET /jobs/{id}/model` 获取模型产物与评估指标；
+   - `POST /models/{id}/predict` 在线推理（可选）。
+2. **数据库 schema 设计**：拆 `experiments`（实验元数据）、`runs`（每次训练 run 的配置、指标、状态、产物路径）、`artifacts`（模型与评估文件，存对象存储并记录 URL）、`models`（已注册模型的版本与血缘 lineage）。
+3. **训练任务调度**：K8s 集群 + GPU 资源池，任务队列按优先级与租户配额调度；训练任务无状态化，崩溃可重试；超参搜索用并行 trial 并早停（early stopping）。
+4. **实验与模型版本管理**：每次 run 记录超参、数据版本、代码 commit 与评估指标；Model Registry 维护版本 lineage，支持回滚与 A/B。
+5. **多租户隔离**：按租户做命名空间/配额隔离；数据访问走租户级 ACL；不同租户任务资源与存储隔离，避免串扰。
+
+**面试官关注点**：系统能否真正落地（调度、存储、版本、隔离四件事是否都讲到位），而非画一个漂亮但空洞的架构图。若没有 ML platform 背景，务必提前补足「训练调度 + artifact 存储 + model registry」这条主线。
+
+---
+## TikTok 2026/2027 NG & Intern CodeSignal OA 四道高频题精讲：挂点诊断与 70 分钟满分策略
+URL: https://cscodeprep.com/zh/guides/tiktok-oa-codesignal-four-questions-guide
+Date: 2026-11-29
+
+## 一、为什么刷过 400 道题仍会在 TikTok CodeSignal OA 卡在 480/600？
+
+在 2026–2027 北美秋招与春招季，TikTok（含 San Jose、Seattle、New York 办公室的 Backend SDE、MLE 与 Infra 岗）普遍采用 **70 分钟 4 道题的 CodeSignal GCA / 定制题库**。我们在复盘上百场候选人实测记录时发现，绝大多数没进 VO 的同学并不是不会写算法，而是踩中了以下三个典型的**考场工程挂点**：
+
+| 典型挂点类型 | 考场真实表现 | 直接扣分后果 | 满分修正动作 |
+| --- | --- | --- | --- |
+| **Q3 时间黑洞倒挂** | 在 Q3 重力下落/矩阵旋转上反复调下标耗掉 42 分钟 | Q4 只剩 8 分钟写暴力解，隐藏大用例全部 TLE，总分跌破 510 | 10 分钟内清完 Q1+Q2 后**直接跳做 Q4**，最后留 25 分钟稳推 Q3 |
+| **Q2 前导零与重复自配对** | 循环移位把 `"100"` 移出 `"010"` 当成 `10` 与两位数配对 | 隐藏边界点卡 2–3 个 Case，痛失 60–80 分 | 严格限定相同十进制位数集合内移位，或对旋转集合先 `set` 去重 |
+| **Q4 忘记扣除 `i == j`** | 哈希桶统计 `(a[i] * 10^L + a[j]) % K == 0` 时把自己和自己拼算了进去 | 样例恰好不触发自整除，提交后隐藏点全挂 | 累加完桶计数后，显式检查 `(x * 10^len(x) + x) % K == 0` 并减 1 |
+
+---
+
+## 二、Q1 & Q2：10 分钟零失误速通模板与边界自检
+
+### 1. Q1 高频模型：连续三元组局部单调波动判定（Sliding Window Trend）
+
+给定短视频实时播放量采样数组 `views`，对每个长度为 3 的连续窗口 `(views[i], views[i+1], views[i+2])`，若满足严格递增或严格递减且首尾差值绝对值不超过 `limit`，返回 `1`，否则返回 `0`。
+
+- **面试官 / 评测机边界点**：当 `len(views) < 3` 时应立即返回空列表 `[]`；注意“严格单调”意味着相等元素（如 `[5, 5, 6]`）必须判 `0`。
+
+```python
+from typing import List
+
+
+def detect_monotonic_windows(views: List[int], limit: int) -> List[int]:
+    n = len(views)
+    if n < 3:
+        return []
+    ans: List[int] = []
+    for i in range(n - 2):
+        a, b, c = views[i], views[i + 1], views[i + 2]
+        strictly_mono = (a < b < c) or (a > b > c)
+        within_limit = abs(c - a) <= limit
+        ans.append(1 if (strictly_mono and within_limit) else 0)
+    return ans
+```
+
+### 2. Q2 高频模型：同位数循环移位等价对计数（Cyclic Digit Shift Pairs）
+
+给定正整数数组 `nums`，如果两个下标 `i < j` 满足：`nums[i]` 与 `nums[j]` 十进制位数完全相同，且将 `nums[i]` 的十进制字符串循环左移若干位（允许 0 位）可以得到 `nums[j]`（包括首位变为 `'0'` 的中间移位形态，但仅当目标数字本身位数一致时才可能相等），求满足条件的下标对总数。
+
+- **挂点诊断**：不少同学对每对 `(i, j)` 做字符串拼接判断，复杂度 `O(N^2 · D)` 在 `N = 10^5` 时直接超时。正确做法是为每个数字字符串 `s` 计算**字典序最小的循环表示（Canonical Rotation）**：两个同长度字符串互为循环移位，当且仅当它们的字典序最小循环串完全一致。由于 `nums[i] <= 10^9`，位数 `D <= 10`，单个数求最小循环串仅需 `O(D^2)`，总复杂度 `O(N · D^2)` 不到 80ms 即可跑满全分。
+
+```python
+from collections import Counter
+from typing import List
+
+
+def count_cyclic_shift_pairs(nums: List[int]) -> int:
+    canonical_counts: Counter[str] = Counter()
+    total_pairs = 0
+
+    for val in nums:
+        s = str(val)
+        d = len(s)
+        doubled = s + s
+        # 取所有长度为 d 的旋转串中的字典序最小者，天然携带长度区分且免疫重复旋转（如 "1212"）
+        canon = min(doubled[k : k + d] for k in range(d))
+        total_pairs += canonical_counts[canon]
+        canonical_counts[canon] += 1
+
+    return total_pairs
+```
+
+---
+
+## 三、Q4 优先抢分：十进制拼接整除计数（Concatenation Modulo K）
+
+### 题意与复杂度陷阱
+
+给定正整数数组 `a`（`1 <= len(a) <= 10^5`，`1 <= a[i] <= 10^9`）与正整数 `k`（`1 <= k <= 10^5`），统计有多少个有序下标对 `(i, j)`（要求 `i != j`）使得将 `a[i]` 与 `a[j]` 首尾十进制拼接后的整数 `int(str(a[i]) + str(a[j]))` 能被 `k` 整除。
+
+### 数学归约与 `O(10 · N)` 哈希桶解法
+
+设 `a[j]` 的十进制位数为 `L`（`1 <= L <= 10`），则拼接值等价于：
+
+`(a[i] * 10^L + a[j]) mod k == 0`  ⇔  `(a[i] * 10^L) mod k == (-a[j]) mod k`
+
+由于 `L` 只有 `1..10` 十种取值：
+1. 预处理 `pow10[L] = (10 ** L) % k`（`L = 1..10`）；
+2. 第一遍扫描数组，按 `(位数 L, a[j] % k)` 存入二维频次表 `bucket[L][rem]`；
+3. 第二遍枚举每个 `a[i]`，对 `L = 1..10` 计算所需的右半余数 `need = (-a[i] * pow10[L]) % k`，累加 `bucket[L][need]`；
+4. **关键防挂步**：若 `i == j` 自身拼接 `(a[i] * pow10[len(a[i])] + a[i]) % k == 0`，从答案中减 1。
+
+```python
+from collections import defaultdict
+from typing import Dict, List
+
+
+def count_divisible_concatenations(a: List[int], k: int) -> int:
+    pow10 = [1] * 11
+    for length in range(1, 11):
+        pow10[length] = (pow10[length - 1] * 10) % k
+
+    # bucket[L][rem] 记录位数为 L 且模 k 余 rem 的元素个数
+    bucket: List[Dict[int, int]] = [defaultdict(int) for _ in range(11)]
+    lengths = [0] * len(a)
+
+    for idx, val in enumerate(a):
+        s_len = len(str(val))
+        lengths[idx] = s_len
+        bucket[s_len][val % k] += 1
+
+    ans = 0
+    for idx, val in enumerate(a):
+        rem_left = val % k
+        for r_len in range(1, 11):
+            if not bucket[r_len]:
+                continue
+            need = (-rem_left * pow10[r_len]) % k
+            ans += bucket[r_len].get(need, 0)
+
+        # 扣除 i == j 的自配对情况
+        self_len = lengths[idx]
+        if (rem_left * pow10[self_len] + rem_left) % k == 0:
+            ans -= 1
+
+    return ans
+```
+
+---
+
+## 四、Q3 稳健收官：连通重力下落与障碍物阻挡模拟（Connected Gravity Drop）
+
+### 为什么 Q3 最容易写崩？
+
+CodeSignal 的 Q3 通常不考高级数据结构，而是考**包含 `'*'` 固定障碍物与 `'#'` 刚体连通块的整体下落模拟**：所有 `'#'` 格构成一个整体连接件，向下整体平移直到任意一个 `'#'` 触底或正下方紧邻 `'*'` 障碍格为止，求最终静止棋盘（或为使连接件触底最少需要清除多少个 `'*'` 障碍物）。
+
+### 候选人最常写错的误区与正确拆解
+
+- **致命误区**：按列独立统计每个 `'#'` 下方的空格数——忽略了刚体是**整体同步平移**的，整体最大下落步数 `drop_dist` 取决于**所有列中最先撞到地板或下方障碍物的那一格**。
+- **两类高频变体统一模板**：
+  1. **不消除障碍物求最终棋盘**：对每一列找出该列最底部……不对！注意如果同一列存在“上方是 `'#'`、中间隔着 `'*'`、下方还有 `'#'`”的凹形结构，**每一个 `'#'` 像素都可能被它正下方最近的 `'*'` 挡住**。因此只需对**每一个 `'#'` 坐标 `(r, c)`**，找同列中 `r' > r` 的首个 `'*'` 行号（若无则为总行数 `R`），所有 `'#'` 的 `min(first_obstacle_below(r, c) - r - 1)` 就是刚体整体下落距离 `D`。
+  2. **求让刚体触底最少需炸掉多少个 `'*'`**：刚体触底时的整体下移量固定为 `shift = (R - 1) - max_row_of_figure`。此时刚体每个原像素 `(r, c)` 在下落路径 `[r + 1, r + shift]` 扫过的全部 `'*'` 坐标集合的去重大小，即为最少清除障碍数！
+
+```python
+from typing import List, Set, Tuple
+
+
+def min_obstacles_to_reach_bottom(board: List[List[str]]) -> int:
+    rows = len(board)
+    cols = len(board[0])
+    figure_cells: List[Tuple[int, int]] = []
+    max_fig_row = -1
+
+    for r in range(rows):
+        for c in range(cols):
+            if board[r][c] == "#":
+                figure_cells.append((r, c))
+                if r > max_fig_row:
+                    max_fig_row = r
+
+    if max_fig_row == -1 or max_fig_row == rows - 1:
+        return 0
+
+    shift = (rows - 1) - max_fig_row
+    # 预处理每一列的障碍物行坐标，或直接标记被扫过的障碍格（去重防止同列多个 '#' 重复统计同一颗 '*'）
+    crushed_obstacles: Set[Tuple[int, int]] = set()
+    for r, c in figure_cells:
+        limit_r = min(rows - 1, r + shift)
+        for nr in range(r + 1, limit_r + 1):
+            if board[nr][c] == "*":
+                crushed_obstacles.add((nr, c))
+
+    return len(crushed_obstacles)
+```
+
+> **考前 5 分钟自检清单**：提交前务必手动构造 3 组极端输入——① `nums` 含单元素与全相等元素；② 矩阵只有 1 行或连接件初始已在底行；③ C++/Java 选手检查 `a[i] * pow10` 是否使用了 `long long` / `long` 避免 32 位有符号溢出。
+
+---
+## Airbnb SDE 电面与 VO 全流程拆解：配额云存储、重复扣款 Code Review 与多人连续空闲扫描线
+URL: https://cscodeprep.com/zh/guides/airbnb-sde-vo-cloud-storage-code-review-calendar-guide
+Date: 2026-11-28
+
+## 一、Airbnb SDE 面试全景与高频翻车区
+
+Airbnb 的技术面试以题干贴合自研业务（房源日历、改期补差价、动态价格提醒）闻名。很多刷熟了常规树图题的候选人，要么在渐进式存储题里因为配额增减散落在四五个分支导致账实不符，要么在多人日程扫描线里漏掉相邻达标区间的拼接合并而挂掉隐藏用例。
+
+| 面试环节 | 真题场景 | 核心考察点 | 通过分水岭 |
+| --- | --- | --- | --- |
+| **Tech Screen** | 四级渐进式云存储（新增/前缀检索/用户配额/删除迁移空间归还） | 状态单一事实源（Single Source of Truth）与有序索引 | 把容量增减收敛到唯一私有方法 `_adjust_quota`，迁移/覆盖零漂移 |
+| **VO Coding 1（CR）** | 房客修改入住日期并重算支付差价的代码审查 | 分布式双写不一致、并发覆盖写、超时重试双扣 | 精准指出触发时序，给出“乐观锁 + Outbox + 幂等键”三件套 |
+| **VO Coding 2** | `N` 名旅客忙碌表求 `>= K` 人共同连续空闲 `>= D` 天的全部区间 | 个体区间预合并 + 半开扫描线 + 连续达标段缝合 | 半开区间 `[check_in, check_out)` 天然兼容“上午退房下午入住” |
+| **VO Sys Design** | 房源空房释放与降价提醒订阅服务（单用户每日同类限推 1 次） | 高频闪变抑制、事件版本号防倒挂、按日幂等去重 | 发送前二次校验最新 `listing_version` 防止“刚降价又涨回”假阳性 |
+
+## 二、Tech Screen：四级可扩展配额云存储引擎
+
+### 状态收敛设计原则
+
+要在 45–60 分钟内丝滑写完 Level 1–4 而不推倒重构，底层只需维护三张干净表：
+- `files: Dict[str, FileMeta]`：路径到 `(owner_id, size)` 的映射；
+- `sorted_paths: List[str]`：始终保序的路径列表，用 `bisect_left` 在 `O(log F + M)` 内完成任意目录前缀扫描（替代全表 `O(F)` 线性扫描）；
+- `user_quota / user_used`：每个用户的配额上限与当前已用字节，所有增、删、覆盖、迁移操作统一调用原子校验检查器，杜绝配额泄漏。
+
+```python
+import bisect
+from dataclasses import dataclass
+from typing import Dict, List, Optional
+
+
+@dataclass
+class FileMeta:
+    path: str
+    owner: str
+    size: int
+
+
+class QuotaCloudStorage:
+    def __init__(self) -> None:
+        self.files: Dict[str, FileMeta] = {}
+        self.sorted_paths: List[str] = []
+        self.user_limit: Dict[str, int] = {}
+        self.user_used: Dict[str, int] = {}
+        self.user_files: Dict[str, set[str]] = {}
+
+    def set_user_quota(self, user_id: str, quota_bytes: int) -> None:
+        self.user_limit[user_id] = quota_bytes
+        self.user_used.setdefault(user_id, 0)
+        self.user_files.setdefault(user_id, set())
+
+    def add_file(self, path: str, size: int, owner: str = "admin") -> bool:
+        if path in self.files or size < 0:
+            return False
+        limit = self.user_limit.get(owner)
+        used = self.user_used.get(owner, 0)
+        if limit is not None and used + size > limit:
+            return False
+
+        self.files[path] = FileMeta(path=path, owner=owner, size=size)
+        bisect.insort(self.sorted_paths, path)
+        self.user_used[owner] = used + size
+        self.user_files.setdefault(owner, set()).add(path)
+        return True
+
+    def get_file_size(self, path: str) -> Optional[int]:
+        meta = self.files.get(path)
+        return meta.size if meta is not None else None
+
+    def search_prefix(self, prefix: str) -> List[str]:
+        """利用有序索引二分定位前缀区间，按文件大小降序、路径字典序升序返回。"""
+        idx = bisect.bisect_left(self.sorted_paths, prefix)
+        matched: List[FileMeta] = []
+        while idx < len(self.sorted_paths) and self.sorted_paths[idx].startswith(prefix):
+            matched.append(self.files[self.sorted_paths[idx]])
+            idx += 1
+        matched.sort(key=lambda m: (-m.size, m.path))
+        return [f"{m.path}({m.size})" for m in matched]
+
+    def delete_prefix_and_reclaim(self, prefix: str) -> List[str]:
+        """Level 4: 批量删除指定前缀下的文件，精确归还各归属人配额并返回受影响路径。"""
+        idx = bisect.bisect_left(self.sorted_paths, prefix)
+        removed_paths: List[str] = []
+        end = idx
+        while end < len(self.sorted_paths) and self.sorted_paths[end].startswith(prefix):
+            p = self.sorted_paths[end]
+            meta = self.files.pop(p)
+            self.user_used[meta.owner] -= meta.size
+            self.user_files[meta.owner].discard(p)
+            removed_paths.append(p)
+            end += 1
+
+        del self.sorted_paths[idx:end]
+        return removed_paths
+```
+
+## 三、VO Coding 1：预订修改重复扣款 Code Review 标准满分答法
+
+面试官展示一段典型问题代码：用户把 3 晚订单改成 5 晚，服务先执行 `db.update_booking_dates(...)` 提交，再同步调 `payment_client.charge_delta(user_id, diff_cents)`。请你按**严重等级从高到低**给出审查结论：
+
+1. **P0 资金资损漏洞（超时重试导致重复扣款）**：若 `payment_client.charge_delta` 在网关侧已扣款成功但响应网络超时，上游客户端或网关自动重试会再次调用接口，且未传绑定本次改期单的确定性 `idempotency_key`，直接造成房客信用卡被双倍扣款。
+2. **P0 状态撕裂（DB 先落盘但支付被拒）**：日期已写入数据库占用了房东日历库存，若随后信用卡余额不足扣款失败，没有回滚或补偿状态机（`PENDING_PAYMENT -> CONFIRMED / EXPIRED`），导致“白住锁房”。
+3. **P1 并发竞态（Lost Update 覆盖写）**：房客在手机端与网页端同时点击改期，“先查旧日期算差价、再更新”缺乏行级锁或版本号校验，两次差价基于同一旧基准计算，最终应收总额错误。
+4. **落地修复蓝图**：
+   - 引入改期单 `modification_id` 作为支付网关 `Idempotency-Key`；
+   - 在同一个本地数据库事务中执行 `UPDATE bookings SET status='AMENDING', version=version+1 WHERE id=? AND version=?`（乐观锁防并发）并插入一条 `payment_outbox` 记录；
+   - 异步 Worker 消费 Outbox 调支付服务，收到最终支付回执后再推进至新日期生效或回滚释放库存。
+
+## 四、VO Coding 2：多旅客日程求至少 `K` 人连续空闲 `D` 天
+
+### 扫描线三步防错实现
+
+给定总人数 `num_guests`、每位旅客各自的忙碌区间列表 `schedules[i]`（可能乱序、同一人内部可能互相重叠，采用半开区间 `[start, end)` 表示从 `start` 入住到 `end` 退房）、全局查询窗口 `[window_start, window_end)`、最少同行人数 `k` 与最少连续天数 `d`。
+
+**千万注意两个必死陷阱**：
+1. **单人内部重叠未合并**：若旅客 A 填了 `[1, 5)` 和 `[2, 6)` 两条重叠日程，直接扔进扫描线会在区间 `[2, 5)` 把旅客 A 扣减 **2 次**空闲名额，误伤其他原本空闲的同伴！必须先对每个人的忙碌表单独做区间合并。
+2. **相邻达标区间未缝合**：设总人数 4、`k = 3, d = 4`。若 `[1, 3)` 有 4 人空闲、`[3, 6)` 有 3 人空闲，两段各自长度只有 `2` 和 `3`（都 `< 4`），但拼起来在 `[1, 6)` 全程都有 `>= 3` 人空闲（总长 `5 >= 4`）！因此扫描线收集出所有 `free_count >= k` 的原子片段后，**必须先把首尾相接的片段缝合成极大连续区间，最后再过滤跨度 `>= d`**。
+
+```python
+from collections import defaultdict
+from typing import List, Sequence, Tuple
+
+
+def _merge_intervals(intervals: Sequence[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    valid = sorted((s, e) for s, e in intervals if s < e)
+    if not valid:
+        return []
+    merged: List[Tuple[int, int]] = [valid[0]]
+    for s, e in valid[1:]:
+        last_s, last_e = merged[-1]
+        if s <= last_e:
+            merged[-1] = (last_s, max(last_e, e))
+        else:
+            merged.append((s, e))
+    return merged
+
+
+def find_common_free_windows(
+    schedules: Sequence[Sequence[Tuple[int, int]]],
+    window_start: int,
+    window_end: int,
+    min_guests_k: int,
+    min_days_d: int,
+) -> List[Tuple[int, int]]:
+    total_guests = len(schedules)
+    if min_guests_k > total_guests or window_end - window_start < min_days_d:
+        return []
+    if min_guests_k <= 0:
+        return [(window_start, window_end)]
+
+    # Step 1: 每位旅客内部去重合并并裁剪至全局查询窗口 [window_start, window_end)
+    delta: dict[int, int] = defaultdict(int)
+    delta[window_start] += 0
+    delta[window_end] += 0
+
+    for person_busy in schedules:
+        for s, e in _merge_intervals(person_busy):
+            cs = max(window_start, s)
+            ce = min(window_end, e)
+            if cs < ce:
+                delta[cs] -= 1  # 进入忙碌，空闲人数 -1
+                delta[ce] += 1  # 结束忙碌，空闲人数 +1
+
+    # Step 2: 扫描相邻时间刻度，提取 free >= k 的原子时间片并无缝拼接
+    points = sorted(delta.keys())
+    free_cnt = total_guests
+    stitched: List[Tuple[int, int]] = []
+
+    for i in range(len(points) - 1):
+        t_cur, t_nxt = points[i], points[i + 1]
+        free_cnt += delta[t_cur]
+        if t_cur < t_nxt and free_cnt >= min_guests_k:
+            if stitched and stitched[-1][1] == t_cur:
+                stitched[-1] = (stitched[-1][0], t_nxt)
+            else:
+                stitched.append((t_cur, t_nxt))
+
+    # Step 3: 过滤拼接后总跨度不少于 min_days_d 的区间
+    return [(s, e) for s, e in stitched if (e - s) >= min_days_d]
+```
+
+## 五、VO System Design 要点：房源余房与降价提醒（防抖动与按日去重）
+
+面对“用户订阅某城市+日期+预算+人数，有空房或降价时推送，且同一用户单日同类提醒最多 1 条”：
+1. **写端微批合并（Debouncing Flap）**：房东后台连改三次价格或房客秒订秒退会产生脉冲噪声。变更事件带单调递增 `listing_version` 进入 Kafka，按 `listing_id` 分区做 `30–60s` 时间窗聚合，仅保留窗口末尾最新状态快照再进入匹配引擎。
+2. **读端倒排索引过滤**：按 `(city_id, check_in_month)` 对活跃订阅建立内存分片索引，过滤出满足 `guest_capacity >= sub.guests` 且 `total_price <= sub.budget` 的候选订阅。
+3. **投递前二次校验 + 原子每日限频**：推送网关在真正发 Push/Email 前，先用 `SET notification_dedupe:{user_id}:{sub_id}:{local_yyyy_mm_dd} 1 NX EX 86400` 抢占当日唯一配额，并回查缓存确认当前 `listing_version` 仍处于可订低价状态，彻底消灭点进去发现已涨价的糟糕体验。
+
+---
+## Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖
+URL: https://cscodeprep.com/zh/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide
+Date: 2026-11-27
+
+## 一、Amazon NG SDE 四轮 VO 全景
+
+亚麻 New Grad SDE 的四轮终面典型结构为：一轮 Hiring Manager + 三轮技术轮，每一轮都掺入 Leadership Principles（LP）与项目深挖。题目不偏怪，但写完代码后会被不断改条件、追项目细节，考察「把思路讲清楚」的能力。
+
+| 轮次 | 技术题 | 核心考点 | 常见追问 |
+| --- | --- | --- | --- |
+| **Round 1（HM）** | Locker & Package 分配 | OOD + 最小柜匹配 + 并发原子性 | 包裹超时、柜门故障、重复投递、并发分配 |
+| **Round 2** | Meeting Rooms | 重叠判定 + 最小堆求最少房间 | 同刻复用边界；扫描线写法 |
+| **Round 3** | Parking Lot（三层停车场） | OOD 类职责划分 + assign | 预约、充电位、无障碍位扩展 |
+| **Round 4** | Merge Intervals + 区间交集 | 排序合并 + 双指针交集 | `[1,3]+[3,5]` 是否重叠；空数组、完全包含 |
+
+## 二、Round 1：Locker & Package 分配（最小可用柜）
+
+### 类设计与最小匹配策略
+
+`Package` 存包裹 ID 与尺寸；`Locker` 存柜号、尺寸、状态（占用/空闲）与当前包裹。`assign` 时**优先找能容纳包裹的最小空柜**（小包裹先找小柜，没有再往中、大找），避免小包裹提前占掉大柜；取件后柜子恢复可用。
+
+```python
+from dataclasses import dataclass
+from typing import List, Optional
+
+
+@dataclass
+class Package:
+    package_id: str
+    size: int
+
+
+@dataclass
+class Locker:
+    locker_id: str
+    size: int
+    occupied: bool = False
+    package: Optional[Package] = None
+
+
+class LockerSystem:
+    def __init__(self, lockers: List[Locker]) -> None:
+        # 按尺寸 -> 柜子列表组织，便于最小匹配
+        self.by_size: dict[int, list[Locker]] = {}
+        for locker in lockers:
+            self.by_size.setdefault(locker.size, []).append(locker)
+
+    def assign(self, package: Package) -> Optional[str]:
+        # 从小到大找第一个能容纳包裹且空闲的柜子
+        for size in sorted(self.by_size):
+            if size < package.size:
+                continue
+            for locker in self.by_size[size]:
+                if not locker.occupied:
+                    locker.occupied = True
+                    locker.package = package
+                    return locker.locker_id
+        return None  # 无可容纳的空柜
+
+    def release(self, locker_id: str) -> None:
+        for lockers in self.by_size.values():
+            for locker in lockers:
+                if locker.locker_id == locker_id and locker.occupied:
+                    locker.occupied = False
+                    locker.package = None
+                    return
+```
+
+> **并发分配**是 Round 1 的隐藏考点：两个请求同时分配同一柜子时，若「读状态→改状态」非原子，可能拿到同一个柜。主动提出「对柜子状态更新加锁或用 CAS 原子操作」即加分。追问方向：包裹超时（TTL 释放）、柜门故障（标记不可用）、重复投递（幂等键）。
+
+## 三、Round 2：Meeting Rooms（重叠判定 + 最少房间）
+
+### 1. 判断重叠 + 最少会议室
+
+- **是否有重叠**：按开始时间排序，比较相邻会议 `curr.start < prev.end` 即可（半开区间 `[start, end)`）。
+- **最少会议室**：最小堆存正在使用的会议室结束时间。新会议开始前弹出 `end <= curr.start` 的（已结束可复用），再把当前会议结束时间压入堆；堆的最大长度就是答案。
+
+```python
+import heapq
+from typing import List, Tuple
+
+
+def has_overlap(intervals: List[Tuple[int, int]]) -> bool:
+    sorted_intervals = sorted(intervals, key=lambda x: x[0])
+    for i in range(1, len(sorted_intervals)):
+        if sorted_intervals[i][0] < sorted_intervals[i - 1][1]:
+            return True
+    return False
+
+
+def min_meeting_rooms(intervals: List[Tuple[int, int]]) -> int:
+    starts = sorted(s for s, _ in intervals)
+    ends = sorted(e for _, e in intervals)
+
+    rooms = 0
+    end_ptr = 0
+    for start in starts:
+        if start < ends[end_ptr]:
+            rooms += 1  # 需要新房间
+        else:
+            end_ptr += 1  # 复用已结束的房间
+    return rooms
+
+
+def min_meeting_rooms_heap(intervals: List[Tuple[int, int]]) -> int:
+    if not intervals:
+        return 0
+    intervals = sorted(intervals, key=lambda x: x[0])
+    heap: List[int] = []
+    max_rooms = 0
+    for start, end in intervals:
+        while heap and heap[0] <= start:  # 结束时间 <= 当前开始，房间可复用
+            heapq.heappop(heap)
+        heapq.heappush(heap, end)
+        max_rooms = max(max_rooms, len(heap))
+    return max_rooms
+```
+
+> **边界确认**：`结束时间 == 下一场开始时间` 是否允许复用同一房间？标准 Meeting Rooms 若 `end <= start` 可复用，则堆弹出条件用 `<=`；若题面要求首尾不相接，则用 `<`。先问清再写，这是必考澄清点。
+
+## 四、Round 3：停车场 OOD（三层停车场）
+
+### 类职责划分与最小匹配 assign
+
+`ParkingSpot` 负责车位尺寸、是否占用、绑定车辆；`Floor` 管理本层车位；`ParkingLot` 管理所有楼层并对外提供分配入口。分配时从能容纳车辆的最小车位开始找，小车优先小车位，大车只能找大车位。
+
+```python
+from dataclasses import dataclass
+from typing import List, Optional
+
+
+@dataclass
+class Vehicle:
+    plate: str
+    size: int  # 1=small, 2=medium, 3=large
+
+
+@dataclass
+class ParkingSpot:
+    spot_id: str
+    size: int
+    occupied: bool = False
+    vehicle: Optional[Vehicle] = None
+
+
+class Floor:
+    def __init__(self, floor_id: int, spots: List[ParkingSpot]) -> None:
+        self.floor_id = floor_id
+        self.spots = spots
+
+
+class ParkingLot:
+    def __init__(self, floors: List[Floor]) -> None:
+        self.floors = floors
+
+    def assign(self, vehicle: Vehicle) -> Optional[str]:
+        # 全局最小可用车位：按 (车位尺寸, 楼层) 找第一个能容纳的空位
+        candidates: List[ParkingSpot] = []
+        for floor in self.floors:
+            candidates.extend(floor.spots)
+        candidates.sort(key=lambda s: (s.size, s.spot_id))
+
+        for spot in candidates:
+            if not spot.occupied and spot.size >= vehicle.size:
+                spot.occupied = True
+                spot.vehicle = vehicle
+                return spot.spot_id
+        return None
+
+    def release(self, spot_id: str) -> None:
+        for floor in self.floors:
+            for spot in floor.spots:
+                if spot.spot_id == spot_id and spot.occupied:
+                    spot.occupied = False
+                    spot.vehicle = None
+                    return
+```
+
+> **扩展追问**：预约车位、电动车充电位、无障碍车位都可以从「车位属性 + 分配策略」往下加，不需要推翻 ParkingLot 整体结构。先问清是否需计费、多入口、车辆尺寸定义，需求不复杂就把 `assign` 写完整。
+
+## 五、Round 4：合并区间与区间交集 Follow-up
+
+```python
+from typing import List, Tuple
+
+
+def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    if not intervals:
+        return []
+    intervals = sorted(intervals, key=lambda x: x[0])
+    merged: List[Tuple[int, int]] = [intervals[0]]
+    for start, end in intervals[1:]:
+        last_start, last_end = merged[-1]
+        if start <= last_end:  # 重叠（含首尾相接）
+            merged[-1] = (last_start, max(last_end, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def interval_intersection(
+    first: List[Tuple[int, int]],
+    second: List[Tuple[int, int]],
+) -> List[Tuple[int, int]]:
+    """两个已排序区间列表求交集（双指针）。"""
+    i = j = 0
+    res: List[Tuple[int, int]] = []
+    while i < len(first) and j < len(second):
+        lo = max(first[i][0], second[j][0])
+        hi = min(first[i][1], second[j][1])
+        if lo <= hi:
+            res.append((lo, hi))
+        # 移动结束更早的那个指针
+        if first[i][1] < second[j][1]:
+            i += 1
+        else:
+            j += 1
+    return res
+```
+
+**边界自查**：`[1,3]` 与 `[3,5]` 是否算重叠（`start <= last_end` 用 `<=` 则算）；空数组返回 `[]`；一个区间完全包含另一个时交集取内层区间。
+
+## 六、Leadership Principles 与 GenAI 追问
+
+- **LP 准备**：备 5–6 个 STAR 故事，至少覆盖「跨团队依赖、紧急交付、失败复盘、主动推动改进」四类，每个都能扛住「谁不同意、拿什么数据说服、结果如何」的追问。
+- **GenAI 追问**：别只答「用 AI 写代码更快」。落到具体场景——用 AI 生成测试样例、做日志分类、辅助排查错误，再补一句「人工如何验证结果」，答案会稳很多。
+- **答题细节**：没听清就让面试官重复；先给结论再讲一件具体的事，别铺太长背景。
+
+---
+## Meta SWE / Production Engineer 2026/2027 电面与 VO 全攻略：40 分钟双题 Rubric 与变体挂点诊断
+URL: https://cscodeprep.com/zh/guides/meta-swe-pe-oa-vo-rubric-guide
+Date: 2026-11-26
+
+## 一、Meta 面试官手里的四维 Rubric：为什么“写出来了”还是拿 Reject？
+
+与 Google 偏重开放式算法推导不同，Meta（E3 New Grad、E4 SWE、E5 Senior SWE）的 Coding 电面与 Virtual Onsite 执行的是硅谷最标准化的**高吞吐工程评测机制**：每场 45 分钟必须完成 **2 道完整编码题**，且 CoderPad 环境**禁止点击 Run 执行代码**。
+
+从面试官提交 Hiring Committee（HC）的真实 Feedback 表单来看，候选人挂面集中在以下四维 Rubric 失分点：
+
+| 评分维度（Rubric Axis） | Strong Hire 信号 | Lean No Hire / 高频挂点 |
+| --- | --- | --- |
+| **1. Problem Solving** | 90 秒内厘清输入规模/空值/负数边界，直接给出最优时间与空间复杂度方案，无需提示无缝切换 Follow-up 变体 | 背诵原题上来就敲代码，面试官追问“如果不允许用 HashSet 怎么降到 `O(1)` 空间”时卡壳超过 5 分钟 |
+| **2. Coding Fluency** | 每道题纯编码耗时 ≤ 10 分钟，函数拆分清晰，变量命名具备业务语义，无语法硬伤与死循环 | 第一道 Medium 磨蹭 25 分钟，导致第二题只讲了思路没写完完整可编译代码（Meta 极度看重第二题完播率） |
+| **3. Verification（决定性分水岭）** | 写完主动拿一个正常小例子 + 一个极端边界例子（如单节点、重复峰值）逐行口述指针变化，自己抓出 Off-by-one Bug | 写完直接说“I think this works”，等面试官指出第 14 行下标越界才被动打补丁 |
+| **4. Communication** | 先用 2–3 句话对齐算法主干，获得面试官确认后再动笔；卡住时透明表达当前假设 | 沉默写代码 8 分钟不说话，或把简单双指针绕成冗长的分类讨论 |
+
+---
+
+## 二、Meta SWE 必考“原题改约束”变体拆解（含满分代码）
+
+### 变体 1：带 `parent` 指针的二叉树 LCA —— 禁用 HashSet 强制 `O(1)` 额外空间
+
+- **原题惯性陷阱**：很多候选人一听 Lowest Common Ancestor with Parent Pointer，顺手就开一个 `visited = set()` 把 `p` 的祖先全塞进去再爬 `q`。面试官会立刻打断：*“Can we do this in strictly O(1) auxiliary space without modifying tree nodes?”*
+- **满分归约**：把从 `p` 到根、`q` 到根的两条路径看作**两条相交单链表求交点**。双指针 `a, b` 分别从 `p, q` 出发向上走，走到 `None`（根节点上方）时切换到对方的起点继续走；两指针必然走过完全相同的总步数 `dist(p, root) + dist(q, root) + 1` 并在 LCA 处精准相遇，代码仅 8 行且天然免疫高度差计算错误。
+
+```python
+from typing import Optional
+
+
+class Node:
+    def __init__(self, val: int) -> None:
+        self.val = val
+        self.left: Optional["Node"] = None
+        self.right: Optional["Node"] = None
+        self.parent: Optional["Node"] = None
+
+
+def lowest_common_ancestor_o1(p: Optional[Node], q: Optional[Node]) -> Optional[Node]:
+    if p is None or q is None:
+        return None
+    a, b = p, q
+    while a is not b:
+        a = a.parent if a is not None else q
+        b = b.parent if b is not None else p
+    return a
+```
+
+- **现场主动 Verification 话术示例**：
+  > “Let me trace `p` at depth 2 and `q` being `p`'s direct parent at depth 1: step 1, `a` moves to `q`, `b` moves to `root`; step 2, `a` moves to `root`, `b` hits `None`; step 3, `a` hits `None`, `b` switches to `p`; step 4, `a` switches to `q`, `b` moves to `q` — now `a is b == q`, loop terminates cleanly.”
+
+---
+
+### 变体 2：稀疏向量点积（Dot Product of Two Sparse Vectors）三级追问链
+
+这道题是 Meta 检验候选人工程深度的保留曲目，单靠 `HashMap` 只能拿 60% 的基础分（在超大维度下哈希表指针开销、缓存不命中与碰撞会导致实测性能劣化）：
+
+1. **基础形态（双方稀疏度相近）**：将非零元素存为有序二元组列表 `List[Tuple[index, value]]`，双指针归并扫描，时间 `O(L1 + L2)`，空间紧凑且 CPU Cache 局部性极佳。
+2. **核心追问（若向量 A 只有 5 个非零项，而向量 B 有 1,000,000 个非零项怎么办？）**：双指针仍需扫完 B 的一百万项 `O(L1 + L2)`。此时应遍历**更短的稀疏列表 A**，在更长的有序列表 B 上对索引做**二分查找（Binary Search，且每次二分左边界可更新为上一次命中位置实现跳跃收缩）**，复杂度骤降至 `O(L1 · log L2)`！
+
+```python
+from bisect import bisect_left
+from typing import List, Tuple
+
+
+class SparseVector:
+    def __init__(self, nums: List[int]) -> None:
+        # 仅存储非零 (index, value)，严格按 index 升序
+        self.pairs: List[Tuple[int, int]] = [
+            (idx, val) for idx, val in enumerate(nums) if val != 0
+        ]
+
+    def dot_product(self, vec: "SparseVector") -> int:
+        a, b = self.pairs, vec.pairs
+        # 保证 a 是非零项更少的一侧
+        if len(a) > len(b):
+            a, b = b, a
+
+        n_small, n_large = len(a), len(b)
+        if n_small == 0:
+            return 0
+
+        # 当两侧长度悬殊（L_small * log2(L_large) < L_small + L_large）时自动切入推进式二分
+        if n_small * 16 < n_large:
+            total = 0
+            lo = 0
+            b_indices = [idx for idx, _ in b]  # 面试中可直接手写针对 tuple 的二分避免额外拷贝
+            for idx_a, val_a in a:
+                pos = self._bisect_tuple(b, idx_a, lo)
+                if pos < n_large and b[pos][0] == idx_a:
+                    total += val_a * b[pos][1]
+                    lo = pos + 1
+                else:
+                    lo = pos
+                if lo >= n_large:
+                    break
+            return total
+
+        # 规模接近时走线性双指针归并
+        i = j = total = 0
+        while i < n_small and j < n_large:
+            if a[i][0] == b[j][0]:
+                total += a[i][1] * b[j][1]
+                i += 1
+                j += 1
+            elif a[i][0] < b[j][0]:
+                i += 1
+            else:
+                j += 1
+        return total
+
+    @staticmethod
+    def _bisect_tuple(arr: List[Tuple[int, int]], target_idx: int, lo: int) -> int:
+        hi = len(arr)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if arr[mid][0] < target_idx:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+```
+
+---
+
+## 三、Meta Production Engineer（PE）专属加试：流式日志聚合与 Linux 故障树
+
+如果你投递的是 **Meta Production Engineer（University Grad 或 Experienced）**，Coding 轮往往围绕海量服务器 CSV / 日志文件或进程拓扑展开，严禁把 50GB 文件一次性读入内存：
+
+### 1. 双 CSV 大文件流式连接计算（Dino Speed / Server Metrics Join）
+
+给定两个超大磁盘 CSV（文件 1 存 `[host_id, rack_latency]`，文件 2 存 `[host_id, role, qps]`，行数不等且乱序），筛选出 `role == "edge"` 的机器并按综合负载指标 Top-K 输出。
+- **工程满分做法**：先对比两个文件的磁盘体积，仅将体积较小且过滤掉无关列（先过滤 `role == "edge"` 仅保留必要数值字段）的映射放入字典；再流式逐行迭代另一个大文件，使用固定容量为 `K` 的**最小堆 `heapq`** 维护 Top-K，峰值内存从 `O(N)` 压至 `O(M_filtered + K)`。
+
+### 2. Systems / Troubleshooting 轮分层排障清单
+
+当面试官抛出经典开场：*“Users report intermittent HTTP 502 timeouts on a stateless web tier, what do you check first?”*，切忌东一榔头西一棒槌猜原因，按 **USE（Utilization, Saturation, Errors）自顶向下收敛**：
+
+1. **网关与网络层**：检查负载均衡器连接池耗尽、内核 `dmesg` 是否报 `nf_conntrack: table full` 或 `TCP SYN backlog` 溢出（`ss -s` / `netstat -s`）；
+2. **进程与文件描述符**：检查上游服务是否触发 `EMFILE (Too many open files)`（对比 `/proc/<pid>/limits` 与 `/proc/<pid>/fd` 数量）或 OOM Killer（`dmesg -T | grep -i oom`）；
+3. **CPU 与磁盘 I/O 饱和度**：用 `vmstat 1` 与 `iostat -xz 1` 区分用户态 CPU 飙高（正则回溯/GC 停顿）还是 `%iowait` 阻塞（同步刷日志写满本地盘或挂载的 NFS 卡死）。
+
+---
+## Waymo SWE 四轮 VO 面经精讲：车辆并发扫描线与多车实时协作高精地图系统设计
+URL: https://cscodeprep.com/zh/guides/waymo-vo-sweepline-hdmap-system-design-guide
+Date: 2026-11-25
+
+## 一、Waymo SWE 面试全链路画像
+
+Waymo 作为自动驾驶头部公司，其软件工程师面试高度贴近真实车队数据与地图系统。这场四轮 VO 中，前两轮 Coding 表面是区间统计，实则反复考察**半开/闭区间边界与事件平局**；第三轮 System Design 直接搬出自动驾驶的核心基础设施——多车实时协作高精地图；第四轮 BQ 沿 STAR 深挖协作与推动力。
+
+| 轮次 | 核心命题 | 考察重点 | 分水岭 |
+| --- | --- | --- | --- |
+| **Coding 1** | 车辆同时在线峰值与最早峰值时刻 | 差分数组 → 事件排序，边界规则 | 首尾相接「先结束再开始」的平局顺序 |
+| **Coding 2** | 测试区域最大并发车辆数 | 扫描线 + 进出事件 | 同刻进出是否算并发的澄清 |
+| **System Design** | 多车实时协作高精地图增量更新 | 分片、版本冲突、缓存、历史回溯 | 冲突检测与增量日志压缩 |
+| **BQ** | 分歧 / 影响力 / 阻力 | STAR 叙事与量化结果 | 只讲「沟通」不给数据与方案 |
+
+## 二、Coding 1 + 2：车辆并发峰值（差分数组 → 事件排序）
+
+### 1. 边界规则决定了平局顺序
+
+**核心澄清点**：首尾相接的两段行程不算重叠——例如一段在 `10:00` 结束、另一段在 `10:00` 开始，`10:00` 不计两车同时在线。这意味着在事件排序里，**同一时刻的「结束」事件必须排在「开始」事件之前**（先释放再占用）。
+
+**时间范围小**（如一天、按分钟）：用差分数组 `diff[0..T]`，`diff[start] += 1`、`diff[end] -= 1`（注意结束时刻是「离开」，若半开区间 `[start, end)` 则在 `end` 处 `-1`，先减后加即可天然满足先结束再开始）。随后从 0 累加，记录最大在线数及首次出现时刻。
+
+**时间范围大**（秒级、跨度一年）：差分数组内存爆炸，改事件排序。
+
+```python
+from typing import List, Tuple
+
+
+def peak_online_vehicle(
+    trips: List[Tuple[int, int]],
+    earliest_tie: bool = True,
+) -> Tuple[int, int]:
+    """
+    trips: [(start, end), ...] 分钟粒度
+    返回 (峰值在线数, 峰值首次出现时刻)
+    首尾相接不算重叠：同一时刻先处理结束(end, -1)再处理开始(start, +1)
+    """
+    events: List[Tuple[int, int, int]] = []  # (time, delta, kind)
+    for s, e in trips:
+        # kind=0 表示结束(-1)，kind=1 表示开始(+1)；元组按 (t, kind, delta) 排序
+        # 同刻：kind 小的(结束)先处理
+        events.append((s, 1, +1))
+        events.append((e, 0, -1))
+
+    events.sort(key=lambda x: (x[0], x[1], x[2]))
+    online = 0
+    peak = 0
+    peak_time = 0
+
+    for t, kind, delta in events:
+        online += delta
+        if online > peak:
+            peak = online
+            peak_time = t
+
+    return peak, peak_time
+
+
+def max_concurrent_in_area(entries: List[Tuple[int, int]]) -> int:
+    """测试区域最大并发：进入 +1，离开 -1，同刻语义同上。"""
+    events: List[Tuple[int, int, int]] = []
+    for enter, leave in entries:
+        events.append((enter, 1, +1))
+        events.append((leave, 0, -1))
+    events.sort(key=lambda x: (x[0], x[1], x[2]))
+
+    concurrent = peak = 0
+    for _, _, delta in events:
+        concurrent += delta
+        peak = max(peak, concurrent)
+    return peak
+```
+
+### 2. Follow-up 应对
+
+- **同刻进出怎么处理？** 先澄清业务语义（首尾相接是否算并发），再决定平局顺序；这是 Coding 1 与 Coding 2 的隐藏分水岭。
+- **时间范围小能否更优？** 若 `T` 很小，差分数组 `O(N+T)` 优于排序 `O(N log N)`；主动指出这个 trade-off 很加分。
+
+## 三、System Design：多车实时协作高精地图增量更新
+
+### 1. 需求拆解与容量估算
+
+同一城区多辆自动驾驶车实时上报路况、车道线、障碍物、临时施工与交通灯状态；系统需实时合并增量到全局高精地图，处理并发冲突并保证一致性。先做 back-of-the-envelope：设车队规模 `10^4` 台/城、单车上报 `1 Hz`、每帧约 `50` 个分片更新，则峰值写入 `~5 × 10^5` updates/s，需按地理分片水平拆分。
+
+### 2. 核心架构四支柱
+
+1. **地图分片（Map Tiling）**：把城市地图划分为独立地理网格分片（如 `100m × 100m` tile），每分片可并行编辑、互不阻塞，提升吞吐与扩展性。
+2. **分片级版本号 + 冲突检测**：每个分片维护单调自增版本号 `tile_version`。车辆上传增量时携带本地基准版本 `base_version`：
+   - 若 `base_version == 当前 tile_version`：无冲突，合并增量并将 `tile_version += 1`；
+   - 若 `base_version < 当前 tile_version`：说明上传基于旧版本，触发冲突检测（对比冲突字段，按时间戳/置信度/来源优先级仲裁），必要时要求车辆重拉最新分片。
+3. **缓存层（热点分片）**：对主干道、高频路线采用「LRU + 最近更新时间」混合淘汰策略，优先缓存高动态、高访问分片；设置内存水位与分片过期机制，避免静态分片长期占内存。
+4. **历史版本回溯（增量日志 + 压缩）**：不保存每个版本的全量快照，而是持久化每次变更的增量操作日志（Change Log）；分层缓存保留最新稳定版本与近期高频回溯版本，久远版本下沉冷存储；定期合并增量日志并清理冗余中间版本（Compaction），在保留回溯能力的同时控制成本。
+
+### 4. 一致性权衡表述
+
+主动讲清 CAP 取向：地图分片优先**可用性与分区容忍**，采用最终一致（Eventual Consistency）+ 版本仲裁；对安全关键字段（如车道线拓扑）采用「冲突不下发」策略——检测到冲突的分片暂不推送给下游规划模块，直到仲裁收敛，保证自动驾驶安全。
+
+## 四、BQ：分歧、无职级影响力与项目阻力（STAR 框架）
+
+1. **团队分歧**：先复述双方观点避免误解 → 用目标/可行性/成本/风险四维客观比较 → 必要时小规模数据验证 → 达成共识并明确执行方向。重点体现「倾听 + 数据驱动」，而非「说服对方」。
+2. **无正式管理权限推动项目**：明确目标与预期收益 → 协调多方职责、任务分工与时间节点 → 定期同步进度与阶段性成果，用专业能力建立影响力，而非靠职级。
+3. **项目阻力**：先归因（技术 / 资源 / 协作）→ 制定对应方案（改技术路径、重配资源、拆分任务、协调支持）→ 持续跟进并动态调整，展示「主动分析 + 可执行方案 + 结果落地」。
+
+每个故事按 STAR 备好：情境背景、具体任务、你的行动、量化结果，并预演至少 2–3 层追问（「当时谁不同意」「你拿什么数据说服」「结果是什么」）。
+
+---
+## Palantir OA + VO 全流程真题手册：等频子序列组合计数、REST API 与按序拓扑启动轮数
+URL: https://cscodeprep.com/zh/guides/palantir-oa-vo-combinatorics-api-topo-guide
+Date: 2026-11-24
+
+## 一、Palantir 技术面全链路画像（OA → Karat/Phone → VO）
+
+Palantir 的工程面试不仅考察理论最优复杂度，还极度重视**生产代码防御性（Defensive Engineering）与需求变更适应力**。在 OA 阶段你会遇到纯算法与 RESTful HTTP 客户端混考；到了 Virtual Onsite（含 Coding、Decomposition 与 Learning/Code Review），面试官会紧盯无向图漏加反向边、循环依赖死锁、以及从判定问题（Decision）升级为方案构造（Reconstruction）的现场改写。
+
+| 环节与题名 | 考点内核 | 最优复杂度 | 面试官重点审视细节 |
+| --- | --- | --- | --- |
+| **OA 1：No Pairs Allowed** | 连续相同字符游程 `L // 2` 贪心替换 | `O(sum |w|)` | `"boook"` 只需改中间 1 个 `'o'`，不可重复累加 |
+| **OA 2：Good Subsequences** | 预处理阶乘模逆元 + 频次枚举乘法原理 | `O(N + 26 · maxF)` | 扣除全不选的空子序列 `-1`；模 `10^9 + 7` 负数修正 |
+| **OA 3：Population Density API** | URL 参数编码 + JSON 解析 + 异常兜底 | `O(1)` 请求 | 国家名含空格（如 `United Kingdom`）未 `quote` 导致 400 |
+| **VO 1：Road Network Shortest Path** | 无向邻接表 + 单位权 BFS vs 非负权 Dijkstra | `O(V+E)` / `O((V+E)log V)` | Code Review 必抓：双向道路只建了单向边 |
+| **VO 2：Microservice Startup Rounds** | 0..N-1 顺序就地激活 vs DAG 拓扑 DP | `O(N^2)` 模拟 / `O(V+E)` DP | 同轮内 `dep < u` 立即可用、`dep > u` 需跨轮等待 |
+| **VO 3：Valid Parentheses + 构造追问** | `[lo, hi]` 贪心判定 + 双栈下标配对还原 | 判定 `O(1)` 空间 / 构造 `O(N)` | `lo` 触底归零截断；还原时确保 `*` 位于未配对 `(` 右侧 |
+
+## 二、Palantir OA 三道高频真题完整代码
+
+### 1. No Pairs Allowed（消除相邻重复字符的最少替换数）
+
+对长度为 `L` 的连续相同字符段（例如 `"aaaaa"`，`L = 5`），每隔一个位置把字符替换成一个不等于左右邻居的新字母，最少只需 `L // 2` 次修改。等价地，单指针扫描遇到 `word[i] == word[i - 1]` 时令计数 `+1` 并直接令 `i += 2` 跳过下一位。
+
+```python
+from typing import List
+
+
+def minimal_operations(words: List[str]) -> List[int]:
+    ans: List[int] = []
+    for w in words:
+        ops = 0
+        i = 1
+        n = len(w)
+        while i < n:
+            if w[i] == w[i - 1]:
+                ops += 1
+                i += 2  # 假想修改 w[i]，直接跳过避免连算
+            else:
+                i += 1
+        ans.append(ops)
+    return ans
+```
+
+### 2. Good Subsequences（等频非空子序列总数）
+
+给定长度 `<= 10^5` 的小写字母串 `word`，若非空子序列中所有登场字符的出现次数均等于同一个正整数 `k`，则称为 Good Subsequence。
+- 统计 26 个字母各自频次 `freq[0..25]`，令 `max_f = max(freq)`；
+- 固定目标频次 `k`（`1 <= k <= max_f`）：对于频次 `c = freq[ch]` 的字母，若不选它有 `1` 种方案，若选它则必须从 `c` 个位置里挑 `k` 个，共 `C(c, k)` 种方案。各字母独立选择，总组合数为 `prod_{c >= k} (1 + C(c, k)) - 1`（减 `1` 排除 26 个字母全不选的空串）。
+
+```python
+MOD = 10**9 + 7
+
+
+def count_good_subsequences(word: str) -> int:
+    n = len(word)
+    freq = [0] * 26
+    for ch in word:
+        freq[ord(ch) - ord("a")] += 1
+
+    max_f = max(freq)
+    fact = [1] * (max_f + 1)
+    inv_fact = [1] * (max_f + 1)
+    for i in range(1, max_f + 1):
+        fact[i] = (fact[i - 1] * i) % MOD
+
+    inv_fact[max_f] = pow(fact[max_f], MOD - 2, MOD)
+    for i in range(max_f, 0, -1):
+        inv_fact[i - 1] = (inv_fact[i] * i) % MOD
+
+    def nCr(n_val: int, r_val: int) -> int:
+        if r_val < 0 or r_val > n_val:
+            return 0
+        return fact[n_val] * inv_fact[r_val] % MOD * inv_fact[n_val - r_val] % MOD
+
+    active_counts = [c for c in freq if c > 0]
+    total = 0
+    for k in range(1, max_f + 1):
+        ways = 1
+        has_candidate = False
+        for c in active_counts:
+            if c >= k:
+                has_candidate = True
+                ways = (ways * (1 + nCr(c, k))) % MOD
+        if has_candidate:
+            total = (total + ways - 1) % MOD
+
+    return total
+```
+
+### 3. Population Density REST API（防空格 URL 崩溃与除零保护）
+
+调用 `https://jsonmock.hackerrank.com/api/countries?name=<name>` 时，**必须用 `urllib.parse.quote` 转义国家名称中的空格与特殊符号**，否则查询 `"South Korea"` 或 `"United States"` 会直接抛出 `InvalidURL` 异常！
+
+```python
+import json
+import urllib.parse
+import urllib.request
+
+
+def get_population_density(country_name: str) -> float:
+    encoded = urllib.parse.quote(country_name.strip())
+    url = f"https://jsonmock.hackerrank.com/api/countries?name={encoded}"
+    try:
+        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return -1
+
+    records = payload.get("data") or []
+    if not records:
+        return -1
+
+    entry = records[0]
+    population = entry.get("population")
+    area = entry.get("area")
+    if population is None or area in (None, 0):
+        return -1
+
+    return float(population) / float(area)
+```
+
+## 三、Palantir VO 三道现场编程与深水区追问
+
+### 1. Road Network Shortest Path（双向路网 BFS 与 Dijkstra 统一封装）
+
+面试官常给出一份带 Bug 的初级代码让你做 Code Review：检查重点包括**双向边是否对称插入**、**自环/重边处理**、**起点等于终点返回 `0`**、**不可达返回 `-1`**，以及在等权 `w == 1` 时退化为 `O(V + E)` 的 `deque` BFS。
+
+```python
+import heapq
+from collections import defaultdict, deque
+from typing import Dict, List, Tuple
+
+
+class RoadNetwork:
+    def __init__(self, roads: List[Tuple[str, str, int]]) -> None:
+        self.adj: Dict[str, List[Tuple[str, int]]] = defaultdict(list)
+        self.all_unit_weight = True
+        for u, v, dist in roads:
+            if dist < 0:
+                raise ValueError("Negative road distance is not supported.")
+            if dist != 1:
+                self.all_unit_weight = False
+            self.adj[u].append((v, dist))
+            self.adj[v].append((u, dist))  # 双向道路必须对称建边
+
+    def shortest_distance(self, src: str, dst: str) -> int:
+        if src == dst:
+            return 0
+        if self.all_unit_weight:
+            return self._bfs_unit(src, dst)
+        return self._dijkstra(src, dst)
+
+    def _bfs_unit(self, src: str, dst: str) -> int:
+        q = deque([(src, 0)])
+        visited = {src}
+        while q:
+            u, d = q.popleft()
+            for nxt, _ in self.adj.get(u, ()):
+                if nxt == dst:
+                    return d + 1
+                if nxt not in visited:
+                    visited.add(nxt)
+                    q.append((nxt, d + 1))
+        return -1
+
+    def _dijkstra(self, src: str, dst: str) -> int:
+        best: Dict[str, int] = {src: 0}
+        pq: List[Tuple[int, str]] = [(0, src)]
+        while pq:
+            d, u = heapq.heappop(pq)
+            if u == dst:
+                return d
+            if d > best.get(u, float("inf")):
+                continue
+            for nxt, w in self.adj.get(u, ()):
+                nd = d + w
+                if nd < best.get(nxt, float("inf")):
+                    best[nxt] = nd
+                    heapq.heappush(pq, (nd, nxt))
+        return -1
+```
+
+### 2. Microservice Startup Order（从 `O(N^2)` 模拟直通 `O(V + E)` 拓扑 DP）
+
+系统每轮严格按编号 `0, 1, ..., N-1` 依次检查未启动服务：若某服务依赖已全部就绪，则**当场就地启动**（意味着同一轮后面检查到的编号更大的服务 `v > u` 可以立刻受益于 `u` 的启动；但若 `v < u`，则 `v` 在本轮检查时 `u` 尚未启动，`v` 必须多等一轮！）。
+
+面试时先写出直观模拟，随后主动抛出 **`O(V + E)` 拓扑排序动态规划优化**，直接拉满 Hire 信号：
+- 无依赖服务在第 `1` 轮即可启动：`round_needed[u] = 1`；
+- 对依赖边 `dep -> u`：若 `dep < u`，`u` 可在 `dep` 启动的**同一轮**紧接着启动，候选轮数为 `round_needed[dep]`；若 `dep > u`，`u` 本轮已错过扫描窗口，必须等到 `round_needed[dep] + 1` 轮！（若出现自依赖 `dep == u` 或环，拓扑访问节点数 `< N`，直接报循环依赖 `-1`）。
+
+```python
+from collections import deque
+from typing import List
+
+
+def min_startup_rounds(n: int, dependencies: List[List[int]]) -> int:
+    """
+    dependencies[u] 为服务 u 启动前必须先启动的依赖服务编号列表。
+    存在循环依赖无法全部启动时返回 -1，否则返回最少扫描轮数。
+    """
+    if n == 0:
+        return 0
+
+    dependents: List[List[int]] = [[] for _ in range(n)]
+    indegree = [0] * n
+    for u in range(n):
+        for dep in dependencies[u]:
+            if dep == u:
+                return -1
+            dependents[dep].append(u)
+            indegree[u] += 1
+
+    round_needed = [1] * n
+    q = deque(i for i in range(n) if indegree[i] == 0)
+    started_cnt = 0
+
+    while q:
+        dep = q.popleft()
+        started_cnt += 1
+        for u in dependents[dep]:
+            extra_round = 1 if dep > u else 0
+            cand = round_needed[dep] + extra_round
+            if cand > round_needed[u]:
+                round_needed[u] = cand
+            indegree[u] -= 1
+            if indegree[u] == 0:
+                q.append(u)
+
+    return max(round_needed) if started_cnt == n else -1
+```
+
+### 3. Valid Parentheses String 及合法方案构造追问
+
+第一问判定合法性用 `[lo, hi]` 维护未闭合左括号数的上下界（`O(N)` 时间、`O(1)` 空间）；第二问面试官追问 **“请实际返回一个替换 `*` 后的合法括号串”** 时，使用 `open_stack` 与 `star_stack` 记录下标进行精确配对还原：
+
+```python
+from typing import Optional
+
+
+def is_valid_wildcard_parens(s: str) -> bool:
+    lo = hi = 0
+    for ch in s:
+        if ch == "(":
+            lo += 1
+            hi += 1
+        elif ch == ")":
+            lo = max(0, lo - 1)
+            hi -= 1
+        else:  # '*'
+            lo = max(0, lo - 1)
+            hi += 1
+        if hi < 0:
+            return False
+    return lo == 0
+
+
+def reconstruct_valid_parens(s: str) -> Optional[str]:
+    """若合法则返回替换 '*' 后的具体有效括号串，否则返回 None。"""
+    chars = list(s)
+    open_stack: list[int] = []
+    star_stack: list[int] = []
+
+    for i, ch in enumerate(chars):
+        if ch == "(":
+            open_stack.append(i)
+        elif ch == "*":
+            star_stack.append(i)
+        else:  # ')'
+            if open_stack:
+                open_stack.pop()
+            elif star_stack:
+                left_pos = star_stack.pop()
+                chars[left_pos] = "("
+            else:
+                return None
+
+    # 从右向左用靠后的 '*' 闭合剩余的 '('
+    while open_stack and star_stack:
+        if open_stack[-1] > star_stack[-1]:
+            return None  # '*' 在 '(' 左侧，无法充当右括号
+        open_stack.pop()
+        right_pos = star_stack.pop()
+        chars[right_pos] = ")"
+
+    if open_stack:
+        return None
+
+    # 剩余未使用的 '*' 全部视为空串剔除
+    return "".join(ch for ch in chars if ch != "*")
+```
+
+---
+## Google L4/L5 图论与分布式搜索面试全景指南：从双向 BFS 到倒排索引分片
+URL: https://cscodeprep.com/zh/guides/google-graph-distributed-search-guide
+Date: 2026-11-23
+
+## 一、Google Coding 轮次为什么高频考察图论建模
+
+Google 面试官偏爱开放式、偏抽象的题干：题目往往不会明说“给你一张有向图”，而是描述成**汇率换算、依赖任务排期、权限继承链或带预算的路线规划**。能否在 3 分钟内识别出隐式图结构并确定状态维度，决定了整场面试的上限。
+
+### 四类高频图模型速查表
+
+| 业务特征描述 | 对应图论抽象 | 首选算法与复杂度 |
+| --- | --- | --- |
+| 最少步数、无边权、单源或已知双端 | 无权图最短路径 | 双向 BFS，`O(b^(d/2))` |
+| 带非负费用且允许最多 K 次跳步/打折 | 分层状态图最短路 | Dijkstra + `(node, rem_k)`，`O((V·K + E·K) log(V·K))` |
+| 依赖顺序、是否存在循环依赖 | 有向无环图（DAG） | Kahn 拓扑排序（入度队列），`O(V + E)` |
+| 动态加边后频繁查询两点是否连通 | 动态无向连通分量 | 路径压缩 + 按秩合并 Union-Find，近 `O(1)` |
+
+## 二、核心代码模板：状态扩展 Dijkstra（带步数/预算约束）
+
+当题目引入额外维度约束（如“最多换乘 K 次”或“中途最多经过 K 个高危节点”）时，切忌只用一个 `visited[node]` 布尔数组，而要维护 `best[node][state]`：
+
+```python
+import heapq
+from collections import defaultdict
+from typing import Dict, List, Tuple
+
+
+def shortest_path_with_budget(
+    n: int,
+    edges: List[Tuple[int, int, int, int]],
+    src: int,
+    dst: int,
+    max_cost: int,
+) -> int:
+    """
+    Find minimum travel time from src to dst without exceeding max_cost.
+    Each edge is (u, v, travel_time, fee).
+    """
+    graph: Dict[int, List[Tuple[int, int, int]]] = defaultdict(list)
+    for u, v, t, fee in edges:
+        graph[u].append((v, t, fee))
+
+    # Track minimum fee needed to reach node at an earlier (smaller) travel_time.
+    # Because heap pops strictly increasing travel_time, any future visit with
+    # higher-or-equal fee is strictly dominated and can be pruned.
+    min_fee_seen = [max_cost + 1] * n
+    pq: List[Tuple[int, int, int]] = [(0, 0, src)]  # (time, fee, node)
+
+    while pq:
+        cur_time, cur_fee, u = heapq.heappop(pq)
+        if u == dst:
+            return cur_time
+        if cur_fee >= min_fee_seen[u]:
+            continue
+        min_fee_seen[u] = cur_fee
+
+        for v, dt, dfee in graph[u]:
+            next_fee = cur_fee + dfee
+            if next_fee <= max_cost and next_fee < min_fee_seen[v]:
+                heapq.heappush(pq, (cur_time + dt, next_fee, v))
+
+    return -1
+```
+
+## 三、L5 系统设计加分项：分布式倒排索引的尾延迟治理
+
+如果进入 System Design 环节讨论大规模搜索（如设计文档/代码搜索引擎），面试官通常会顺着 **Scatter-Gather（扇出聚合）** 追问三个生产级问题：
+
+1. **按词分片（Term-Partitioned）还是按文档分片（Document-Partitioned）？**
+   生产引擎几乎一律采用**按文档分片**：虽然每次查询需要广播给所有分片并做 Top-K 归并，但它天然隔离单分片故障，且不会出现热门词把单台机器打爆的问题。
+2. **如何把 100 个分片的 P99 尾延迟压到 120ms 以内？**
+   结合 **WAND（Weak AND）动态早停裁剪**减少单分片打分文档数，并在 Coordinator 侧启用 **Hedged Requests**（如果某分片超过 P95 阈值 40ms 未回，立刻向备份副本发起二次探测，取先到者）与可降级超时截断（98% 分片返回即出结果）。
+3. **增量写入与实时检索如何平衡？**
+   新写入文档先进入内存小型倒排段（Near-Real-Time Segment），后台周期性执行类似 LSM-Tree 的分段归并（Segment Merge）与删除位图清理。
+
+## 四、面试高频追问快答
+
+- **问：如果图非常大，无法一次性装进单机内存怎么办？**
+  答：将邻接表按节点 ID 哈希或社区聚类（Graph Partitioning）切分到多机，采用 Pregel / BSP 超步消息传递模型，同时在高频边入口引入本地热点顶点缓存减少跨机 RPC。
+- **问：面试中遇到图论题如何避免漏掉边界？**
+  答：动笔前明确确认 4 件事——是否有向、是否有负权边或零权环、是否允许自环/重边、以及起终点相同或不可达时的约定返回值。
+
+---
+## Uber / Lyft 动态定价与高并发供需匹配引擎设计深度拆解
+URL: https://cscodeprep.com/zh/guides/uber-surge-pricing-matching-engine
+Date: 2026-11-22
+
+## 一、为什么动态定价题是评估架构权衡的经典标尺
+
+Uber、Lyft、Grab 等双边市场平台在 L5 系统设计中经常考察 **Dynamic Surge Pricing**。它不像纯 CRUD 系统那样只看吞吐量，而是同时考验候选人对**流式计算、地理空间平滑、价格一致性与故障降级**的综合掌控力。
+
+## 二、核心数据流与参数设计
+
+整个系统分为三个低耦合平面：**实时信号摄取 → 流式供需窗口计算 → 报价锁定与订单校验**。
+
+| 组件层 | 输入/输出 | 推荐技术选型 | 关键工程参数 |
+| --- | --- | --- | --- |
+| 信号采集 | 乘客打开 App / 司机空闲心跳 | Kafka（按城市分区） | 仅保留有效心跳，去重同一用户高频刷新 |
+| 窗口计算 | 各 H3 网格原始倍率 | Flink Sliding Window | 窗口 2 分钟、步长 15 秒，水位线允许 5 秒乱序 |
+| 平滑与护栏 | 最终生效 Surge 倍率 | 内存状态机 + Redis | 邻域加权平滑 + 单分钟变化幅度限幅 `±0.2x` |
+| 报价锁定 | 不可篡改报价令牌 | 无状态 HMAC / Redis | 报价有效期 180 秒，下单时强校验签名与起终点 |
+
+## 三、如何防止价格“抽风”与网格边缘断崖
+
+如果在面试白板上只画一个“需求数 / 空闲司机数”公式，通常只能拿到 L4 评价。补充以下两个细节即可明显抬升架构层次：
+
+1. **空间邻域平滑（Spatial Smoothing）**：如果一个 H3 格子倍率 `2.2x`，隔壁仅隔一条马路的格子是 `1.1x`，乘客只需走 50 米就能省一半钱，导致大量虚假跨区下单。工程上会对当前格子与 1-ring（6 个相邻六边形）按权重 `0.6 * self + 0.4 * avg(neighbors)` 做一次卷积平滑。
+2. **时间阻尼与限幅（Temporal Damping）**：演唱会散场瞬间需求暴涨时，若倍率从 `1.0x` 直接跳到 `3.5x` 会引发大量乘客取消。通过指数移动平均（EMA）加单周期最大步进（如每分钟最多涨 `0.2x`）与城市级上限护栏（如极端天气封顶 `2.0x`），兼顾市场出清与用户体验。
+
+## 四、可落地的无状态签名报价令牌（Quote Token）实现
+
+报价查询（Read）QPS 往往是实际下单（Write）的 15–20 倍。如果把每一次预览报价都写入数据库，写放大极其惊人。用 **HMAC-SHA256 无状态签名令牌** 即可把预览阶段的存储写入降为零：
+
+```python
+import base64
+import hashlib
+import hmac
+import json
+import time
+from typing import Dict, Optional
+
+
+class FareQuoteSigner:
+    def __init__(self, secret_key: bytes, ttl_seconds: int = 180) -> None:
+        self._secret = secret_key
+        self._ttl = ttl_seconds
+
+    def issue_quote(self, rider_id: str, h3_cell: str, fare_cents: int, surge: float) -> str:
+        payload = {
+            "rider_id": rider_id,
+            "cell": h3_cell,
+            "fare_cents": fare_cents,
+            "surge": round(surge, 2),
+            "exp": int(time.time()) + self._ttl,
+        }
+        raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        sig = hmac.new(self._secret, raw, hashlib.sha256).digest()
+        return base64.urlsafe_b64encode(raw).decode() + "." + base64.urlsafe_b64encode(sig).decode()
+
+    def verify_quote(self, token: str, rider_id: str) -> Optional[Dict]:
+        try:
+            raw_b64, sig_b64 = token.split(".", 1)
+            raw = base64.urlsafe_b64decode(raw_b64)
+            sig = base64.urlsafe_b64decode(sig_b64)
+        except Exception:
+            return None
+
+        expected = hmac.new(self._secret, raw, hashlib.sha256).digest()
+        if not hmac.compare_digest(sig, expected):
+            return None
+
+        data = json.loads(raw.decode("utf-8"))
+        if data.get("rider_id") != rider_id or time.time() > data.get("exp", 0):
+            return None
+        return data
+```
+
+## 五、故障降级与面试追问清单
+
+- **问：Flink 实时作业崩溃 5 分钟怎么办？**
+  答：报价服务读取 Redis 中带有时间戳的 `last_known_good` 倍率；若数据过期超过 5 分钟，自动衰减回退至历史同时段基准倍率或 `1.0x`，优先保证“能叫到车”，绝不让计价故障阻断下单主链路。
+- **问：如何防止恶意刷请求人为抬高某区域 Surge？**
+  答：按 `user_id` 在窗口内去重，并只对通过设备风控校验、具备真实位置轨迹的请求计入有效需求分子。
+
+---
+## 短视频推荐与实时特征管道工程复盘：消除 Train-Serve Skew 的完整架构
+URL: https://cscodeprep.com/zh/guides/tiktok-realtime-feature-pipeline-design
+Date: 2026-11-21
+
+## 一、短视频推荐系统与其他推荐场景的本质区别
+
+与传统电商或新闻信息流不同，短视频消费具有三个极端特征：**单次曝光反馈极快（1–15 秒即产生完播或秒划信号）、强隐式负样本（快速划走）、以及海量新上传视频的冷启动诉求**。
+
+因此，在 MLE System Design 面试中，只讲双塔模型（Two-Tower）和 DeepFM 远远不够，必须把**实时特征管道与样本一致性工程**作为核心模块讲透。
+
+## 二、四阶段推荐漏斗与延迟预算分配
+
+假设端到端推荐接口 P99 延迟预算为 **180ms**，每一层的候选规模与模型选型必须严格匹配算力预算：
+
+| 阶段 | 候选集规模 | 延迟预算 | 核心模型与目标 |
+| --- | --- | --- | --- |
+| 1. 多路召回（Retrieval） | `10^8 -> 2,000` | `≤ 35ms` | 双塔 ANN（HNSW/IVF）、协同过滤、关注链、热门与新视频探索池 |
+| 2. 粗排（Pre-Ranking） | `2,000 -> 200` | `≤ 25ms` | 轻量解耦双塔 / Cold-Start 蒸馏模型，过滤明显低质候选 |
+| 3. 精排（Deep Ranking） | `200 -> 30` | `≤ 70ms` | MMoE / PLE 多任务网络，同时预测完播率、时长、点赞、分享、跳过概率 |
+| 4. 重排（Re-Ranking） | `30 -> 8` | `≤ 20ms` | DPP / MMR 多样性打散、同作者频控、曝光去重（Bloom / Redis） |
+
+## 三、核心工程难题：如何彻底消除 Train-Serve Skew
+
+在北美高级 MLE 面试中，**训练-推理特征不一致（Train-Serve Skew）**几乎是必考追问。如果离线训练用 Hive 定时任务回算“过去 1 小时点击率”，而线上用 Flink 实时累加，时间对齐偏差（Time-Travel Leakage）会直接导致离线 AUC 上涨但线上 A/B 下跌。
+
+### 工业级解法：Online Feature Logging + 流式样本拼接
+1. **Serving 时记录精确特征**：排序服务每次打分时，把实际输入模型的特征向量连同 `request_id` 异步写入 Kafka 特征日志流；
+2. **Label 流异步回流拼接**：用户产生完播、点赞或关闭事件后，通过 Flink 带时间窗口（例如 5–15 分钟归因窗口）的流式 Join，按 `(request_id, video_id)` 将真实标签拼回到对应的特征快照上；
+3. **实时在线更新（Online Learning）**：拼接完成的训练样本直接送入参数服务器或分布式增量训练集群，每隔 5–15 分钟把增量 Embedding 权重同步给线上推理节点。
+
+```python
+from collections import deque
+from typing import Deque, Dict, Tuple
+
+
+class RealTimeUserCounter:
+    """Sliding-window real-time feature counter (e.g. last 10m category skips)."""
+
+    def __init__(self, window_seconds: int = 600) -> None:
+        self._window = window_seconds
+        self._events: Dict[str, Deque[Tuple[int, str]]] = {}
+        self._counts: Dict[str, Dict[str, int]] = {}
+
+    def _evict(self, user_id: str, now_ts: int) -> None:
+        q = self._events.get(user_id)
+        if not q:
+            return
+        cutoff = now_ts - self._window
+        bucket = self._counts[user_id]
+        while q and q[0][0] < cutoff:
+            _, tag = q.popleft()
+            bucket[tag] -= 1
+            if bucket[tag] <= 0:
+                del bucket[tag]
+
+    def record(self, user_id: str, tag: str, ts: int) -> None:
+        self._events.setdefault(user_id, deque()).append((ts, tag))
+        bucket = self._counts.setdefault(user_id, {})
+        bucket[tag] = bucket.get(tag, 0) + 1
+        self._evict(user_id, ts)
+
+    def get_features(self, user_id: str, now_ts: int) -> Dict[str, int]:
+        self._evict(user_id, now_ts)
+        return dict(self._counts.get(user_id, {}))
+```
+
+## 四、面试官常追问的 3 个业务与评估细节
+
+1. **新发布视频没有历史交互怎么冷启动？**
+   基于视频多模态内容（封面/帧视觉向量 + ASR 语音文本 + 标题 Tag）做内容召回，并分配固定的初始保底曝光池（如 300–500 次精准流量试探），依据首批完播率决定是否晋级更大流量池。
+2. **多任务分数怎么融合成单一排序分？**
+   使用非线性融合公式 `Score = w1 * E[WatchTime] + w2 * P(Finish) + w3 * P(Share) - w4 * P(QuickSkip)`，并通过贝叶斯优化或在线实验动态校准权重。
+3. **线上 A/B 实验最怕什么污染？**
+   作者侧或社交网络存在**网络效应（Network Interference）**，除了常规用户分桶，测试激励创作者的策略时需采用 Cluster Randomization（按创作者/社区聚类分桶）。
+
+---
+## 分布式限流器生产级设计指南：令牌桶、滑动窗口与 Redis Lua 原子实现
+URL: https://cscodeprep.com/zh/guides/distributed-rate-limiter-production-design
+Date: 2026-11-20
+
+## 一、四种限流算法的精确对比（白板开场 2 分钟）
+
+几乎所有后端与云平台团队都考过“设计一个分布式 API 限流器”。开场用一张对比表迅速对齐业务诉求，能立刻展现你的工程条理：
+
+| 算法 | 突发流量处理 | 内存占用 | 核心优缺点 |
+| --- | --- | --- | --- |
+| Fixed Window（固定窗口） | 临界点可能放行 `2x` 配额 | `O(1)` / Key | 实现极简，但存在窗口边界突刺 |
+| Sliding Window Log（滑动日志） | 绝对精确 | `O(QPS)` / Key | 精度最高，但需存每次请求时间戳，高 QPS 内存爆炸 |
+| Sliding Window Counter（滑动计数） | 加权估算近似平滑 | `O(1)` / Key | 兼顾极低内存与较高精度，适合通用 HTTP API |
+| Token Bucket（令牌桶） | 允许可控突发（`capacity`） | `O(1)` / Key | 最贴合真实互联网流量曲线，支持按接口权重扣不同令牌数 |
+
+## 二、为什么必须用 Redis Lua 而不是 GET + SET
+
+在分布式网关集群中，如果网关 A 和网关 B 并发执行“先 `GET` 剩余令牌 → 本地减 1 → 再 `SET` 回 Redis”，高并发下必然发生严重的竞态超卖（Race Condition），同时耗费多次网络往返。
+
+利用 Redis 单线程执行 Lua 脚本的原子特性，只需 **1 次网络 RTT** 即可完成惰性补充令牌与扣减判定：
+
+```lua
+-- KEYS[1]: rate_limit:{tenant}:{route}
+-- ARGV[1]: capacity (max burst tokens)
+-- ARGV[2]: refill_rate_per_sec
+-- ARGV[3]: now_ms (current timestamp in milliseconds)
+-- ARGV[4]: cost (tokens requested, default 1)
+
+local key = KEYS[1]
+local capacity = tonumber(ARGV[1])
+local rate = tonumber(ARGV[2])
+local now_ms = tonumber(ARGV[3])
+local cost = tonumber(ARGV[4])
+
+local data = redis.call("HMGET", key, "tokens", "last_ms")
+local tokens = tonumber(data[1])
+local last_ms = tonumber(data[2])
+
+if tokens == nil then
+  tokens = capacity
+  last_ms = now_ms
+else
+  local elapsed_sec = math.max(0, (now_ms - last_ms) / 1000.0)
+  tokens = math.min(capacity, tokens + elapsed_sec * rate)
+end
+
+local allowed = 0
+local retry_after_ms = 0
+
+if tokens >= cost then
+  tokens = tokens - cost
+  allowed = 1
+else
+  retry_after_ms = math.ceil(((cost - tokens) / rate) * 1000)
+end
+
+local ttl_sec = math.ceil((capacity / rate) * 2)
+redis.call("HMSET", key, "tokens", tokens, "last_ms", now_ms)
+redis.call("EXPIRE", key, math.max(ttl_sec, 60))
+
+return { allowed, math.floor(tokens), retry_after_ms }
+```
+
+## 三、L5/L6 深度追问：突破单分片 QPS 与容错策略
+
+1. **单热点租户每秒 50 万请求打爆单个 Redis 分片怎么办？**
+   采用**分级配额租借（Local Batch Leasing）**：每台 API 网关不再每来 1 个请求就查一次 Redis，而是在本地内存缓存一小批令牌（例如每次向 Redis 批量申请 100 个令牌，耗尽或超过 200ms 再续租）。这样可将 Redis QPS 降低 1–2 个数量级，代价仅是极轻微的跨机误差。
+2. **Redis 集群短暂超时，网关该放行还是拒绝？**
+   按接口风险分级决策：对普通读接口和核心下单链路通常采用 **Fail-Open + 本地兜底保护阈值**（防止限流器故障拖垮全站）；对高成本外部计费 API 或防刷登录接口则采用 **Fail-Closed** 或触发验证码降级。
+3. **响应头规范（API 工程素养）**：
+   放行或返回 `HTTP 429 Too Many Requests` 时，规范返回 `X-RateLimit-Limit`、`X-RateLimit-Remaining` 和 `Retry-After`（直接取自脚本返回的 `retry_after_ms`），方便客户端执行指数退避。
+
+---
+## 北美科技岗位 OOD（面向对象设计）满分框架：四层解耦与可扩展策略模式
+URL: https://cscodeprep.com/zh/guides/ood-interview-extensible-design-framework
+Date: 2026-11-19
+
+## 一、为什么很多候选人在 OOD 轮拿到 Lean No Hire
+
+面对“设计一个 Unix `find` 文件过滤引擎”、“设计一个支持多级优惠的购物车计费器”或“设计一个多线程停车场”，常见失分陷阱有两个极端：
+
+- **脚本化堆积**：把所有条件写进一个 80 行的 `if / elif` 大函数，面试官刚一追问“现在要支持 `AND / OR / NOT` 组合条件”，代码立刻失控；
+- **过度抽象**：花了 20 分钟画抽象工厂、单例、观察者空壳类，真正核心业务逻辑没写完，连基本用例都跑不通。
+
+## 二、可复用的四层精简 OOD 骨架
+
+在 45 分钟内，保持以下四个层次边界清晰即可兼顾开发速度与扩展性：
+
+1. **Facade / Service 协调层**：暴露简洁外部 API，负责串联流程，不包含具体业务规则判断；
+2. **Strategy / Specification 规则层**：把最容易变化的部分（筛选条件、计价规则、车位分配策略）定义为单一职责接口；
+3. **Domain Entity 领域模型层**：用类型明确的对象承载数据与自身状态不变量（如订单金额不得为负）；
+4. **Repository / Clock 外部依赖层**：通过构造函数注入时间源与存储接口，确保边界测试无需 `sleep()`。
+
+## 三、实战示范：支持任意布尔组合的可扩展文件检索引擎
+
+下面是北美 OOD 最高频母题（Linux `find` 过滤器）的规范实现——注意它如何通过 **Specification + Composite 模式**，只用不到 60 行代码就自然支持未来任意新属性与嵌套逻辑组合：
+
+```python
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import Iterable, List
+
+
+@dataclass(frozen=True)
+class FileEntry:
+    name: str
+    size_bytes: int
+    extension: str
+    is_dir: bool = False
+
+
+class FileFilter(ABC):
+    @abstractmethod
+    def matches(self, entry: FileEntry) -> bool:
+        pass
+
+    def __and__(self, other: "FileFilter") -> "FileFilter":
+        return AndFilter(self, other)
+
+    def __or__(self, other: "FileFilter") -> "FileFilter":
+        return OrFilter(self, other)
+
+    def __invert__(self) -> "FileFilter":
+        return NotFilter(self)
+
+
+class MinSizeFilter(FileFilter):
+    def __init__(self, min_bytes: int) -> None:
+        self._min_bytes = min_bytes
+
+    def matches(self, entry: FileEntry) -> bool:
+        return not entry.is_dir and entry.size_bytes >= self._min_bytes
+
+
+class ExtensionFilter(FileFilter):
+    def __init__(self, ext: str) -> None:
+        self._ext = ext.lower().lstrip(".")
+
+    def matches(self, entry: FileEntry) -> bool:
+        return not entry.is_dir and entry.extension.lower().lstrip(".") == self._ext
+
+
+class AndFilter(FileFilter):
+    def __init__(self, left: FileFilter, right: FileFilter) -> None:
+        self._left = left
+        self._right = right
+
+    def matches(self, entry: FileEntry) -> bool:
+        return self._left.matches(entry) and self._right.matches(entry)
+
+
+class OrFilter(FileFilter):
+    def __init__(self, left: FileFilter, right: FileFilter) -> None:
+        self._left = left
+        self._right = right
+
+    def matches(self, entry: FileEntry) -> bool:
+        return self._left.matches(entry) or self._right.matches(entry)
+
+
+class NotFilter(FileFilter):
+    def __init__(self, inner: FileFilter) -> None:
+        self._inner = inner
+
+    def matches(self, entry: FileEntry) -> bool:
+        return not self._inner.matches(entry)
+
+
+class FileSearchService:
+    def search(self, entries: Iterable[FileEntry], predicate: FileFilter) -> List[FileEntry]:
+        return [item for item in entries if predicate.matches(item)]
+```
+
+## 四、OOD 面试 4 步沟通节奏
+
+1. **前 5 分钟收拢核心用例**：确认本次要支持哪些核心操作、不需要做哪些（例如是否持久化、是否多线程并发）。
+2. **用 5 分钟口头对齐类图与变化点**：明确告诉面试官“我把计价/过滤策略抽成接口，因为这是业务最可能新增需求的地方”。
+3. **25 分钟写出干净可运行代码**：先写接口与领域对象，再写核心组合与入口类。
+4. **最后 10 分钟写 3 个单元测试 + 接住 Follow-up**：演示新增一个 `NamePrefixFilter` 完全不需要修改 `FileSearchService` 一行代码，验证开闭原则（Open-Closed Principle）。

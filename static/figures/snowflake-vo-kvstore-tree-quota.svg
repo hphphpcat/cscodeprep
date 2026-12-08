@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · SNOWFLAKE BACKEND SDE PHONE BREAKDOWN</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="700">Transactional KV Store, Height-Bounded Tree &amp; Quota Service</text>
+
+  <rect x="68" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="92" y="224" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">CODING 1 · TX KEY-VALUE</text>
+  <text x="92" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Undo-Log + Nested Stack</text>
+  <text x="92" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• get/set/remove on HashMap</text>
+  <text x="92" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• begin → push undo log frame</text>
+  <text x="92" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• commit merges top frame into parent</text>
+  <text x="92" y="384" fill="#fbbf24" font-family="monospace" font-size="13">• rollback pops &amp; replays undo O(1)</text>
+  <text x="92" y="414" fill="#38bdf8" font-family="monospace" font-size="13">Nested begin semantics confirmed</text>
+
+  <rect x="426" y="185" width="348" height="260" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="450" y="224" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">CODING 2 · TREE HEIGHT BOUND</text>
+  <text x="450" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Re-parenting Min-Deletion</text>
+  <text x="450" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Deleting node: children lift to parent</text>
+  <text x="450" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• NOT subtree removal semantics</text>
+  <text x="450" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Bottom-up: delete deepest overflow</text>
+  <text x="450" y="384" fill="#fbbf24" font-family="monospace" font-size="13">• Greedy on max-depth is suboptimal</text>
+  <text x="450" y="414" fill="#34d399" font-family="monospace" font-size="13">DP on subtree height budget</text>
+
+  <rect x="802" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#34d399" stroke-width="2"/>
+  <text x="826" y="224" fill="#34d399" font-family="monospace" font-size="15" font-weight="700">SYS DESIGN · QUOTA SERVICE</text>
+  <text x="826" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Apply / Release / Reclaim</text>
+  <text x="826" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Per-user quota limit + usage</text>
+  <text x="826" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Atomic acquire / release</text>
+  <text x="826" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Unused lease TTL reclamation</text>
+  <text x="826" y="384" fill="#fbbf24" font-family="monospace" font-size="13">Push scan vs lazy-on-demand</text>
+  <text x="826" y="414" fill="#38bdf8" font-family="monospace" font-size="13">Lock contention vs latency trade-off</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Snowflake Bar:</text>
+  <text x="268" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">Interviewer drills back-of-the-envelope + stateful design, not leetcode tricks — think rollback cost and reclamation before you write.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor OA / VO Tech Support</text>
+</svg>

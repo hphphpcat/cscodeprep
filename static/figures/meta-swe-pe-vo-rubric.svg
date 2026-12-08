@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CSVOSUPPORT · META E3–E5 CODING &amp; PE RUBRIC</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="31" font-weight="700">Meta SWE &amp; PE Loop: 2-Problems-in-40-Min Strong Hire Rubric</text>
+
+  <rect x="68" y="182" width="522" height="266" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="96" y="220" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">4-AXIS INTERVIEWER RUBRIC</text>
+  <text x="96" y="256" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">No Code Execution — Manual Dry-Run Wins</text>
+  <text x="96" y="294" fill="#cbd5e1" font-family="monospace" font-size="14">• Communication: Clarify constraints &lt; 90s</text>
+  <text x="96" y="324" fill="#34d399" font-family="monospace" font-size="14">• Problem Solving: O(1) space variant pivot</text>
+  <text x="96" y="354" fill="#cbd5e1" font-family="monospace" font-size="14">• Coding Speed: 2 medium-hards in 35 mins</text>
+  <text x="96" y="386" fill="#fbbf24" font-family="monospace" font-size="14">• Verification: Line-by-line pointer trace</text>
+  <text x="96" y="418" fill="#94a3b8" font-family="monospace" font-size="13">CoderPad: Run button disabled in Meta SWE</text>
+
+  <rect x="618" y="182" width="514" height="266" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="646" y="220" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">VARIANT TRAPS &amp; PE LINUX TRACK</text>
+  <text x="646" y="256" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">Classic Meta Twist Diagnostics</text>
+  <text x="646" y="294" fill="#cbd5e1" font-family="monospace" font-size="14">• Valid Palindrome → k-deletions iterative</text>
+  <text x="646" y="324" fill="#cbd5e1" font-family="monospace" font-size="14">• LCA / Tree View → parent pointer O(1) mem</text>
+  <text x="646" y="354" fill="#cbd5e1" font-family="monospace" font-size="14">• Random Pick Weight → prefix + bisect</text>
+  <text x="646" y="386" fill="#34d399" font-family="monospace" font-size="14">• PE: Streaming log parser + /proc I/O triage</text>
+  <text x="646" y="418" fill="#38bdf8" font-family="monospace" font-size="13">Self-caught bug = +Rubric; Interviewer hint = −</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Rubric Key:</text>
+  <text x="230" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">Memorizing standard LeetCode fails when Meta bans extra HashMaps; practice O(1) auxiliary space variants upfront.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor North America OA / VO Engineering Prep</text>
+</svg>

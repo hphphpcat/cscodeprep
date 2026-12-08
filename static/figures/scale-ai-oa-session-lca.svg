@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · SCALE AI HACKERRANK 90-MIN OA</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="700">Out-of-Order Session Billing Audit &amp; Multi-Node Tree LCA</text>
+
+  <rect x="68" y="185" width="512" height="260" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="96" y="224" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">PROBLEM 1 · EVENT LOG RECONCILIATION</text>
+  <text x="96" y="260" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">Session State Machine + Binary Audit</text>
+  <text x="96" y="296" fill="#cbd5e1" font-family="monospace" font-size="14">• Sort events by (user_id, timestamp)</text>
+  <text x="96" y="326" fill="#cbd5e1" font-family="monospace" font-size="14">• Unclosed session end = last_action or login_ts</text>
+  <text x="96" y="356" fill="#cbd5e1" font-family="monospace" font-size="14">• Ignore orphan action/logout outside session</text>
+  <text x="96" y="388" fill="#34d399" font-family="monospace" font-size="14">• Bisect user intervals to reconcile ledger</text>
+  <text x="96" y="418" fill="#94a3b8" font-family="monospace" font-size="13">Part 1 &amp; Part 2 decoupled with shared parser</text>
+
+  <rect x="620" y="185" width="512" height="260" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="648" y="224" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">PROBLEM 2 · NARROWEST ACCESS KEY</text>
+  <text x="648" y="260" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">Associative LCA via HLD / Binary Lifting</text>
+  <text x="648" y="296" fill="#cbd5e1" font-family="monospace" font-size="14">• Tree rooted at delegatedBy[r] == -1</text>
+  <text x="648" y="326" fill="#cbd5e1" font-family="monospace" font-size="14">• LCA(S) = fold(lca2, S) or LCA(min_dfn, max_dfn)</text>
+  <text x="648" y="356" fill="#cbd5e1" font-family="monospace" font-size="14">• HLD top-chain jump: O(log N) per pair</text>
+  <text x="648" y="388" fill="#fbbf24" font-family="monospace" font-size="14">• Key trick: only min &amp; max DFS-order nodes needed!</text>
+  <text x="648" y="418" fill="#38bdf8" font-family="monospace" font-size="13">Reduces k-node query to a SINGLE 2-node LCA</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Scale AI Speedup Theorem:</text>
+  <text x="342" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">For any node subset S, LCA(S) equals LCA(argmin_{u in S} tin[u], argmax_{v in S} tin[v]) — O(|S| + log N) per query.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor OA / VO Tech Support</text>
+</svg>

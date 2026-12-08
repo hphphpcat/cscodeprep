@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAI &amp; Anthropic SWE 2026/2027 VO 面试攻略：多阶段实战编码与 LLM 推理系统设计 | CSCodePrep</title>
+    <meta name="description" content="全面复盘 OpenAI 与 Anthropic 2026/2027 SWE 高门槛 Virtual Onsite：1KB 分片持久化 KV、采样调用栈防抖、Slack 大频道读时扇出与多租户流式 LLM Inference API 架构。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/zh/companies/anthropic-openai-vo/" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/companies/anthropic-openai-vo/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/zh/companies/anthropic-openai-vo/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/companies/anthropic-openai-vo/" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep Engineering Interview Guides RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="OpenAI &amp; Anthropic SWE 2026/2027 VO 面试攻略：多阶段实战编码与 LLM 推理系统设计 | CSCodePrep" />
+    <meta property="og:description" content="全面复盘 OpenAI 与 Anthropic 2026/2027 SWE 高门槛 Virtual Onsite：1KB 分片持久化 KV、采样调用栈防抖、Slack 大频道读时扇出与多租户流式 LLM Inference API 架构。" />
+    <meta property="og:url" content="https://cscodeprep.com/zh/companies/anthropic-openai-vo/" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OpenAI &amp; Anthropic SWE 2026/2027 VO 面试攻略：多阶段实战编码与 LLM 推理系统设计 | CSCodePrep" />
+    <meta name="twitter:description" content="全面复盘 OpenAI 与 Anthropic 2026/2027 SWE 高门槛 Virtual Onsite：1KB 分片持久化 KV、采样调用栈防抖、Slack 大频道读时扇出与多租户流式 LLM Inference API 架构。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没有训练过大模型的普通 Backend/Infra 工程师能面 OpenAI / Anthropic 吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以。两家公司绝大多数 SWE 岗位招的是高并发分布式、存储、API 网关、安全与产品工程人才，面试重点依然是扎实软件工程与系统架构。"}},{"@type":"Question","name":"OpenAI Coding 轮如果 Part 4 没写完代码会直接挂吗？","acceptedAnswer":{"@type":"Answer","text":"在确保 Part 1–3 稳定跑通全部边界测试的前提下，Part 4（如 1KB 分片 + Partial Load）清晰讲出 Meta 索引结构、复杂度与关键读写路径同样有很强竞争力。"}},{"@type":"Question","name":"Anthropic 的 Code Review 轮怎么考？","acceptedAnswer":{"@type":"Answer","text":"通常会给一段含并发隐患、内存泄漏或错误处理缺陷的真实风格 PR，要求你按严重级别分层指出根因并给出最小侵入式重构方案。"}},{"@type":"Question","name":"能否针对 OpenAI/Anthropic 风格预约 60 分钟多阶段高压演练？","acceptedAnswer":{"@type":"Answer","text":"支持。我们可按 Part 1→4 真实追问节奏进行 1v1 实战模拟与 LLM/消息系统架构压测。"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+    <body>
+      <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/zh/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美 SWE / MLE 面试辅导与考纲实验室</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/zh/">首页</a></li>
+            <li><a href="/zh/coaching">1v1 辅导方案</a></li>
+            <li><a href="/zh/companies/" aria-current="page">大厂考纲</a></li>
+            <li><a href="/zh/guides/">真题与系统设计</a></li>
+            <li><a href="/zh/mentors">导师团队</a></li>
+            <li><a href="/zh/contact" class="nav-cta">预约模拟与咨询</a></li>
+            <li><a href="/companies/anthropic-openai-vo/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+      <main id="content">
+        <section class="page-banner">
+          <div class="container">
+            <div class="breadcrumb"><a href="/zh/">首页</a> / <a href="/zh/companies/">大厂考纲</a> / <span>AI LABS</span></div>
+            <h1>OpenAI &amp; Anthropic 2026/2027 SWE Virtual Onsite 考纲中心</h1>
+            <p>前沿大模型实验室几乎不考偏门 DP，而是通过 55 分钟 3–4 阶段连续演进的实战编码（真实可跑单测）与高压系统设计深挖，直接筛选能扛生产级核心系统的工程师。</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">AI LABS LOOP MATRIX</p>
+                <h2>OpenAI / Anthropic SWE 高压 VO 轮次拆解</h2>
+                <p class="section-sub">每一轮都强调“边写边讲 + 前期抽象不返工 + 极端压力下保持清晰权衡”。</p>
+              </div>
+              <a class="btn btn-primary" href="/zh/contact">预约针对性 Mock 模拟</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>考核阶段</th>
+                    <th>时长与形式</th>
+                    <th>核心评分重点</th>
+                    <th>常见失分点</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Coding · 多阶段工程演进（OpenAI）</strong></td><td>55–60 分钟（Part 1 → Part 4）</td><td>内存 KV → 长度前缀安全序列化 → 1KB 文件分片 + Meta 索引 + Partial Load</td><td>Part 1 用分隔符硬拼，Part 2 遇到换行符/二进制全崩；Part 3 来不及拆索引</td></tr>
+                  <tr><td><strong>Coding · 剖析器与并发状态机（Anthropic）</strong></td><td>60 分钟（含 HM Code Review）</td><td>采样调用栈转生命周期事件流 + 连续 N 次防抖（Debounce）+ LIFO 逆序退栈</td><td>只处理简单栈差，面对递归同名帧与防抖边界状态机写乱</td></tr>
+                  <tr><td><strong>System Design · 高吞吐核心架构</strong></td><td>50–60 分钟直击瓶颈深挖</td><td>Design Slack 大频道读时扇出、多租户流式 LLM Inference（Token 限流 + KV Cache 前缀路由）</td><td>花 15 分钟画登录注册等无关模块，被追问大频道/GPU 显存水位时答不上权衡</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">CALIBRATION RUBRICS</p>
+                <h2>关键高分评分标准</h2>
+              </div>
+            </div>
+            <div class="grid-3">
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 01</span>
+                  <h3>1 分钟铺骨架 → 3 分钟填细节 → 5 分钟讲 Trade-off</h3>
+                  <p>AI Lab 面试节奏极紧且提示极少，永远先给高层架构与不变量，获得考官点头后再下潜到具体实现细节。</p>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 02</span>
+                  <h3>Part 1 留好数据与存储抽象边界</h3>
+                  <p>面对多阶段实战题，一开始就避免把业务逻辑和底层读写死耦合，这样 Part 3 加入分片/事务/并发要求时无需推倒重来。</p>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">RUBRIC 03</span>
+                  <h3>LLM 服务设计必答 Token 预算与 Prefix Caching</h3>
+                  <p>传统 RPS 限流在 64k 长上下文场景彻底失效；主动提出“预扣估算 Token + 结束核销”与按系统提示词前缀一致性哈希调度。</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">PLAYBOOKS &amp; GUIDES</p>
+                <h2>配套深度真题与系统设计文章</h2>
+              </div>
+            </div>
+            <div class="grid-2">
+              <article class="card">
+                <div>
+                  <span class="card-kicker">OpenAI / SWE VO</span>
+                  <h3><a href="/zh/guides/openai-vo-slack-kvserialization-guide">OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a></h3>
+                  <p>完整复盘 OpenAI VO 两个模块：System Design 轮「Design Slack」从核心组件、消息数据流到大频道 fan-out 读时扇出与数据库分片扩展，以及 Coding 轮「Key-Value Store」从 get/put/delete 到 JSON 序列化持久化、1KB 文件分片与 meta 索引、partial load 的工程演进。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-12-06</span>
+                  <a class="link-accent" href="/zh/guides/openai-vo-slack-kvserialization-guide">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">Anthropic / SWE VO</span>
+                  <h3><a href="/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide">Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a></h3>
+                  <p>深度还原 Anthropic 高门槛 SDE 全流程面试（HM Code Review + 四轮 Virtual Onsite）：详解采样调用栈转生命周期事件流及连续 N 次防抖（Debounce）Follow-up 代码、多租户流式 LLM Inference API（连续批处理与 KV Cache 内存水位调度）、Snowflake 与双 Buffer 分布式 ID 取舍。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-12-04</span>
+                  <a class="link-accent" href="/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">Snowflake / Backend SDE</span>
+                  <h3><a href="/zh/guides/snowflake-vo-kvstore-tree-quota-guide">Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a></h3>
+                  <p>深度复盘 Snowflake Backend SDE 电面三轮：从基础 HashMap 起步升级为支持 begin/commit/rollback 且 O(1) 均摊的事务型 Key-Value Store，限高树的最少删除节点策略（节点删除后子节点上挂父节点），以及需做容量估算与回收策略权衡的配额管理服务（Quota Management Service）。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-12-05</span>
+                  <a class="link-accent" href="/zh/guides/snowflake-vo-kvstore-tree-quota-guide">阅读全文 →</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-label">FAQ</p>
+                <h2>高频备考疑问</h2>
+              </div>
+            </div>
+            <div class="faq-list">
+              <div class="faq-item"><h3>没有训练过大模型的普通 Backend/Infra 工程师能面 OpenAI / Anthropic 吗？</h3><p>完全可以。两家公司绝大多数 SWE 岗位招的是高并发分布式、存储、API 网关、安全与产品工程人才，面试重点依然是扎实软件工程与系统架构。</p></div>
+              <div class="faq-item"><h3>OpenAI Coding 轮如果 Part 4 没写完代码会直接挂吗？</h3><p>在确保 Part 1–3 稳定跑通全部边界测试的前提下，Part 4（如 1KB 分片 + Partial Load）清晰讲出 Meta 索引结构、复杂度与关键读写路径同样有很强竞争力。</p></div>
+              <div class="faq-item"><h3>Anthropic 的 Code Review 轮怎么考？</h3><p>通常会给一段含并发隐患、内存泄漏或错误处理缺陷的真实风格 PR，要求你按严重级别分层指出根因并给出最小侵入式重构方案。</p></div>
+              <div class="faq-item"><h3>能否针对 OpenAI/Anthropic 风格预约 60 分钟多阶段高压演练？</h3><p>支持。我们可按 Part 1→4 真实追问节奏进行 1v1 实战模拟与 LLM/消息系统架构压测。</p></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/zh/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 380px; font-size: 0.88rem;">
+              专注北美科技公司 SWE / MLE / Quant 岗位的 1v1 Mock 面试辅导、OA 考纲拆解与分布式系统设计训练营。
+            </p>
+          </div>
+          <div>
+            <h4>导航</h4>
+            <ul class="footer-links">
+              <li><a href="/zh/">中文首页</a></li>
+              <li><a href="/zh/coaching">1v1 辅导方案</a></li>
+              <li><a href="/zh/companies/">大厂面试考纲中心</a></li>
+              <li><a href="/zh/guides/">工程真题与系统设计</a></li>
+              <li><a href="/zh/mentors">资深工程师导师</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>预约与联系</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/zh/contact#wechat">扫码添加排期顾问</a></li>
+              <li>覆盖时区：US PST / EST · UK · APAC</li>
+              <li>语言切换：<a href="/companies/anthropic-openai-vo/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>North America Technical Interview Coaching &amp; Rubric Lab</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

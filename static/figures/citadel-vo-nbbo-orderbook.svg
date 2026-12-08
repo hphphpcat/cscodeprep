@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · CITADEL SWE CODERPAD &amp; VO ORDER BOOK</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="700">Multi-Venue BBO &amp; Consolidated NBBO Engine (Insert + Cancel)</text>
+
+  <rect x="68" y="185" width="512" height="260" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="96" y="224" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">BASE STAGE · O(1) APPEND-ONLY BBO / NBBO</text>
+  <text x="96" y="260" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">Per-Venue Extremes + Global Top-of-Book</text>
+  <text x="96" y="296" fill="#cbd5e1" font-family="monospace" font-size="14">• Fixed-point integer ticks (avoid IEEE-754)</text>
+  <text x="96" y="326" fill="#cbd5e1" font-family="monospace" font-size="14">• venue_bbo[exch] = (max_bid, min_ask)</text>
+  <text x="96" y="356" fill="#cbd5e1" font-family="monospace" font-size="14">• global_nbbo = (max_all_bids, min_all_asks)</text>
+  <text x="96" y="388" fill="#34d399" font-family="monospace" font-size="14">get_exchange_bbo() &amp; get_nbbo() in O(1)</text>
+  <text x="96" y="418" fill="#94a3b8" font-family="monospace" font-size="13">Aggregate size at top price level cleanly</text>
+
+  <rect x="620" y="185" width="512" height="260" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="648" y="224" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">FOLLOW-UP · CANCEL / MODIFY / FILL SUPPORT</text>
+  <text x="648" y="260" fill="#ffffff" font-family="sans-serif" font-size="19" font-weight="700">Price-Level Book + Lazy Heap / std::map</text>
+  <text x="648" y="296" fill="#cbd5e1" font-family="monospace" font-size="14">• order_map[oid] → (exch, side, price, qty)</text>
+  <text x="648" y="326" fill="#cbd5e1" font-family="monospace" font-size="14">• level_qty[exch][side][price] -= cancel_qty</text>
+  <text x="648" y="356" fill="#cbd5e1" font-family="monospace" font-size="14">• Lazy pop zero-qty levels on BBO query</text>
+  <text x="648" y="388" fill="#fbbf24" font-family="monospace" font-size="14">• Global NBBO heap tracks (best_px, exch)</text>
+  <text x="648" y="418" fill="#38bdf8" font-family="monospace" font-size="13">Amortized O(log P) cancel, O(1) clean read</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Citadel VO Deep Dive:</text>
+  <text x="302" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">Note that NBBO can briefly cross (Best Bid &gt;= Best Ask across two exchanges) in fragmented markets — never assert bid &lt; ask globally!</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor OA / VO Tech Support</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#0f172a"/>
+  <rect x="26" y="26" width="1148" height="623" rx="18" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="68" y="92" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · OBJECT-ORIENTED DESIGN</text>
+  <text x="68" y="142" fill="#f8fafc" font-family="sans-serif" font-size="34" font-weight="700">4-Layer Extensible OOD Blueprint (Open-Closed Architecture)</text>
+
+  <rect x="68" y="205" width="248" height="250" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="94" y="246" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="700">1. Facade / API</text>
+  <text x="94" y="286" fill="#f8fafc" font-family="sans-serif" font-size="15">• Entry Orchestrator</text>
+  <text x="94" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Input Validation</text>
+  <text x="94" y="350" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Clear Return DTO</text>
+  <text x="94" y="408" fill="#7dd3fc" font-family="monospace" font-size="13">Thin coordination layer</text>
+
+  <rect x="342" y="205" width="248" height="250" rx="14" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+  <text x="368" y="246" fill="#f8fafc" font-family="monospace" font-size="16" font-weight="700">2. Strategy / Rules</text>
+  <text x="368" y="286" fill="#f8fafc" font-family="sans-serif" font-size="15">• Pluggable Interfaces</text>
+  <text x="368" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Pricing / Matching</text>
+  <text x="368" y="350" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Chain of Rules</text>
+  <text x="368" y="408" fill="#38bdf8" font-family="monospace" font-size="13">Zero if-else explosion</text>
+
+  <rect x="616" y="205" width="248" height="250" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="642" y="246" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="700">3. Domain Entities</text>
+  <text x="642" y="286" fill="#f8fafc" font-family="sans-serif" font-size="15">• Immutable Value Obj</text>
+  <text x="642" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14">• State Invariants</text>
+  <text x="642" y="350" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Explicit Exceptions</text>
+  <text x="642" y="408" fill="#7dd3fc" font-family="monospace" font-size="13">Self-validating states</text>
+
+  <rect x="890" y="205" width="242" height="250" rx="14" fill="#1e293b" stroke="#0284c7" stroke-width="2"/>
+  <text x="916" y="246" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="700">4. Storage / Clock</text>
+  <text x="916" y="286" fill="#f8fafc" font-family="sans-serif" font-size="15">• Repository Interface</text>
+  <text x="916" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Injected Clock</text>
+  <text x="916" y="350" fill="#cbd5e1" font-family="sans-serif" font-size="14">• Deterministic Tests</text>
+  <text x="916" y="408" fill="#7dd3fc" font-family="monospace" font-size="13">Mockable in 5 lines</text>
+
+  <rect x="68" y="490" width="1064" height="86" rx="12" fill="#0b1220" stroke="#38bdf8" stroke-opacity="0.25"/>
+  <text x="98" y="526" fill="#38bdf8" font-family="sans-serif" font-size="15" font-weight="700">Follow-up Proof Test:</text>
+  <text x="295" y="526" fill="#e2e8f0" font-family="sans-serif" font-size="15">Adding a new rule (VIP discount, EV charging slot, priority queue) should require 1 new class, 0 edits to core.</text>
+  <text x="98" y="556" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor Engineering Lab</text>
+</svg>

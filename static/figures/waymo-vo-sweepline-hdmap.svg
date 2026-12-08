@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · WAYMO SWE 4-ROUND VO BREAKDOWN</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="700">Vehicle Concurrency Sweep-Line &amp; Collaborative HD-Map System</text>
+
+  <rect x="68" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="92" y="224" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">CODING 1 · PEAK ONLINE</text>
+  <text x="92" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Event Sort + First Peak Time</text>
+  <text x="92" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Start +1, End -1</text>
+  <text x="92" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Tie: End BEFORE Start (no overlap)</text>
+  <text x="92" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Track max &amp; earliest occurrence</text>
+  <text x="92" y="384" fill="#34d399" font-family="monospace" font-size="13">O(N log N) time, O(N) space</text>
+  <text x="92" y="414" fill="#94a3b8" font-family="monospace" font-size="13">Small range → difference array O(N+T)</text>
+
+  <rect x="426" y="185" width="348" height="260" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="450" y="224" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">CODING 2 · MAX CONCURRENT</text>
+  <text x="450" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Sweep Line in Test Area</text>
+  <text x="450" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Enter +1 / Leave -1 events</text>
+  <text x="450" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Confirm same-instant semantics</text>
+  <text x="450" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Running max of concurrent cars</text>
+  <text x="450" y="384" fill="#fbbf24" font-family="monospace" font-size="13">Boundary rule drives event tie-break</text>
+  <text x="450" y="414" fill="#38bdf8" font-family="monospace" font-size="13">Follow-up: optimize bounded timeline</text>
+
+  <rect x="802" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#34d399" stroke-width="2"/>
+  <text x="826" y="224" fill="#34d399" font-family="monospace" font-size="15" font-weight="700">SYS DESIGN · HD-MAP UPDATE</text>
+  <text x="826" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Tiling + Versioned Merge</text>
+  <text x="826" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Geo-tile horizontal sharding</text>
+  <text x="826" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Per-tile monotonic version number</text>
+  <text x="826" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Stale-base conflict detection</text>
+  <text x="826" y="384" fill="#fbbf24" font-family="monospace" font-size="13">Change-log + compaction for history</text>
+  <text x="826" y="414" fill="#34d399" font-family="monospace" font-size="13">LRU + recency hybrid cache</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Waymo VO Trap:</text>
+  <text x="280" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">"10:00 end + 10:00 start not concurrent" means End event sorts BEFORE Start event — confirm this boundary before coding the peak.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor OA / VO Tech Support</text>
+</svg>

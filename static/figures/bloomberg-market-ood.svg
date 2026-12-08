@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#0f172a"/>
+  <rect x="26" y="26" width="1148" height="623" rx="18" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="68" y="92" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · LOW-LATENCY OOD</text>
+  <text x="68" y="142" fill="#f8fafc" font-family="sans-serif" font-size="34" font-weight="700">Real-Time Market Feed Aggregator &amp; Top-K Ticker Board</text>
+
+  <rect x="68" y="205" width="320" height="245" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="96" y="246" fill="#38bdf8" font-family="sans-serif" font-size="18" font-weight="700">Tick Feed Ingestion</text>
+  <text x="96" y="286" fill="#cbd5e1" font-family="monospace" font-size="14">Trade(symbol, vol, ts)</text>
+  <text x="96" y="320" fill="#cbd5e1" font-family="monospace" font-size="14">Sliding 60m Ring Buffer</text>
+  <text x="96" y="354" fill="#cbd5e1" font-family="monospace" font-size="14">O(1) Amortized Eviction</text>
+  <text x="96" y="404" fill="#7dd3fc" font-family="sans-serif" font-size="14">Per-symbol volume accumulator</text>
+
+  <line x1="388" y1="328" x2="444" y2="328" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="444,320 460,328 444,336" fill="#38bdf8"/>
+
+  <rect x="460" y="205" width="330" height="245" rx="14" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+  <text x="488" y="246" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="700">Ordered Leaderboard</text>
+  <text x="488" y="286" fill="#cbd5e1" font-family="monospace" font-size="14">Map&lt;Symbol, Volume&gt;</text>
+  <text x="488" y="320" fill="#cbd5e1" font-family="monospace" font-size="14">Balanced BST / SkipList</text>
+  <text x="488" y="354" fill="#cbd5e1" font-family="monospace" font-size="14">Update: O(log S)</text>
+  <text x="488" y="388" fill="#38bdf8" font-family="monospace" font-size="14">Top-K Read: O(K)</text>
+
+  <line x1="790" y1="328" x2="846" y2="328" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="846,320 862,328 846,336" fill="#38bdf8"/>
+
+  <rect x="862" y="205" width="270" height="245" rx="14" fill="#1e293b" stroke="#0284c7" stroke-width="2"/>
+  <text x="890" y="246" fill="#38bdf8" font-family="sans-serif" font-size="18" font-weight="700">Subscriber Fan-out</text>
+  <text x="890" y="286" fill="#f8fafc" font-family="sans-serif" font-size="15">• Delta Snapshot Push</text>
+  <text x="890" y="320" fill="#f8fafc" font-family="sans-serif" font-size="15">• Slow Consumer Drop</text>
+  <text x="890" y="354" fill="#f8fafc" font-family="sans-serif" font-size="15">• Lock-Free Seq Number</text>
+  <text x="890" y="404" fill="#7dd3fc" font-family="monospace" font-size="13">Zero Head-of-Line Block</text>
+
+  <rect x="68" y="486" width="1064" height="90" rx="12" fill="#0b1220" stroke="#38bdf8" stroke-opacity="0.25"/>
+  <text x="98" y="524" fill="#38bdf8" font-family="sans-serif" font-size="15" font-weight="700">Bloomberg Interview Focus:</text>
+  <text x="330" y="524" fill="#e2e8f0" font-family="sans-serif" font-size="15">Compare O(log S) BST vs O(1) Bucket List depending on whether reads or writes dominate QPS.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor Engineering Lab</text>
+</svg>

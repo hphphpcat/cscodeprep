@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#0f172a"/>
+  <rect x="26" y="26" width="1148" height="623" rx="18" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="68" y="92" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · ML STREAMING ARCHITECTURE</text>
+  <text x="68" y="142" fill="#f8fafc" font-family="sans-serif" font-size="34" font-weight="700">Short-Video Real-Time Feature Store &amp; Online Ranking</text>
+
+  <rect x="68" y="205" width="250" height="125" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="94" y="244" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Impression Stream</text>
+  <text x="94" y="276" fill="#cbd5e1" font-family="monospace" font-size="13">play_ms, skip, like</text>
+  <text x="94" y="302" fill="#cbd5e1" font-family="monospace" font-size="13">Kafka → Flink (1s)</text>
+
+  <rect x="68" y="355" width="250" height="105" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-opacity="0.5"/>
+  <text x="94" y="394" fill="#f8fafc" font-family="sans-serif" font-size="17" font-weight="700">Offline Batch Store</text>
+  <text x="94" y="426" fill="#cbd5e1" font-family="monospace" font-size="13">7d/30d User Profile</text>
+
+  <line x1="318" y1="268" x2="388" y2="295" stroke="#38bdf8" stroke-width="2.5"/>
+  <line x1="318" y1="408" x2="388" y2="360" stroke="#94a3b8" stroke-width="2.5"/>
+
+  <rect x="388" y="210" width="320" height="245" rx="14" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+  <text x="416" y="252" fill="#38bdf8" font-family="sans-serif" font-size="18" font-weight="700">Unified Feature Service</text>
+  <text x="416" y="292" fill="#f8fafc" font-family="sans-serif" font-size="15">• Point-in-Time Join (Zero Leakage)</text>
+  <text x="416" y="326" fill="#f8fafc" font-family="sans-serif" font-size="15">• Redis / RocksDB Online Lookup</text>
+  <text x="416" y="360" fill="#f8fafc" font-family="sans-serif" font-size="15">• Real-time CTR &amp; Watch-Time</text>
+  <text x="416" y="408" fill="#7dd3fc" font-family="monospace" font-size="13">Online-Offline Skew &lt; 0.5%</text>
+
+  <line x1="708" y1="332" x2="768" y2="332" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="768,324 784,332 768,340" fill="#38bdf8"/>
+
+  <rect x="784" y="210" width="348" height="245" rx="14" fill="#1e293b" stroke="#0284c7" stroke-width="2"/>
+  <text x="812" y="252" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="700">Multi-Stage Funnel</text>
+  <text x="812" y="292" fill="#38bdf8" font-family="monospace" font-size="14">1. Recall: 100M → 2,000 (ANN)</text>
+  <text x="812" y="328" fill="#38bdf8" font-family="monospace" font-size="14">2. Pre-Rank: 2,000 → 200</text>
+  <text x="812" y="364" fill="#38bdf8" font-family="monospace" font-size="14">3. Deep Rank: MMoE Multi-Task</text>
+  <text x="812" y="400" fill="#cbd5e1" font-family="monospace" font-size="14">4. Re-Rank: Diversity &amp; Dedup</text>
+
+  <rect x="68" y="492" width="1064" height="84" rx="12" fill="#0b1220" stroke="#38bdf8" stroke-opacity="0.25"/>
+  <text x="98" y="528" fill="#38bdf8" font-family="sans-serif" font-size="15" font-weight="700">Training Consistency Rule:</text>
+  <text x="322" y="528" fill="#e2e8f0" font-family="sans-serif" font-size="15">Log exact online feature vectors at serve time to eliminate train-serve skew in delayed feedback.</text>
+  <text x="98" y="556" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor Engineering Lab</text>
+</svg>

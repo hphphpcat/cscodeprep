@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#060b18"/>
+  <rect x="26" y="26" width="1148" height="623" rx="20" stroke="#6366f1" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="68" y="88" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">CODEHARBOR · AMAZON NG SDE 4-ROUND VO BREAKDOWN</text>
+  <text x="68" y="138" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="700">Locker/Parking OOD, Meeting Rooms Heap &amp; Interval Merge</text>
+
+  <rect x="68" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#38bdf8" stroke-width="2"/>
+  <text x="92" y="224" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="700">ROUND 1 · HM + LOCKER OOD</text>
+  <text x="92" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Smallest-Fit Allocation</text>
+  <text x="92" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Package: id + size</text>
+  <text x="92" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Locker: id + size + state + pkg</text>
+  <text x="92" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Min empty locker &gt;= pkg size</text>
+  <text x="92" y="384" fill="#fbbf24" font-family="monospace" font-size="13">Atomic state flip on concurrent assign</text>
+  <text x="92" y="414" fill="#38bdf8" font-family="monospace" font-size="13">Follow-up: timeout / fault / re-delivery</text>
+
+  <rect x="426" y="185" width="348" height="260" rx="14" fill="#111c3d" stroke="#818cf8" stroke-width="2"/>
+  <text x="450" y="224" fill="#818cf8" font-family="monospace" font-size="15" font-weight="700">ROUND 2 · MEETING ROOMS</text>
+  <text x="450" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">Overlap + Min Rooms</text>
+  <text x="450" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• Overlap: sort by start, check adjacent</text>
+  <text x="450" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Min rooms: min-heap of end times</text>
+  <text x="450" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Pop rooms ended &lt;= current start</text>
+  <text x="450" y="384" fill="#fbbf24" font-family="monospace" font-size="13">Heap size = concurrent rooms</text>
+  <text x="450" y="414" fill="#34d399" font-family="monospace" font-size="13">Sweep-line: +1 start, -1 end</text>
+
+  <rect x="802" y="185" width="330" height="260" rx="14" fill="#111c3d" stroke="#34d399" stroke-width="2"/>
+  <text x="826" y="224" fill="#34d399" font-family="monospace" font-size="15" font-weight="700">ROUND 3+4 · PARKING &amp; INTERVAL</text>
+  <text x="826" y="260" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">3-Level OOD + Merge/Intersect</text>
+  <text x="826" y="294" fill="#cbd5e1" font-family="monospace" font-size="13">• ParkingSpot / Floor / ParkingLot</text>
+  <text x="826" y="322" fill="#cbd5e1" font-family="monospace" font-size="13">• Small→Large smallest-fit assign</text>
+  <text x="826" y="350" fill="#cbd5e1" font-family="monospace" font-size="13">• Merge intervals: sort + overlap extend</text>
+  <text x="826" y="384" fill="#fbbf24" font-family="monospace" font-size="13">• Intersect: two-pointer [max,s..min,e]</text>
+  <text x="826" y="414" fill="#38bdf8" font-family="monospace" font-size="13">[1,3]+[3,5] boundary — clarify!</text>
+
+  <rect x="68" y="476" width="1064" height="104" rx="14" fill="#0b132b" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="98" y="518" fill="#38bdf8" font-family="sans-serif" font-size="17" font-weight="700">Amazon NG Signal:</text>
+  <text x="300" y="518" fill="#e2e8f0" font-family="sans-serif" font-size="16">Every round mixes BQ/LP with code — prepare 5-6 STAR stories (cross-team, deadline, failure, ownership) that survive deep follow-up.</text>
+  <text x="98" y="554" fill="#94a3b8" font-family="monospace" font-size="13">csvosupport.com · CodeHarbor OA / VO Tech Support</text>
+</svg>
