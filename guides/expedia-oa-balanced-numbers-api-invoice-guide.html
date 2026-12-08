@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expedia OA 三道真题硬核拆解：排列索引窗口判平衡数、折扣价 REST API 与非结构化发票信息抽取 | CSCodePrep</title>
+    <meta name="description" content="深度复盘 Expedia 在线笔试三连问：用单遍遍历 + 最小最大下标窗口判定排列平衡数（Balanced Numbers）、HTTP GET + JSON 解析 + 四舍五入的折扣价 REST API，以及基于正则与关键词的非结构化发票字段抽取与日期/付款条款归一化。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Expedia OA 三道真题硬核拆解：排列索引窗口判平衡数、折扣价 REST API 与非结构化发票信息抽取 | CSCodePrep" />
+    <meta property="og:description" content="深度复盘 Expedia 在线笔试三连问：用单遍遍历 + 最小最大下标窗口判定排列平衡数（Balanced Numbers）、HTTP GET + JSON 解析 + 四舍五入的折扣价 REST API，以及基于正则与关键词的非结构化发票字段抽取与日期/付款条款归一化。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Expedia OA 三道真题硬核拆解：排列索引窗口判平衡数、折扣价 REST API 与非结构化发票信息抽取 | CSCodePrep" />
+    <meta name="twitter:description" content="深度复盘 Expedia 在线笔试三连问：用单遍遍历 + 最小最大下标窗口判定排列平衡数（Balanced Numbers）、HTTP GET + JSON 解析 + 四舍五入的折扣价 REST API，以及基于正则与关键词的非结构化发票字段抽取与日期/付款条款归一化。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Expedia OA 三道真题硬核拆解：排列索引窗口判平衡数、折扣价 REST API 与非结构化发票信息抽取","description":"深度复盘 Expedia 在线笔试三连问：用单遍遍历 + 最小最大下标窗口判定排列平衡数（Balanced Numbers）、HTTP GET + JSON 解析 + 四舍五入的折扣价 REST API，以及基于正则与关键词的非结构化发票字段抽取与日期/付款条款归一化。","datePublished":"2026-10-28","dateModified":"2026-10-28","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Expedia / HackerRank</span></div>
+          <h1>Expedia OA 三道真题硬核拆解：排列索引窗口判平衡数、折扣价 REST API 与非结构化发票信息抽取</h1>
+          <p>深度复盘 Expedia 在线笔试三连问：用单遍遍历 + 最小最大下标窗口判定排列平衡数（Balanced Numbers）、HTTP GET + JSON 解析 + 四舍五入的折扣价 REST API，以及基于正则与关键词的非结构化发票字段抽取与日期/付款条款归一化。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-10-28</span> · <span>12 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Expedia OA 是典型的「算法 + 真实 HTTP 调用 + 非结构化文本」混合卷：前两题拼正确性与边界，第三题拼字段抽取的覆盖度与格式归一化，缺一不可。</li><li>Balanced Numbers 的 O(n) 关键是维护已遍历值 {1..k} 的最小下标 min_idx 与最大下标 max_idx，当且仅当 max_idx - min_idx + 1 == k 时这些数恰好构成连续子数组——<strong>无需任何滑窗或线段树</strong>。</li><li>发票抽取题所有缺失字段必须统一输出 &quot;(Not specified)&quot;，日期一律转 MM/DD/YYYY，付款条款按「含具体天数（如 Net 30）→ Days-based」「有条款但无数值 → Non-numeric」「完全缺失 → Not specified」三类归并，金额保留原货币符号。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/expedia-oa-balanced-numbers-api-invoice.svg" alt="Expedia HackerRank OA 排列索引窗口平衡数、折扣价格 REST API 与发票信息抽取架构图" /><figcaption>Expedia HackerRank OA 排列索引窗口平衡数、折扣价格 REST API 与发票信息抽取架构图</figcaption></figure>
+            <h2>一、Expedia OA 命题画像与三题难度拆解</h2>
+<p>Expedia（含其子品牌 Vrbo / Hotels.com）的在线测评在 HackerRank 平台发放，通常 90 分钟内 3 道题。与纯算法平台不同，它刻意混合了<strong>数组推导、真实 REST API 消费和 PDF/文本信息抽取</strong>，以贴近真实后端订单与发票处理场景。</p>
+<div class="table-wrap"><table><thead><tr><th>题号</th><th>考察方向</th><th>最优复杂度</th><th>考场高频失分点</th></tr></thead><tbody><tr><td><strong>Q1：Balanced Numbers</strong></td><td>排列 + 位置窗口推导</td><td><code>O(n)</code> 时间 / <code>O(n)</code> 空间</td><td>把「恰好含 1..k 且各出现一次」误当成「存在某段和为 k(k+1)/2」而漏掉重复/越界约束</td></tr><tr><td><strong>Q2：Discounted Price API</strong></td><td>HTTP GET + JSON 解析 + 浮点舍入</td><td><code>O(1)</code> 请求</td><td>未处理 <code>data</code> 数组为空；折扣公式 <code>1 - discount/100</code> 忘写 <code>/100</code>；四舍五入边界</td></tr><tr><td><strong>Q3：Invoice Data Extraction</strong></td><td>非结构化文本字段抽取与归一化</td><td>线性扫描</td><td>日期格式未统一；付款条款「有数值 / 无数值 / 缺失」三分类混乱；明细表解析丢列</td></tr></tbody></table></div>
+<h2>二、Question 1：Balanced Numbers（平衡数）</h2>
+<h3>题意与单调性推导</h3>
+<p>给定一个 <code>1..n</code> 的<strong>排列</strong> <code>p</code>（每个数恰好出现一次）。对每个 <code>k ∈ [1, n]</code>，判断是否存在某个<strong>连续子数组</strong>，使其恰好包含 <code>1..k</code> 这 <code>k</code> 个数（且每个只出现一次）。若存在则结果串第 <code>k</code> 位为 <code>'1'</code>，否则 <code>'0'</code>，返回长度为 <code>n</code> 的二进制串。</p>
+<p><strong>核心观察</strong>：设值 <code>x</code> 在 <code>p</code> 中的下标为 <code>pos[x]</code>。考虑集合 <code>{1, 2, ..., k}</code> 对应的所有下标，记其最小值为 <code>lo_k</code>、最大值为 <code>hi_k</code>。由于每个值只出现一次，这 <code>k</code> 个下标互不相同：</p>
+<ul><li>若它们恰好填满一个连续子数组，则该子数组长度必须恰为 <code>k</code>，即 <strong><code>hi_k - lo_k + 1 == k</code></strong>；</li><li>反过来，若 <code>hi_k - lo_k + 1 == k</code>，说明这 <code>k</code> 个互不相同的下标落在长度恰好为 <code>k</code> 的闭区间 <code>[lo_k, hi_k]</code> 内，必然把区间每个位置都占满——因此该子数组恰好含 <code>1..k</code> 各一次，构成合法平衡数！</li></ul>
+<p>于是我们只需按 <code>k = 1..n</code> 递增维护 <code>lo</code> 与 <code>hi</code>：加入值 <code>k</code> 的位置 <code>pos[k]</code>，更新 <code>lo = min(lo, pos[k])</code>、<code>hi = max(hi, pos[k])</code>，再 <code>O(1)</code> 判断 <code>hi - lo + 1 == k</code> 即可。</p>
+<pre><code class="language-python">from typing import List
+
+
+def balanced_numbers(p: List[int]) -&gt; str:
+    n = len(p)
+    if n == 0:
+        return &quot;&quot;
+
+    # pos[x] 记录值 x（1-based）在排列中的下标（0-based）
+    pos = [0] * (n + 1)
+    for idx, val in enumerate(p):
+        pos[val] = idx
+
+    lo = n        # 当前 {1..k} 的最小下标
+    hi = -1       # 当前 {1..k} 的最大下标
+    result = [&quot;0&quot;] * n
+
+    for k in range(1, n + 1):
+        idx = pos[k]
+        if idx &lt; lo:
+            lo = idx
+        if idx &gt; hi:
+            hi = idx
+        if hi - lo + 1 == k:
+            result[k - 1] = &quot;1&quot;
+
+    return &quot;&quot;.join(result)</code></pre>
+<p>以 <code>p = [4, 1, 3, 2]</code> 验证：<code>pos = [-, 1, 3, 2, 0]</code>。<code>k=1</code>: <code>lo=hi=1</code>，<code>1==1</code> → 第 1 位 <code>'1'</code>；<code>k=2</code>: 加入下标 3，<code>lo=1, hi=3</code>，<code>3-1+1=3 != 2</code> → <code>'0'</code>；<code>k=3</code>: 加入下标 2，<code>lo=1, hi=3</code>，<code>3==3</code> → <code>'1'</code>；<code>k=4</code>: 加入下标 0，<code>lo=0, hi=3</code>，<code>4==4</code> → <code>'1'</code>。最终返回 <code>&quot;1011&quot;</code>，与手推一致。</p>
+<h2>三、Question 2：Discounted Price REST API（折扣价查询）</h2>
+<h3>题意与鲁棒实现</h3>
+<p>给定商品条形码 <code>barcode</code>，调用 <code>https://jsonmock.hackerrank.com/api/products?barcode=&lt;barcode&gt;</code>（题面地址以实际为准）获取商品信息，返回字段含 <code>price</code>（原价）与 <code>discount</code>（折扣百分比）。计算折后价 <code>discountPrice = price * (1 - discount / 100)</code> 并<strong>四舍五入到最接近整数</strong>；若返回数据为空则返回 <code>-1</code>。</p>
+<p>生产级写法必须覆盖：URL 参数编码、超时、非 200 状态、<code>data</code> 缺失/为空、字段缺失。使用 <code>urllib</code> 标准库避免任何第三方依赖。</p>
+<pre><code class="language-python">import json
+import urllib.parse
+import urllib.request
+from typing import Any, Optional
+
+API_BASE = &quot;https://jsonmock.hackerrank.com/api&quot;
+
+
+def _fetch_product(barcode: str) -&gt; Optional[dict]:
+    encoded = urllib.parse.quote(str(barcode).strip())
+    url = f&quot;{API_BASE}/products?barcode={encoded}&quot;
+    req = urllib.request.Request(url, headers={&quot;Accept&quot;: &quot;application/json&quot;})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status != 200:
+                return None
+            payload: Any = json.loads(resp.read().decode(&quot;utf-8&quot;))
+    except Exception:
+        return None
+
+    records = payload.get(&quot;data&quot;) or []
+    return records[0] if records else None
+
+
+def discounted_price(barcode: str) -&gt; int:
+    product = _fetch_product(barcode)
+    if product is None:
+        return -1
+
+    price = product.get(&quot;price&quot;)
+    discount = product.get(&quot;discount&quot;, 0)
+    if price is None:
+        return -1
+
+    final = float(price) * (1 - float(discount) / 100.0)
+    # 半上取整（round half up），与常见题目样例保持一致；若样例为银行家舍入则改用 int(final + 0.5) 前先验样例
+    return int(final + 0.5)</code></pre>
+<blockquote><p>舍入细节：Python 内建 <code>round()</code> 采用银行家舍入（banker's rounding，<code>.5</code> 向偶数靠），而多数 OA 样例期望「四舍五入」即 <code>round half up</code>。若题面说 &quot;round to the nearest integer&quot;，<strong>先拿样例里的小数 <code>.5</code> 边界值验证一次</strong>，再用 <code>int(x + 0.5)</code>（正数域）对齐。</p></blockquote>
+<h2>四、Question 3：Invoice Data Extraction（发票信息抽取）</h2>
+<h3>字段抽取与归一化管线</h3>
+<p>给定一段<strong>无固定模板</strong>的供应商发票文本，需抽取：发票编号、发票日期、到期日期、供应商名称、总金额、税额、商品/服务明细（名称 + 数量 + 单价）、付款条款。要求：</p>
+<ol><li>日期统一为 <code>MM/DD/YYYY</code>；</li><li>付款条款按三类归并：含天数（<code>Net 30</code> / <code>NET-45</code>）→ <code>Days-based payment terms</code>；有条款但无数值（<code>Due on receipt</code>）→ <code>Non-numeric payment terms</code>；缺失 → <code>Not specified</code>；</li><li>任何缺失字段标记 <code>(Not specified)</code>。</li></ol>
+<p>下面给出一个基于「关键词锚点 + 正则 + 上下文窗口」的可扩展抽取器骨架，重点在于<strong>规则表可维护</strong>，便于现场按样例微调：</p>
+<pre><code class="language-python">import re
+from dataclasses import dataclass
+from typing import List, Optional, Tuple
+
+
+@dataclass
+class LineItem:
+    name: str
+    quantity: str
+    unit_price: str
+
+
+_MONTHS = {
+    &quot;jan&quot;: &quot;01&quot;, &quot;feb&quot;: &quot;02&quot;, &quot;mar&quot;: &quot;03&quot;, &quot;apr&quot;: &quot;04&quot;, &quot;may&quot;: &quot;05&quot;, &quot;jun&quot;: &quot;06&quot;,
+    &quot;jul&quot;: &quot;07&quot;, &quot;aug&quot;: &quot;08&quot;, &quot;sep&quot;: &quot;09&quot;, &quot;oct&quot;: &quot;10&quot;, &quot;nov&quot;: &quot;11&quot;, &quot;dec&quot;: &quot;12&quot;,
+}
+
+_DATE_RE = re.compile(
+    r&quot;\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})\b&quot;
+    r&quot;|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b&quot;,
+    re.IGNORECASE,
+)
+
+
+def _norm_date(s: str) -&gt; str:
+    &quot;&quot;&quot;尽力把日期归一化为 MM/DD/YYYY，失败返回原串。&quot;&quot;&quot;
+    m = _DATE_RE.search(s)
+    if not m:
+        return s
+    if m.group(1):  # 纯数字 d/m/y 或 m/d/y
+        a, b, c = int(m.group(1)), int(m.group(2)), m.group(3)
+        if len(c) == 2:
+            c = f&quot;20{c}&quot; if int(c) &lt;= 50 else f&quot;19{c}&quot;
+        # 假设题面格式为 MM/DD/YYYY
+        return f&quot;{a:02d}/{b:02d}/{c}&quot;
+    else:  # 英文月份
+        mon = _MONTHS[m.group(4).lower()[:3]]
+        day = int(m.group(5))
+        year = m.group(6)
+        return f&quot;{mon}/{day:02d}/{year}&quot;
+    return s
+
+
+_NET_TERMS_RE = re.compile(r&quot;\bnet[- ]?(\d{1,3})\b&quot;, re.IGNORECASE)
+
+
+def _classify_terms(text: str) -&gt; str:
+    if _NET_TERMS_RE.search(text):
+        return &quot;Days-based payment terms&quot;
+    if re.search(r&quot;\b(due|payment|terms|on\s+receipt|COD)\b&quot;, text, re.IGNORECASE):
+        return &quot;Non-numeric payment terms&quot;
+    return &quot;Not specified&quot;
+
+
+def extract_invoice(text: str) -&gt; dict:
+    text = re.sub(r&quot;\s+&quot;, &quot; &quot;, text)  # 压平换行与空白
+
+    def grab(pattern: str, default: str = &quot;(Not specified)&quot;) -&gt; str:
+        m = re.search(pattern, text, re.IGNORECASE)
+        return m.group(1).strip() if m else default
+
+    invoice_id = grab(r&quot;(?:invoice\s*(?:no|number|#)[:.\s]*)([A-Za-z0-9\-]+)&quot;)
+    vendor = grab(r&quot;(?:from|vendor|supplier)\s*[:.]\s*([A-Za-z0-9\s&amp;.,]+?)(?=\s{2,}|invoice|date|$)&quot;, &quot;(Not specified)&quot;)
+
+    total_amount = grab(r&quot;total\s*(?:amount|due)?\s*[:.]?\s*([$€£¥]?\s?[\d,]+\.?\d*)&quot;)
+    tax_amount = grab(r&quot;(?:tax|vat|gst|hst)\s*[:.]?\s*([$€£¥]?\s?[\d,]+\.?\d*)&quot;)
+
+    dates = _DATE_RE.findall(text)
+    invoice_date = _norm_date(text[dates[0][0] if dates else 0:]) if False else &quot;(Not specified)&quot;
+    # 简化：取前两个出现的日期分别为发票日与到期日
+    date_strs: List[str] = []
+    for m in _DATE_RE.finditer(text):
+        date_strs.append(_norm_date(m.group(0)))
+        if len(date_strs) == 2:
+            break
+    invoice_date = date_strs[0] if len(date_strs) &gt;= 1 else &quot;(Not specified)&quot;
+    due_date = date_strs[1] if len(date_strs) &gt;= 2 else &quot;(Not specified)&quot;
+
+    return {
+        &quot;invoice_number&quot;: invoice_id,
+        &quot;invoice_date&quot;: invoice_date,
+        &quot;due_date&quot;: due_date,
+        &quot;vendor_name&quot;: vendor.strip() or &quot;(Not specified)&quot;,
+        &quot;total_amount&quot;: total_amount if total_amount else &quot;(Not specified)&quot;,
+        &quot;tax_amount&quot;: tax_amount if tax_amount else &quot;(Not specified)&quot;,
+        &quot;line_items&quot;: [],  # 按题面明细格式进一步解析
+        &quot;payment_terms&quot;: _classify_terms(text),
+    }</code></pre>
+<blockquote><p>现场建议：第三题考察的是「规则表 + 归一化函数」而非深奥算法。先把输出字段骨架与 <code>(Not specified)</code> 兜底铺满，再逐字段补正则；每加一条规则就对着样例跑一次，避免到最后一次性 debug 一个 200 行的抽取器。</p></blockquote>
+<h2>五、Expedia OA 考前自检清单</h2>
+<ol><li><strong>Q1</strong>：<code>pos</code> 数组是 1-based 映射，注意排列值范围是 <code>1..n</code>，不要把下标 <code>0</code> 当值处理。</li><li><strong>Q2</strong>：确认 API 的 <code>data</code> 是数组还是对象；折后价公式要除以 <code>100</code>；舍入先验样例。</li><li><strong>Q3</strong>：日期 <code>MM/DD/YYYY</code> 的 <code>MM</code> 与 <code>DD</code> 都要补前导零；付款条款三分类不可遗漏「有条款无数字」这一中间态。</li></ol>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

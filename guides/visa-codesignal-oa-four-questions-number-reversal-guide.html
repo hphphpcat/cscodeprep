@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visa New Grad CodeSignal OA 四题全解：Y 形矩阵枚举、传送门环检测与数字反转代数不变量 | CSCodePrep</title>
+    <meta name="description" content="完整复盘 Visa 北美 New Grad SWE 70 分钟 CodeSignal 四道编程真题：奇数阶 Y 形矩阵 6 排列最少涂改、成绩字典序复合排序、带传送门网格行走死路与无限环区分，以及将 a + flip(b) = b + flip(a) 化归为 O(N) 哈希统计的压轴解法。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Visa New Grad CodeSignal OA 四题全解：Y 形矩阵枚举、传送门环检测与数字反转代数不变量 | CSCodePrep" />
+    <meta property="og:description" content="完整复盘 Visa 北美 New Grad SWE 70 分钟 CodeSignal 四道编程真题：奇数阶 Y 形矩阵 6 排列最少涂改、成绩字典序复合排序、带传送门网格行走死路与无限环区分，以及将 a + flip(b) = b + flip(a) 化归为 O(N) 哈希统计的压轴解法。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Visa New Grad CodeSignal OA 四题全解：Y 形矩阵枚举、传送门环检测与数字反转代数不变量 | CSCodePrep" />
+    <meta name="twitter:description" content="完整复盘 Visa 北美 New Grad SWE 70 分钟 CodeSignal 四道编程真题：奇数阶 Y 形矩阵 6 排列最少涂改、成绩字典序复合排序、带传送门网格行走死路与无限环区分，以及将 a + flip(b) = b + flip(a) 化归为 O(N) 哈希统计的压轴解法。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Visa New Grad CodeSignal OA 四题全解：Y 形矩阵枚举、传送门环检测与数字反转代数不变量","description":"完整复盘 Visa 北美 New Grad SWE 70 分钟 CodeSignal 四道编程真题：奇数阶 Y 形矩阵 6 排列最少涂改、成绩字典序复合排序、带传送门网格行走死路与无限环区分，以及将 a + flip(b) = b + flip(a) 化归为 O(N) 哈希统计的压轴解法。","datePublished":"2026-11-18","dateModified":"2026-11-18","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Visa / CodeSignal</span></div>
+          <h1>Visa New Grad CodeSignal OA 四题全解：Y 形矩阵枚举、传送门环检测与数字反转代数不变量</h1>
+          <p>完整复盘 Visa 北美 New Grad SWE 70 分钟 CodeSignal 四道编程真题：奇数阶 Y 形矩阵 6 排列最少涂改、成绩字典序复合排序、带传送门网格行走死路与无限环区分，以及将 a + flip(b) = b + flip(a) 化归为 O(N) 哈希统计的压轴解法。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-18</span> · <span>10 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Visa SWE OA 采用 CodeSignal 公共评测体系（与 Capital One、Uber、TikTok 同源题库），登录后直接在 Assessment 面板开考，目标是在 45 分钟内稳拿满分 600/850。</li><li>Q3 网格传送门（Grid Portals）必须区分<strong>阻断死路（返回 <code>-1</code>）</strong>与<strong>传送死循环（返回 <code>-2</code>）</strong>：由于每格行走规则（优先向右、受阻向下、踩门必传）完全确定，整张图是出度至多为 1 的函数图，再次踏入已访问格即严格等价于进入无限环。</li><li>Q4 数字反转等式 <code>nums[i] + flip(nums[j]) == nums[j] + flip(nums[i])</code> 千万不能 <code>O(N^2)</code> 暴力配对，移项得不变量 <code>x - flip(x)</code>，哈希频次计数 <code>c * (c + 1) // 2</code> 即可 <code>O(N)</code> 秒杀（含 <code>i == j</code> 自配对）。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/visa-codesignal-oa-four-questions.svg" alt="Visa CodeSignal OA 四道真题 Y 形矩阵、传送门状态环检测与 flip 代数移项哈希架构图" /><figcaption>Visa CodeSignal OA 四道真题 Y 形矩阵、传送门状态环检测与 flip 代数移项哈希架构图</figcaption></figure>
+            <h2>一、Visa CodeSignal 70 分钟四题通关地图</h2>
+<p>Visa 北美校园招聘与社招初高级 SDE 在线笔试普遍使用 CodeSignal 70 分钟四题标准卷。前三题考察二维坐标推导、字符串清洗排序与确定性状态机模拟；第四题则是典型的<strong>等式移项分离变量（Algebraic Variable Separation）</strong>高频原题。</p>
+<div class="table-wrap"><table><thead><tr><th>题号</th><th>题目名称</th><th>最优时间复杂度</th><th>易错边界提醒</th></tr></thead><tbody><tr><td><strong>Q1</strong></td><td><strong>Y-Shaped Matrix</strong></td><td><code>O(N^2)</code></td><td><code>n</code> 为奇数，中心点 <code>(mid, mid)</code> 切勿在三条线段里重复计分</td></tr><tr><td><strong>Q2</strong></td><td><strong>Score Ranking</strong></td><td><code>O(N log N)</code></td><td>冒号两侧多余空白需 <code>strip()</code>；分数降序、同分姓名 ASCII 升序</td></tr><tr><td><strong>Q3</strong></td><td><strong>Grid Portals</strong></td><td><code>O(N · M)</code></td><td>传送落地后若该落点本身也是另一扇门起点或紧邻障碍，需统一状态循环判定</td></tr><tr><td><strong>Q4</strong></td><td><strong>Number Reversal Pairs</strong></td><td><code>O(N · log10(Max))</code></td><td>看清题面是 <code>i &lt;= j</code>（含自身对 <code>c*(c+1)//2</code>）还是 <code>i &lt; j</code>（<code>c*(c-1)//2</code>）</td></tr></tbody></table></div>
+<h2>二、Q1 &amp; Q2 稳拿满分模板</h2>
+<h3>1. Question 1：奇数阶 Y 形矩阵最少修改次数（Y-Shaped Matrix）</h3>
+<p>给定 <code>n × n</code> 矩阵（<code>n &gt;= 3</code> 且 <code>n</code> 为奇数），元素取值仅限 <code>{0, 1, 2}</code>。定义 <strong>Y 形前景区域</strong>由三部分并集构成（设 <code>mid = n // 2</code>）：</p>
+<ul><li>左上主对角线半段：<code>r == c</code> 且 <code>r &lt;= mid</code>；</li><li>右上副对角线半段：<code>r + c == n - 1</code> 且 <code>r &lt;= mid</code>；</li><li>中心到底部竖线：<code>c == mid</code> 且 <code>r &gt;= mid</code>。</li></ul>
+<p>需要挑选两个<strong>互不相同</strong>的值 <code>y_val != bg_val</code>（选自 <code>{0, 1, 2}</code>，共 <code>3 × 2 = 6</code> 种有序对），将 Y 形前景全部改为 <code>y_val</code>、其余背景全部改为 <code>bg_val</code>，返回最小修改格子数。</p>
+<pre><code class="language-python">from typing import List
+
+
+def min_edits_to_y_matrix(grid: List[List[int]]) -&gt; int:
+    n = len(grid)
+    mid = n // 2
+    y_freq = [0, 0, 0]
+    bg_freq = [0, 0, 0]
+    y_total = 0
+    bg_total = 0
+
+    for r in range(n):
+        for c in range(n):
+            in_y = (
+                (r &lt;= mid and (r == c or r + c == n - 1))
+                or (r &gt;= mid and c == mid)
+            )
+            val = grid[r][c]
+            if in_y:
+                y_freq[val] += 1
+                y_total += 1
+            else:
+                bg_freq[val] += 1
+                bg_total += 1
+
+    best_changes = n * n
+    for y_val in range(3):
+        for bg_val in range(3):
+            if y_val == bg_val:
+                continue
+            changes = (y_total - y_freq[y_val]) + (bg_total - bg_freq[bg_val])
+            if changes &lt; best_changes:
+                best_changes = changes
+
+    return best_changes</code></pre>
+<p>直接先统计前景与背景各自的 <code>{0, 1, 2}</code> 频次，6 次常数比较即可得出最优解，甚至无需在每种组合里重扫矩阵！</p>
+<h3>2. Question 2：成绩解析与双关键字排序（Score Ranking）</h3>
+<p>给定形如 <code>&quot;Alice: 95&quot;</code> 的字符串数组，按分数从高到低排序，同分按姓名字典序升序返回名字列表。用 <code>partition(&quot;:&quot;)</code> 比 <code>split(&quot;:&quot;)</code> 更安全（即使名字异常含分隔符也能精准切分首冒号），配合 <code>float</code>/<code>int</code> 自适应解析。</p>
+<pre><code class="language-python">from typing import List
+
+
+def rank_students(records: List[str]) -&gt; List[str]:
+    if not records:
+        return []
+
+    parsed: list[tuple[float, str]] = []
+    for line in records:
+        name_raw, _, grade_raw = line.partition(&quot;:&quot;)
+        name = name_raw.strip()
+        grade = float(grade_raw.strip())
+        parsed.append((-grade, name))
+
+    parsed.sort()
+    return [name for _, name in parsed]</code></pre>
+<h2>三、Question 3：传送门网格确定性漫步与环检测（Grid Portals）</h2>
+<h3>状态转移语义与 <code>-1</code> / <code>-2</code> 判据</h3>
+<p>在 <code>n × m</code> 网格中，从 <code>(0, 0)</code> 前往 <code>(n - 1, m - 1)</code>：</p>
+<ul><li><strong>行走优先级</strong>：若右侧格 <code>(r, c + 1)</code> 在界内且非障碍，向右走一步；否则若下方格 <code>(r + 1, c)</code> 在界内且非障碍，向下走一步；若右、下均不可通且未在终点，判定为死路返回 <strong><code>-1</code></strong>。</li><li><strong>传送门触发</strong>：若踏入某个传送门入口 <code>(r, c) in portal_map</code>，立即瞬移至其绑定出口 <code>(tr, tc)</code>（注意核对题面样例中传送本身是否计 <code>1</code> 步——常见版本中“移动进入入口计 1 步，传送本身瞬发不额外加步”或“传送动作单算 1 步”，下方代码通过 <code>portal_cost</code> 参数一键对齐样例）。</li><li><strong>无限环判定</strong>：由于在任意坐标 <code>(r, c)</code> 处的下一步决策是 <strong>100% 唯一确定</strong>的（不存在分支选择），只要在到达终点前再次回到之前已经处于“准备出发决策”状态的同一坐标 <code>(r, c)</code>（或者单轮连环传送陷入门对门死循环），后续轨迹必然无限重复，立即返回 <strong><code>-2</code></strong>！</li></ul>
+<pre><code class="language-python">from typing import Dict, List, Set, Tuple
+
+
+def walk_grid_with_portals(
+    n: int,
+    m: int,
+    obstacles: List[Tuple[int, int]],
+    portals: Dict[Tuple[int, int], Tuple[int, int]],
+    portal_step_cost: int = 0,
+) -&gt; int:
+    blocked: Set[Tuple[int, int]] = set(obstacles)
+    target = (n - 1, m - 1)
+    cur = (0, 0)
+    steps = 0
+    visited_departures: Set[Tuple[int, int]] = set()
+
+    while cur != target:
+        # 处理可能的连续传送门及门间死循环
+        seen_in_teleport: Set[Tuple[int, int]] = set()
+        while cur in portals and cur != target:
+            if cur in seen_in_teleport:
+                return -2
+            seen_in_teleport.add(cur)
+            cur = portals[cur]
+            steps += portal_step_cost
+
+        if cur == target:
+            return steps
+
+        if cur in visited_departures:
+            return -2
+        visited_departures.add(cur)
+
+        r, c = cur
+        right_cell = (r, c + 1)
+        down_cell = (r + 1, c)
+
+        if c + 1 &lt; m and right_cell not in blocked:
+            cur = right_cell
+            steps += 1
+        elif r + 1 &lt; n and down_cell not in blocked:
+            cur = down_cell
+            steps += 1
+        else:
+            return -1
+
+    return steps</code></pre>
+<blockquote><p>调参秒招：题面示例若给出 <code>n=3, m=4</code> 的步数为 <code>9</code>，拿该样例代入跑一下即可立刻确认当前题库批次的 <code>portal_step_cost</code> 是 <code>0</code> 还是 <code>1</code>。</p></blockquote>
+<h2>四、Question 4：数字反转配对统计（Number Reversal <code>O(N)</code> 移项哈希）</h2>
+<h3>等式变形一步破局</h3>
+<p>定义 <code>flip(x)</code> 为将非负整数 <code>x</code> 十进制数位反转并去除前导零后的整数（例如 <code>flip(2050) = 502</code>，<code>flip(800) = 8</code>）。给定长度可达 <code>10^5</code> 的数组 <code>nums</code>，统计满足 <code>0 &lt;= i &lt;= j &lt; len(nums)</code> 且：</p>
+<p><code>nums[i] + flip(nums[j]) == nums[j] + flip(nums[i])</code></p>
+<p>的下标对 <code>(i, j)</code> 总数。</p>
+<p>将含 <code>i</code> 的项移到等号左边、含 <code>j</code> 的项移到等号右边：</p>
+<p><code>nums[i] - flip(nums[i]) == nums[j] - flip(nums[j])</code></p>
+<p>令特征值 <code>sig(x) = x - flip(x)</code>。原条件完全等价于 <code>sig(nums[i]) == sig(nums[j])</code>！若某个特征值共出现了 <code>cnt</code> 次：</p>
+<ul><li>当 <code>i == j</code> 时，共有 <code>cnt</code> 对自身配对（显然 <code>x + flip(x) == x + flip(x)</code> 恒成立）；</li><li>当 <code>i &lt; j</code> 时，共有 <code>cnt * (cnt - 1) // 2</code> 对跨下标配对；</li><li>两者合并（<code>i &lt;= j</code>）总贡献恰为 <strong><code>cnt * (cnt + 1) // 2</code></strong>！</li></ul>
+<pre><code class="language-python">from collections import Counter
+from typing import List
+
+
+def flip_int(x: int) -&gt; int:
+    rev = 0
+    while x &gt; 0:
+        rev = rev * 10 + (x % 10)
+        x //= 10
+    return rev
+
+
+def count_reversal_pairs(nums: List[int], include_self_pairs: bool = True) -&gt; int:
+    diff_counts: Counter[int] = Counter()
+    for val in nums:
+        diff_counts[val - flip_int(val)] += 1
+
+    total_pairs = 0
+    for cnt in diff_counts.values():
+        if include_self_pairs:
+            total_pairs += cnt * (cnt + 1) // 2
+        else:
+            total_pairs += cnt * (cnt - 1) // 2
+    return total_pairs</code></pre>
+<p>用纯整数算术 <code>while x &gt; 0</code> 计算 <code>flip_int</code> 比转字符串切片快约 2.5 倍，且在 <code>x == 0</code> 时自然返回 <code>0</code>（避免字符串 <code>lstrip(&quot;0&quot;)</code> 变空串导致 <code>int(&quot;&quot;)</code> 报错的经典大坑！）。</p>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

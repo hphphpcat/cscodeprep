@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jane Street OA 递进式三问拆解：Mastermind 精确/颜色匹配、候选空间剪枝与对抗出题策略 | CSCodePrep</title>
+    <meta name="description" content="深度解析 Jane Street 软件工程递进式三连问 OA 真题：双遍历防重计数的 Secret Code Matches 评分器、1,296 候选密码一致性剪枝，以及基于最大剩余空间与二级平局规则的 Cheating Codemaker 对抗宿主算法。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Jane Street OA 递进式三问拆解：Mastermind 精确/颜色匹配、候选空间剪枝与对抗出题策略 | CSCodePrep" />
+    <meta property="og:description" content="深度解析 Jane Street 软件工程递进式三连问 OA 真题：双遍历防重计数的 Secret Code Matches 评分器、1,296 候选密码一致性剪枝，以及基于最大剩余空间与二级平局规则的 Cheating Codemaker 对抗宿主算法。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Jane Street OA 递进式三问拆解：Mastermind 精确/颜色匹配、候选空间剪枝与对抗出题策略 | CSCodePrep" />
+    <meta name="twitter:description" content="深度解析 Jane Street 软件工程递进式三连问 OA 真题：双遍历防重计数的 Secret Code Matches 评分器、1,296 候选密码一致性剪枝，以及基于最大剩余空间与二级平局规则的 Cheating Codemaker 对抗宿主算法。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Jane Street OA 递进式三问拆解：Mastermind 精确/颜色匹配、候选空间剪枝与对抗出题策略","description":"深度解析 Jane Street 软件工程递进式三连问 OA 真题：双遍历防重计数的 Secret Code Matches 评分器、1,296 候选密码一致性剪枝，以及基于最大剩余空间与二级平局规则的 Cheating Codemaker 对抗宿主算法。","datePublished":"2026-11-05","dateModified":"2026-11-05","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Jane Street / SWE OA</span></div>
+          <h1>Jane Street OA 递进式三问拆解：Mastermind 精确/颜色匹配、候选空间剪枝与对抗出题策略</h1>
+          <p>深度解析 Jane Street 软件工程递进式三连问 OA 真题：双遍历防重计数的 Secret Code Matches 评分器、1,296 候选密码一致性剪枝，以及基于最大剩余空间与二级平局规则的 Cheating Codemaker 对抗宿主算法。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-05</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Jane Street 编程测评高度看重<strong>纯函数组合（Functional Composability）</strong>与状态不可变性——Part 1 写出的评分函数会被 Part 2 与 Part 3 调用上万次，接口必须零副作用且绝对精确。</li><li>统计精确匹配（Exact）与颜色错位匹配（Color）时必须分两趟独立消耗字符：先锁定同位同色槽位，再对剩余未配对字符按颜色频次取 <code>min(cnt_secret[c], cnt_guess[c])</code>。</li><li>Part 3 对抗出题人（Cheating Host）不仅要选能保留最多合法候选密码的响应桶，还必须严格执行平局决胜规则：<strong>桶大小相同时优先选 <code>exact</code> 更大的响应，仍相同时选 <code>color</code> 更大的响应</strong>。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/jane-street-mastermind-oa.svg" alt="Jane Street OA Mastermind 猜码游戏三阶段函数复用与对抗分桶决策架构图" /><figcaption>Jane Street OA Mastermind 猜码游戏三阶段函数复用与对抗分桶决策架构图</figcaption></figure>
+            <h2>一、Jane Street 递进式 Coding 测评的核心哲学</h2>
+<p>与常规刷题平台单题孤立考察不同，Jane Street 的在线测评与电面一贯采用<strong>单领域逐层深化（Multi-Part Progressive Problem）</strong>架构：围绕经典 6 色 4 槽位猜码游戏（Mastermind，字母表 <code>{&quot;R&quot;, &quot;O&quot;, &quot;Y&quot;, &quot;G&quot;, &quot;B&quot;, &quot;P&quot;}</code>），连续推进三个工程模块。如果第一问数据结构耦合太重或边界漏判，后两问将寸步难行。</p>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>函数职责</th><th>核心不变量</th><th>隐藏测试淘汰点</th></tr></thead><tbody><tr><td><strong>Part 1：Secret Code Matches</strong></td><td>计算单次 <code>(secret, guess)</code> 的 <code>(exact, color)</code> 反馈</td><td>每个位置字符最多被消耗一次，精确匹配严格优先</td><td>重复颜色（如 <code>GGGG</code> vs <code>RGBG</code>）先算了颜色匹配抢占精确槽位</td></tr><tr><td><strong>Part 2：Possible Secret Codes</strong></td><td>根据历史猜测与反馈过滤剩余合法的 4 位密码</td><td>全空间仅 <code>6^4 = 1,296</code> 种，对全部历史记录逐条满足</td><td>返回顺序混乱或把输入反馈结构硬编码写死</td></tr><tr><td><strong>Part 3：Cheating Codemaker</strong></td><td>动态推迟敲定底牌，返回使剩余候选池最大的合法反馈</td><td>响应必须与既有历史自洽；平局按 <code>(bucket_size, exact, color)</code> 决胜</td><td>漏写两级平局优先级；历史已无合法候选时的异常兜底</td></tr></tbody></table></div>
+<h2>二、Part 1：零重计数的双趟匹配引擎（Secret Code Matches）</h2>
+<h3>规则精析与反例警示</h3>
+<p>密码由 4 个选自 <code>R, O, Y, G, B, P</code> 的字符组成。给定 <code>secret</code> 与 <code>guess</code>：</p>
+<ul><li><strong>Exact Match</strong>：位置 <code>i</code> 上 <code>secret[i] == guess[i]</code> 的个数；</li><li><strong>Color Match</strong>：颜色正确但位置不对的配对数，且已参与 Exact Match 的槽位不可再次参与，同一字符不可一女二嫁。</li></ul>
+<p>看一个经典易错用例：<code>secret = &quot;RRGB&quot;</code>, <code>guess = &quot;RRRR&quot;</code>。</p>
+<ul><li>第 0、1 位同为 <code>'R'</code>，产生 <strong>2 个 Exact</strong>；</li><li>剔除第 0、1 位后，<code>secret</code> 剩余 <code>&quot;GB&quot;</code>，<code>guess</code> 剩余 <code>&quot;RR&quot;</code>，交集为空，因此 <strong>Color = 0</strong>（总反馈 <code>(2, 0)</code>）。若不先剔除同位槽位直接统计 <code>'R'</code> 的总数，很容易把后两个 <code>'R'</code> 错误配给前两个 <code>'R'</code>。</li></ul>
+<pre><code class="language-python">from collections import Counter
+from typing import Tuple
+
+COLORS = &quot;ROYGBP&quot;
+CODE_LEN = 4
+
+
+def evaluate_guess(secret: str, guess: str) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;返回 (exact_matches, color_matches) 二元组。&quot;&quot;&quot;
+    exact = 0
+    rem_secret: Counter[str] = Counter()
+    rem_guess: Counter[str] = Counter()
+
+    for s_ch, g_ch in zip(secret, guess):
+        if s_ch == g_ch:
+            exact += 1
+        else:
+            rem_secret[s_ch] += 1
+            rem_guess[g_ch] += 1
+
+    color = sum(min(rem_secret[ch], rem_guess[ch]) for ch in rem_secret)
+    return exact, color</code></pre>
+<p>由于代码长度恒为 <code>4</code>、字母表大小恒为 <code>6</code>，你甚至可以用固定长度为 6 的整型数组替代 <code>Counter</code>，将单次调用压到纯栈上零哈希开销。</p>
+<h2>三、Part 2：全空间枚举与历史一致性过滤（Possible Secret Codes）</h2>
+<h3>为什么 <code>6^4 = 1,296</code> 直接枚举是最优工程解？</h3>
+<p>有些候选人在第二问试图写复杂的约束传播回溯树，结果花了 35 分钟还漏掉颜色上界耦合。实际上，6 种颜色、长度 4 的笛卡尔积总共只有 <strong><code>6^4 = 1,296</code> 个候选密码</strong>！哪怕历史上有 20 轮猜测，总调用次数也不过 <code>1,296 × 20 ≈ 2.5 × 10^4</code> 次，Python 仅需 <strong>1.5 毫秒</strong>即可跑完，且代码短小精悍、100% 零逻辑死角。</p>
+<pre><code class="language-python">from itertools import product
+from typing import List, Sequence, Tuple
+
+ALL_CODES: Tuple[str, ...] = tuple(&quot;&quot;.join(p) for p in product(COLORS, repeat=CODE_LEN))
+
+
+def filter_possible_codes(
+    previous_guesses: Sequence[str],
+    previous_responses: Sequence[Tuple[int, int]],
+) -&gt; List[str]:
+    &quot;&quot;&quot;返回与全部历史 (guess, response) 完全相容的候选密码列表。&quot;&quot;&quot;
+    history = list(zip(previous_guesses, previous_responses))
+    valid_codes: List[str] = []
+
+    for candidate in ALL_CODES:
+        if all(evaluate_guess(candidate, g) == resp for g, resp in history):
+            valid_codes.append(candidate)
+
+    return valid_codes</code></pre>
+<blockquote><p>接口兼容提示：部分批次题面中 <code>previous_responses</code> 的元素可能是字典 <code>{&quot;exact&quot;: 1, &quot;color&quot;: 2}</code> 或自定义 <code>Response</code> 对象而非元组。只需在入口处用一行归一化转换器 <code>norm = lambda r: (r.exact, r.color)</code> 对齐到二元组，核心逻辑一行不用动。</p></blockquote>
+<h2>四、Part 3：对抗性出题人策略（Cheating Codemaker / Absurdle 策略）</h2>
+<h3>博弈机制与平局裁决数学表达</h3>
+<p>作为“作弊”的出题方（类似对抗版 Wordle —— Absurdle），我们在游戏开局<strong>不绑定任何单一密码</strong>，只维护当前仍与历史记录自洽的候选集合 <code>S</code>（直接调用 Part 2 的 <code>filter_possible_codes</code> 得到）。</p>
+<p>当猜测者提交本轮新猜测 <code>current_guess</code> 时：</p>
+<ol><li>遍历 <code>S</code> 中的每一个合法候选密码 <code>c</code>，计算如果 <code>c</code> 是真密码，会对 <code>current_guess</code> 产生什么反馈 <code>resp = evaluate_guess(c, current_guess)</code>；</li><li>按 <code>resp</code> 将候选集合 <code>S</code> 划分为若干互斥等价桶 <code>buckets[resp]</code>，桶的大小 <code>len(buckets[resp])</code> 就是给出该反馈后我们下一轮还能保住的“回旋余地”；</li><li><strong>最大化目标与平局规则</strong>：我们要挑选最优反馈 <code>best_resp = (exact, color)</code>，使其最大化三元字典序键：</li></ol>
+<p><code>Key(exact, color) = (len(buckets[(exact, color)]), exact, color)</code></p>
+<p>注意看这个三元组的精妙之处：</p>
+<ul><li>第一关键字 <code>len(buckets[resp])</code> 越大越好（保留最多可能密码）；</li><li>若两个反馈保留的密码数并列最多，第二关键字 <code>exact</code> 越大越好（优先给更高精确匹配数）；</li><li>若 <code>exact</code> 依然相同，第三关键字 <code>color</code> 越大越好（优先给更高颜色匹配数）。</li></ul>
+<p>Python 原生元组比较完美贴合该全序关系，一行 <code>max(...)</code> 即可无分支精确裁决！</p>
+<pre><code class="language-python">from collections import defaultdict
+from typing import Dict, List, Sequence, Tuple
+
+
+def choose_cheating_response(
+    previous_guesses: Sequence[str],
+    previous_responses: Sequence[Tuple[int, int]],
+    current_guess: str,
+) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    在保持与全部历史记录一致的前提下，选择保留最多候选密码的响应；
+    并列时优先选择 exact 更高，其次 color 更高的响应。
+    &quot;&quot;&quot;
+    candidates = filter_possible_codes(previous_guesses, previous_responses)
+    if not candidates:
+        raise ValueError(&quot;Inconsistent game history: zero valid secret codes remain.&quot;)
+
+    bucket_counts: Dict[Tuple[int, int], int] = defaultdict(int)
+    for code in candidates:
+        resp = evaluate_guess(code, current_guess)
+        bucket_counts[resp] += 1
+
+    best_response = max(
+        bucket_counts.keys(),
+        key=lambda resp: (bucket_counts[resp], resp[0], resp[1]),
+    )
+    return best_response</code></pre>
+<h3>实战推演：为什么这套设计深得 Jane Street 青睐？</h3>
+<p>如果在 OA 通过后的复盘电面（Phone Screen）中面试官追问：<strong>“如果把颜色数扩充到 <code>C = 12</code>、密码长度扩充到 <code>L = 8</code>（全空间 <code>12^8 ≈ 4.3 × 10^8</code>），该如何改造？”</strong></p>
+<p>你可以立刻给出清晰的架构演进方案：</p>
+<ol><li><strong>跨轮次状态缓存</strong>：把无状态函数升级为有状态 <code>CodemakerSession</code> 类，仅在第一轮延迟生成或用回溯搜索构造满足前缀约束的合法集，后续每轮直接在上一轮保留下来的最优桶 <code>buckets[best_resp]</code> 上原地缩减，无需重扫全空间；</li><li><strong>对称性同构压缩（Symmetry Breaking）</strong>：开局尚未出现过的颜色彼此完全等价，可将未登场颜色合并为单个代表元并乘以排列权重，将前两轮搜索空间压缩三个数量级以上。</li></ol>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

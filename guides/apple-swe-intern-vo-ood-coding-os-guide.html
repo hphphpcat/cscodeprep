@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apple SWE Intern VO 全轮次真题复盘：多层停车场 OOD、首尾相等最大子数组和与手写 Hash Table | CSCodePrep</title>
+    <meta name="description" content="完整拆解 Apple SWE Intern 多轮技术 VO 真题：从可扩展多层停车场系统 OOD、首尾元素相等的最大连续子数组和 O(N) 算法，到结合操作系统八股（C 语言 volatile、虚拟内存、死锁）的现场手写 Hash Table 与面试官 Hint 实时协作策略。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Apple SWE Intern VO 全轮次真题复盘：多层停车场 OOD、首尾相等最大子数组和与手写 Hash Table | CSCodePrep" />
+    <meta property="og:description" content="完整拆解 Apple SWE Intern 多轮技术 VO 真题：从可扩展多层停车场系统 OOD、首尾元素相等的最大连续子数组和 O(N) 算法，到结合操作系统八股（C 语言 volatile、虚拟内存、死锁）的现场手写 Hash Table 与面试官 Hint 实时协作策略。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Apple SWE Intern VO 全轮次真题复盘：多层停车场 OOD、首尾相等最大子数组和与手写 Hash Table | CSCodePrep" />
+    <meta name="twitter:description" content="完整拆解 Apple SWE Intern 多轮技术 VO 真题：从可扩展多层停车场系统 OOD、首尾元素相等的最大连续子数组和 O(N) 算法，到结合操作系统八股（C 语言 volatile、虚拟内存、死锁）的现场手写 Hash Table 与面试官 Hint 实时协作策略。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Apple SWE Intern VO 全轮次真题复盘：多层停车场 OOD、首尾相等最大子数组和与手写 Hash Table","description":"完整拆解 Apple SWE Intern 多轮技术 VO 真题：从可扩展多层停车场系统 OOD、首尾元素相等的最大连续子数组和 O(N) 算法，到结合操作系统八股（C 语言 volatile、虚拟内存、死锁）的现场手写 Hash Table 与面试官 Hint 实时协作策略。","datePublished":"2026-10-22","dateModified":"2026-10-22","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Apple</span></div>
+          <h1>Apple SWE Intern VO 全轮次真题复盘：多层停车场 OOD、首尾相等最大子数组和与手写 Hash Table</h1>
+          <p>完整拆解 Apple SWE Intern 多轮技术 VO 真题：从可扩展多层停车场系统 OOD、首尾元素相等的最大连续子数组和 O(N) 算法，到结合操作系统八股（C 语言 volatile、虚拟内存、死锁）的现场手写 Hash Table 与面试官 Hint 实时协作策略。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>VO 面试真题</span> · <span>2026-10-22</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Apple 面试实行强组招（Team-Specific）机制，极少只考死记硬背的刷题模板，而是把算法编码、OOD 工程抽象与操作系统/C 底层原理揉在同一场 Loop 中立体考察。</li><li>“首尾元素相等的最大子数组和”不要用 <code>O(N^2)</code> 枚举同名下标对，利用 <code>sum(i..j) = pref[j+1] - pref[i]</code> 并为每个数值动态维护历史最小前缀和 <code>min_pref[val]</code>，即可单遍 <code>O(N)</code> 同时处理正负数与单元素区间。</li><li>手写 Hash Table 轮次面试官经常中途临时改需求（如从拉链法切到开放寻址，或追问删除墓碑标记），顺着面试官 Hint 即时重构比闷头默写完美模板更能拿到 Strong Hire。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/apple-swe-intern-vo.svg" alt="Apple SWE Intern 技术面试三轮核心架构图：停车场 OOD、前缀和哈希与底层哈希表实现" /><figcaption>Apple SWE Intern 技术面试三轮核心架构图：停车场 OOD、前缀和哈希与底层哈希表实现</figcaption></figure>
+            <h2>一、Apple 技术 VO 风格解码：为什么组面特别看重底层与协作</h2>
+<p>与采用统一题库池的泛招公司不同，Apple 的 SWE Intern 与 New Grad 面试由具体业务组（如 Core OS、Cloud Services、Media Products、Silicon Validation 等）工程师直接出题评审。一场完整的 Apple VO 通常呈现出三个鲜明特征：</p>
+<ol><li><strong>工程结构优先于炫技</strong>：OOD 轮看重职责边界、接口可扩展性与并发安全意识；</li><li><strong>前缀和/哈希表等基础数据结构深度变形</strong>：要求一次遍历 <code>O(N)</code> 写清边界并处理全负数数组；</li><li><strong>Coding 与 OS / C 语言底层无缝穿插</strong>：一边让你从零手写 <code>HashTable</code>，一边追问 <code>volatile</code>、虚拟内存缺页中断与死锁预防。</li></ol>
+<h2>二、第一关 OOD：可扩展多层停车场系统（Multi-Level Parking Garage）</h2>
+<h3>核心需求澄清与职责划分</h3>
+<p>题目要求设计一个多层停车场系统：包含多个楼层（<code>Level</code>），每层包含不同规格车位，支持摩托车（<code>Motorcycle</code>）、小汽车（<code>Car</code>）与大巴（<code>Bus</code>），并核心实现两大能力：<strong>① 按车辆快速查询所在楼层与车位编号；② 车辆离场时按车型与停放时长自动计费并释放车位</strong>。</p>
+<p>高分设计切忌把寻位、计费、票据状态全塞进一个 <code>ParkingLot</code> 上帝类，而应拆分为<strong>领域实体 + O(1) 车牌活跃票据索引 + 可插拔计费策略（Strategy Pattern）</strong>：</p>
+<pre><code class="language-python">from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import IntEnum
+import math
+from typing import Dict, List, Optional
+
+
+class SpotSize(IntEnum):
+    MOTORCYCLE = 1
+    COMPACT = 2
+    LARGE = 3
+
+
+@dataclass(frozen=True)
+class Vehicle:
+    plate: str
+    required_size: SpotSize
+
+
+class Motorcycle(Vehicle):
+    def __init__(self, plate: str) -&gt; None:
+        super().__init__(plate, SpotSize.MOTORCYCLE)
+
+
+class Car(Vehicle):
+    def __init__(self, plate: str) -&gt; None:
+        super().__init__(plate, SpotSize.COMPACT)
+
+
+class Bus(Vehicle):
+    def __init__(self, plate: str) -&gt; None:
+        super().__init__(plate, SpotSize.LARGE)
+
+
+@dataclass
+class ParkingSpot:
+    level_id: int
+    spot_id: int
+    size: SpotSize
+    occupied_by: Optional[str] = None
+
+    def can_fit(self, vehicle: Vehicle) -&gt; bool:
+        return self.occupied_by is None and self.size &gt;= vehicle.required_size
+
+
+@dataclass
+class Ticket:
+    plate: str
+    vehicle: Vehicle
+    spot: ParkingSpot
+    entry_ts: float
+
+
+class PricingStrategy(ABC):
+    @abstractmethod
+    def calculate_fee(self, vehicle: Vehicle, duration_seconds: float) -&gt; float:
+        pass
+
+
+class HourlyTieredPricing(PricingStrategy):
+    RATES = {
+        SpotSize.MOTORCYCLE: 2.0,
+        SpotSize.COMPACT: 4.5,
+        SpotSize.LARGE: 9.0,
+    }
+
+    def calculate_fee(self, vehicle: Vehicle, duration_seconds: float) -&gt; float:
+        hours = max(1, math.ceil(duration_seconds / 3600.0))
+        return round(hours * self.RATES[vehicle.required_size], 2)
+
+
+class Level:
+    def __init__(self, level_id: int, spots: List[ParkingSpot]) -&gt; None:
+        self.level_id = level_id
+        self.spots = spots
+
+    def allocate(self, vehicle: Vehicle) -&gt; Optional[ParkingSpot]:
+        # Pick smallest sufficient spot size to avoid wasting LARGE spots on bikes
+        candidates = [s for s in self.spots if s.can_fit(vehicle)]
+        if not candidates:
+            return None
+        chosen = min(candidates, key=lambda s: (s.size, s.spot_id))
+        chosen.occupied_by = vehicle.plate
+        return chosen
+
+
+class ParkingGarage:
+    def __init__(self, levels: List[Level], pricing: PricingStrategy) -&gt; None:
+        self.levels = levels
+        self.pricing = pricing
+        self.active_tickets: Dict[str, Ticket] = {}
+
+    def park(self, vehicle: Vehicle, now_ts: float) -&gt; Optional[Ticket]:
+        if vehicle.plate in self.active_tickets:
+            return self.active_tickets[vehicle.plate]
+        for lvl in self.levels:
+            spot = lvl.allocate(vehicle)
+            if spot is not None:
+                ticket = Ticket(vehicle.plate, vehicle, spot, now_ts)
+                self.active_tickets[vehicle.plate] = ticket
+                return ticket
+        return None
+
+    def locate_vehicle(self, plate: str) -&gt; Optional[ tuple ]:
+        ticket = self.active_tickets.get(plate)
+        if not ticket:
+            return None
+        return (ticket.spot.level_id, ticket.spot.spot_id)
+
+    def exit_vehicle(self, plate: str, exit_ts: float) -&gt; float:
+        ticket = self.active_tickets.pop(plate, None)
+        if ticket is None:
+            raise KeyError(f&quot;Vehicle {plate} not found in garage&quot;)
+        ticket.spot.occupied_by = None
+        return self.pricing.calculate_fee(ticket.vehicle, max(0.0, exit_ts - ticket.entry_ts))</code></pre>
+<p>面试加分点：主动向面试官提一句“如果多入口闸机并发入场，可在 <code>Level.allocate</code> 粒度加读写锁或按规格维护空闲最小堆，将找位复杂度从 <code>O(S)</code> 优化到 <code>O(log S)</code>”。</p>
+<h2>三、第二关 Coding：首尾元素相同的最大子数组和（O(N) 前缀和 + 哈希）</h2>
+<h3>问题转化与全负数陷阱</h3>
+<p>给定整数数组 <code>a[0..N-1]</code>（含正数、零和负数），寻找下标对 <code>0 &lt;= i &lt;= j &lt; N</code> 且满足 <code>a[i] == a[j]</code>，使得连续子数组之和 <code>a[i] + a[i+1] + ... + a[j]</code> 最大，返回最大和及其起止下标 <code>(i, j)</code>。</p>
+<p>令前缀和 <code>pref[k] = a[0] + ... + a[k-1]</code>（<code>pref[0] = 0</code>），则闭区间 <code>[i, j]</code> 的元素和恒等于： <code>sum(i..j) = pref[j + 1] - pref[i]</code></p>
+<p>当遍历到右端点 <code>j</code>（对应数值 <code>v = a[j]</code>）时，要最大化 <code>pref[j + 1] - pref[i]</code>，等价于<strong>在所有满足 <code>i &lt;= j</code> 且 <code>a[i] == v</code> 的位置里，取 <code>pref[i]</code> 最小的那一个</strong>！注意先用当前 <code>(pref[j], j)</code> 更新 <code>v</code> 的最小前缀和表，再计算候选区间和——这一步天然把 <code>i == j</code>（单元素子数组）包含在内，即便数组全为负数也不会算错。</p>
+<pre><code class="language-python">from typing import Dict, List, Tuple
+
+
+def max_subarray_equal_ends(nums: List[int]) -&gt; Tuple[int, int, int]:
+    &quot;&quot;&quot;
+    Returns (max_sum, start_idx, end_idx) where start_idx &lt;= end_idx
+    and nums[start_idx] == nums[end_idx].
+    &quot;&quot;&quot;
+    if not nums:
+        raise ValueError(&quot;Input array must be non-empty&quot;)
+
+    # Map value -&gt; (minimum prefix sum before index i, index i)
+    min_pref: Dict[int, Tuple[int, int]] = {}
+    pref = 0
+    best_sum = nums[0]
+    best_range = (0, 0)
+
+    for j, val in enumerate(nums):
+        if val not in min_pref or pref &lt; min_pref[val][0]:
+            min_pref[val] = (pref, j)
+
+        pref_after = pref + val
+        cand_sum = pref_after - min_pref[val][0]
+        if cand_sum &gt; best_sum:
+            best_sum = cand_sum
+            best_range = (min_pref[val][1], j)
+
+        pref = pref_after
+
+    return best_sum, best_range[0], best_range[1]</code></pre>
+<p>时间复杂度严格 <code>O(N)</code>，额外空间复杂度 <code>O(U)</code>（<code>U</code> 为不同元素个数）。</p>
+<h2>四、第三关 Coding + OS 八股：从零手写 Hash Table 与底层三连问</h2>
+<h3>1. 手写支持动态扩容的 Hash Table（Separate Chaining）</h3>
+<p>面试官要求不借助内置 <code>dict</code> / <code>unordered_map</code> 实现 <code>put</code>、<code>get</code>、<code>remove</code>，并在过程中随时可能插入 Hint（例如询问扩容负载因子，或让你改用开放寻址法 + <code>TOMBSTONE</code> 墓碑标记处理删除）。下面给出清晰易改的拉链法工程骨架：</p>
+<pre><code class="language-python">from typing import Any, List, Optional, Tuple
+
+
+class HashTable:
+    def __init__(self, initial_capacity: int = 8, max_load: float = 0.75) -&gt; None:
+        self._cap = max(4, initial_capacity)
+        self._max_load = max_load
+        self._size = 0
+        self._buckets: List[List[Tuple[Any, Any]]] = [[] for _ in range(self._cap)]
+
+    def _index(self, key: Any, cap: int) -&gt; int:
+        return (hash(key) &amp; 0x7FFFFFFF) % cap
+
+    def _rehash(self) -&gt; None:
+        new_cap = self._cap * 2
+        new_buckets: List[List[Tuple[Any, Any]]] = [[] for _ in range(new_cap)]
+        for chain in self._buckets:
+            for k, v in chain:
+                new_buckets[self._index(k, new_cap)].append((k, v))
+        self._cap = new_cap
+        self._buckets = new_buckets
+
+    def put(self, key: Any, value: Any) -&gt; None:
+        idx = self._index(key, self._cap)
+        chain = self._buckets[idx]
+        for i, (k, _) in enumerate(chain):
+            if k == key:
+                chain[i] = (key, value)
+                return
+        chain.append((key, value))
+        self._size += 1
+        if self._size / self._cap &gt; self._max_load:
+            self._rehash()
+
+    def get(self, key: Any) -&gt; Optional[Any]:
+        chain = self._buckets[self._index(key, self._cap)]
+        for k, v in chain:
+            if k == key:
+                return v
+        return None
+
+    def remove(self, key: Any) -&gt; bool:
+        chain = self._buckets[self._index(key, self._cap)]
+        for i, (k, _) in enumerate(chain):
+            if k == key:
+                # Swap-with-last deletes in O(1) inside bucket list
+                chain[i] = chain[-1]
+                chain.pop()
+                self._size -= 1
+                return True
+        return False</code></pre>
+<h3>2. 同场必考的三大 OS / C 语言追问标准回答</h3>
+<div class="table-wrap"><table><thead><tr><th>面试官底层追问</th><th>一针见血的高分回答要点</th></tr></thead><tbody><tr><td><strong>C 语言中 <code>volatile</code> 的真实作用是什么？能保证多线程安全吗？</strong></td><td><code>volatile</code> 告诉编译器该内存地址可能被硬件外设（MMIO）、中断服务程序（ISR）或信号异步修改，<strong>禁止编译器将其缓存到寄存器或重排/优化掉对该变量的读写</strong>。但它<strong>不提供原子性（Atomicity）也不插入硬件内存屏障（Memory Barrier）</strong>，多线程同步仍需 <code>atomic</code> 或 <code>mutex</code>。</td></tr><tr><td><strong>虚拟内存（Virtual Memory）解决了什么核心问题？</strong></td><td>① 为每个进程提供独立连续的地址空间实现<strong>内存隔离保护</strong>；② 通过多级页表 + TLB 将虚拟页按需映射到离散物理页帧，配合缺页中断（Page Fault）与磁盘 Swap 支持运行超物理内存容量的程序；③ 方便多进程共享只读动态库（如 <code>libc</code>）与 <code>fork</code> 写时复制（Copy-on-Write）。</td></tr><tr><td><strong>死锁（Deadlock）产生的四个必要条件与工程破局法？</strong></td><td>四个 Coffman 必要条件：<strong>互斥、持有并等待、不可抢占、循环等待</strong>。工程上最常用且开销最低的是破坏“循环等待”——<strong>全局锁顺序（Lock Ordering，如按锁地址或对象 ID 升序加锁）</strong>，或使用带超时的 <code>try_lock</code>。</td></tr></tbody></table></div>
+<h2>五、第四关 Behavioral（BQ）：紧迫 Deadline 与跳出舒适区</h2>
+<p>Apple BQ 非常反感空洞口号，针对真题中出现的<strong>“无法按期兑现承诺时怎么办”</strong>与<strong>“与上下游/客户沟通排障”</strong>，建议按 <strong>早期风险量化暴露 → 砍非核心 Scope 保主干交付 → 事后补自动化回归</strong> 的工程叙事作答：例如发现第三方固件接口延迟比文档高 4 倍导致原排期不可行时，在截止前 48 小时带着压测数据同步 Tech Lead，提议分阶段上线（Phase 1 先带本地缓存兜底保障核心链路，Phase 2 异步批处理重构），把被动延期转化为主动风险管理。</p>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

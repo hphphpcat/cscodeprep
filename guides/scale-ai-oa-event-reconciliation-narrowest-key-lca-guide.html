@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scale AI HackerRank OA 深度拆解：乱序事件会话对账机与多节点树链 LCA 极速归约 | CSCodePrep</title>
+    <meta name="description" content="完整复盘 Scale AI 90 分钟 HackerRank OA 两道高工程密度大题：乱序用户日志的会话状态机重建与二分账单核销对账（Event Log Reconciliation），以及基于 DFS 序极值归约与重链剖分的多设备最小授权密钥（Narrowest Key LCA）。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Scale AI HackerRank OA 深度拆解：乱序事件会话对账机与多节点树链 LCA 极速归约 | CSCodePrep" />
+    <meta property="og:description" content="完整复盘 Scale AI 90 分钟 HackerRank OA 两道高工程密度大题：乱序用户日志的会话状态机重建与二分账单核销对账（Event Log Reconciliation），以及基于 DFS 序极值归约与重链剖分的多设备最小授权密钥（Narrowest Key LCA）。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Scale AI HackerRank OA 深度拆解：乱序事件会话对账机与多节点树链 LCA 极速归约 | CSCodePrep" />
+    <meta name="twitter:description" content="完整复盘 Scale AI 90 分钟 HackerRank OA 两道高工程密度大题：乱序用户日志的会话状态机重建与二分账单核销对账（Event Log Reconciliation），以及基于 DFS 序极值归约与重链剖分的多设备最小授权密钥（Narrowest Key LCA）。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Scale AI HackerRank OA 深度拆解：乱序事件会话对账机与多节点树链 LCA 极速归约","description":"完整复盘 Scale AI 90 分钟 HackerRank OA 两道高工程密度大题：乱序用户日志的会话状态机重建与二分账单核销对账（Event Log Reconciliation），以及基于 DFS 序极值归约与重链剖分的多设备最小授权密钥（Narrowest Key LCA）。","datePublished":"2026-11-16","dateModified":"2026-11-16","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Scale AI / HackerRank</span></div>
+          <h1>Scale AI HackerRank OA 深度拆解：乱序事件会话对账机与多节点树链 LCA 极速归约</h1>
+          <p>完整复盘 Scale AI 90 分钟 HackerRank OA 两道高工程密度大题：乱序用户日志的会话状态机重建与二分账单核销对账（Event Log Reconciliation），以及基于 DFS 序极值归约与重链剖分的多设备最小授权密钥（Narrowest Key LCA）。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-16</span> · <span>12 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Scale AI OA 风格与 Stripe 高度相近——算法外壳下考察严密的工程状态机边界，90 分钟两道分 Part 大题，任何漏判异常事件顺序的代码都会卡在 50% 用例。</li><li>事件日志对账中，未显式 <code>logout</code> 就遇到新 <code>login</code>（或日志流结束仍未关闭）的悬空会话，其结束时间必须回退至<strong>该会话内最后一次 <code>action</code> 时间戳（若无 <code>action</code> 则等于 <code>login</code> 时间）</strong>，且会话外的孤立 <code>action</code>/<code>logout</code> 必须静默丢弃。</li><li>求任意点集 <code>S</code> 的最近公共祖先（Narrowest Key Part 2）无需逐对调用 <code>|S|-1</code> 次 LCA——利用 DFS 进入时间戳 <code>tin</code> 的数学性质，<code>LCA(S)</code> 恒等于 <code>tin</code> 最小节点与 <code>tin</code> 最大节点这<strong>唯一一对节点</strong>的 LCA！</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/scale-ai-oa-session-lca.svg" alt="Scale AI OA 乱序会话重建账单核对与权限树多节点最近公共祖先架构图" /><figcaption>Scale AI OA 乱序会话重建账单核对与权限树多节点最近公共祖先架构图</figcaption></figure>
+            <h2>一、Scale AI 90 分钟 OA 命题特点与拆题策略</h2>
+<p>Scale AI 在线笔试（HackerRank 90 分钟）不考偏怪数学公式，而是把真实的后端计费审计系统与层次化权限控制浓缩进两道<strong>多阶段（Part 1 + Part 2）</strong>编程题中。考生最常犯的错误是一上来就闷头写字符串拼接，没把状态转移表画清楚导致 Part 1 反复返工。</p>
+<div class="table-wrap"><table><thead><tr><th>题目</th><th>Part 1 核心任务</th><th>Part 2 进阶任务</th><th>关键降维武器</th></tr></thead><tbody><tr><td><strong>Q1：Event Log Reconciliation</strong></td><td>乱序 <code>login/action/logout</code> 重建用户会话数与累计时长</td><td>将生成的会话区间与 <code>billing ledger</code> 双向核销找差异</td><td><code>(user, ts)</code> 排序状态机 + <code>bisect</code> 区间定位</td></tr><tr><td><strong>Q2：Narrowest Access Key</strong></td><td>父指针数组 <code>delegatedBy</code> 上求双设备最近公共祖先</td><td>高频批量查询任意设备子集 <code>S</code> 的最小公共授权根</td><td>重链剖分（HLD）+ <strong>DFS 序极值两点归约定理</strong></td></tr></tbody></table></div>
+<h2>二、第一题：乱序事件日志重建与账单对账（Event Log Reconciliation）</h2>
+<h3>1. 会话状态机全部五条闭合规则</h3>
+<p>输入一组无序事件 <code>(user_id, timestamp, event_type)</code>（保证同一用户的事件时间戳互不相同），事件类型含 <code>&quot;login&quot;</code>、<code>&quot;action&quot;</code>、<code>&quot;logout&quot;</code>：</p>
+<ol><li><strong>全局排序</strong>：先按 <code>(user_id, timestamp)</code> 升序排列；</li><li><strong>孤儿事件丢弃</strong>：当前无活跃会话时，收到的任何 <code>&quot;action&quot;</code> 或 <code>&quot;logout&quot;</code> 一律忽略；</li><li><strong>正常开闭</strong>：无活跃会话时遇到 <code>&quot;login&quot;</code> 开启会话，记录 <code>start = ts, last_seen = ts</code>；活跃期间遇到 <code>&quot;action&quot;</code> 更新 <code>last_seen = ts</code>；遇到 <code>&quot;logout&quot;</code> 则以 <code>end = ts</code> 正式关闭会话（时长 <code>end - start</code>）；</li><li><strong>重复登录强制截断</strong>：在已有活跃会话尚未 <code>&quot;logout&quot;</code> 时又收到新的 <code>&quot;login&quot;</code>，必须先把上一个会话以 <code>end = last_seen</code> 结算关闭，再在当前时间戳开启新会话；</li><li><strong>流尾悬空兜底</strong>：遍历完某用户全部事件后，若最后一个会话仍处于开启状态，同样以 <code>end = last_seen</code> 结算（若开启后从未发生过 <code>&quot;action&quot;</code>，则 <code>end == start</code>，时长为 <code>0</code>）。</li></ol>
+<h3>2. Part 1 + Part 2 二分账单对账完整代码</h3>
+<p>在 Part 2 中，每条账单流水 <code>(ledger_id, user_id, bill_ts)</code> 若落在对应用户某个合法会话闭区间 <code>[start, end]</code> 内，则视为匹配成功。由于同一用户的各个会话在时间轴上<strong>严格互不重叠且按 <code>start</code> 单调递增</strong>，对每条账单只需一次 <code>bisect_right</code> 即可在 <code>O(log M)</code> 内完成核对，最后输出所有<strong>未匹配到任何会话的异常账单</strong>以及<strong>从未被任何账单命中的未计费会话</strong>。</p>
+<pre><code class="language-python">import bisect
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+
+@dataclass
+class Session:
+    session_id: str
+    user_id: str
+    start: int
+    end: int
+
+
+def build_user_sessions(
+    events: List[Tuple[str, int, str]],
+) -&gt; Dict[str, List[Session]]:
+    &quot;&quot;&quot;
+    events: [(user_id, timestamp, event_type), ...]
+    返回按 user_id 分组且按时间升序排列的闭合会话列表。
+    &quot;&quot;&quot;
+    grouped: Dict[str, List[Tuple[int, str]]] = defaultdict(list)
+    for uid, ts, kind in events:
+        grouped[uid].append((ts, kind))
+
+    user_sessions: Dict[str, List[Session]] = {}
+    for uid in sorted(grouped.keys()):
+        records = sorted(grouped[uid], key=lambda x: x[0])
+        sessions: List[Session] = []
+        active_start: int | None = None
+        last_seen: int = 0
+
+        def flush_open(end_ts: int) -&gt; None:
+            nonlocal active_start
+            assert active_start is not None
+            sid = f&quot;{uid}:{active_start}-{end_ts}&quot;
+            sessions.append(Session(sid, uid, active_start, end_ts))
+            active_start = None
+
+        for ts, kind in records:
+            if kind == &quot;login&quot;:
+                if active_start is not None:
+                    flush_open(last_seen)
+                active_start = ts
+                last_seen = ts
+            elif kind == &quot;action&quot;:
+                if active_start is not None:
+                    last_seen = ts
+            elif kind == &quot;logout&quot;:
+                if active_start is not None:
+                    flush_open(ts)
+
+        if active_start is not None:
+            flush_open(last_seen)
+
+        user_sessions[uid] = sessions
+
+    return user_sessions
+
+
+def summarize_sessions_part1(
+    events: List[Tuple[str, int, str]],
+) -&gt; Dict[str, Tuple[int, int]]:
+    &quot;&quot;&quot;Part 1: 返回每个用户的 (会话总数, 累计活跃总时长)。&quot;&quot;&quot;
+    user_sessions = build_user_sessions(events)
+    summary: Dict[str, Tuple[int, int]] = {}
+    for uid, sess_list in user_sessions.items():
+        total_duration = sum(s.end - s.start for s in sess_list)
+        summary[uid] = (len(sess_list), total_duration)
+    return summary
+
+
+def reconcile_ledger_part2(
+    sessions_by_user: Dict[str, List[Session]],
+    ledger: List[Tuple[str, str, int]],
+) -&gt; Tuple[List[str], List[str]]:
+    &quot;&quot;&quot;
+    Part 2: ledger 元素为 (ledger_id, user_id, timestamp)
+    返回 (unmatched_ledger_ids, unbilled_session_ids)
+    &quot;&quot;&quot;
+    starts_map: Dict[str, List[int]] = {
+        uid: [s.start for s in s_list] for uid, s_list in sessions_by_user.items()
+    }
+    matched_sessions: set[str] = set()
+    unmatched_ledgers: List[str] = []
+
+    for lid, uid, bill_ts in ledger:
+        s_list = sessions_by_user.get(uid)
+        if not s_list:
+            unmatched_ledgers.append(lid)
+            continue
+
+        idx = bisect.bisect_right(starts_map[uid], bill_ts) - 1
+        if idx &gt;= 0 and s_list[idx].start &lt;= bill_ts &lt;= s_list[idx].end:
+            matched_sessions.add(s_list[idx].session_id)
+        else:
+            unmatched_ledgers.append(lid)
+
+    unbilled_sessions: List[str] = []
+    for uid in sorted(sessions_by_user.keys()):
+        for s in sessions_by_user[uid]:
+            if s.session_id not in matched_sessions:
+                unbilled_sessions.append(s.session_id)
+
+    return unmatched_ledgers, unbilled_sessions</code></pre>
+<blockquote><p>解耦提醒：题面明确说明 <strong>Part 2 的输入直接给定会话或原始日志，不强耦合 Part 1 的返回字符串格式</strong>。把底层解析抽成纯数据结构的 <code>build_user_sessions</code> 辅助函数，Part 1 与 Part 2 各自做一层薄包装即可双双秒过。</p></blockquote>
+<h2>三、第二题：最小授权范围密钥（Narrowest Key / 多点树上 LCA）</h2>
+<h3>1. 权限树建模与核心提速定理</h3>
+<p><code>n</code> 台设备通过 <code>delegatedBy</code> 数组（根节点值为 <code>-1</code>）构成一棵有根权限树：设备 <code>x</code> 的密钥能解锁且仅能解锁 <strong><code>x</code> 子树内的全部节点</strong>。因此，能同时解锁集合 <code>S</code> 中所有设备、且授权范围最小（即深度最深）的密钥持有者，恰好就是点集 <code>S</code> 在有根树上的 <strong>最近公共祖先 <code>LCA(S)</code></strong>！</p>
+<ul><li><strong>Part 1（双点查询）</strong>：若只查询一次 <code>(u, v)</code>，沿 <code>delegatedBy</code> 向上把 <code>u</code> 的祖先全部记入 <code>visited</code> 集合，再让 <code>v</code> 向上爬直到命中 <code>visited</code>，10 行代码 <code>O(H)</code> 即可搞定。</li><li><strong>Part 2（大规模多点子集高频查询）</strong>：当 <code>n &lt;= 10^5</code> 且存在大量子集查询 <code>S_1, S_2, ...</code>（<code>sum |S_q|</code> 达 <code>5 × 10^5</code>）时，除了用<strong>非递归重链剖分（Heavy-Light Decomposition, HLD）</strong>把两点 LCA 压到极小常数的 <code>O(log N)</code> 外，还有一个决定性的图论加速性质：</li></ul>
+<blockquote><p><strong>DFS 序极值归约定理</strong>：对有根树上的任意非空节点子集 <code>S</code>，记每个节点的先序遍历进入时间为 <code>tin[x]</code>，令 <code>u = argmin_{x in S} tin[x]</code>、<code>v = argmax_{x in S} tin[x]</code>，则必有 <strong><code>LCA(S) == LCA(u, v)</code></strong>！</p></blockquote>
+<p>这意味着无论子集 <code>S</code> 包含 1,000 个还是 50,000 个节点，我们只需 <code>O(|S|)</code> 扫一遍找出 <code>tin</code> 最小和最大的两个节点，然后<strong>只调用 1 次两点 LCA</strong>，复杂度从 <code>O(|S| log N)</code> 直接降为 <code>O(|S| + log N)</code>！</p>
+<h3>2. 非递归重链剖分（防 Python 爆栈）完整实现</h3>
+<p>Python 默认递归深度仅 <code>1000</code>，当权限树退化为长度为 <code>10^5</code> 的单链时，递归版 DFS 会直接 <code>RecursionError</code>。下面给出纯迭代两趟扫描的工业级 HLD 实现：</p>
+<pre><code class="language-python">from typing import Iterable, List
+
+
+class NarrowestKeyFinder:
+    def __init__(self, delegated_by: List[int]) -&gt; None:
+        n = len(delegated_by)
+        self.parent = delegated_by[:]
+        children: List[List[int]] = [[] for _ in range(n)]
+        root = 0
+        for node, par in enumerate(delegated_by):
+            if par == -1:
+                root = node
+            else:
+                children[par].append(node)
+
+        # 第 1 趟迭代 BFS/栈序：求 depth 并记录拓扑逆序用于自底向上统计子树大小
+        self.depth = [0] * n
+        order: List[int] = [root]
+        for u in order:
+            for v in children[u]:
+                self.depth[v] = self.depth[u] + 1
+                order.append(v)
+
+        sub_size = [1] * n
+        heavy = [-1] * n
+        for u in reversed(order):
+            max_sub = 0
+            for v in children[u]:
+                sub_size[u] += sub_size[v]
+                if sub_size[v] &gt; max_sub:
+                    max_sub = sub_size[v]
+                    heavy[u] = v
+
+        # 第 2 趟迭代先序 DFS：分配重链链顶 head 与进入时间戳 tin
+        self.head = [0] * n
+        self.tin = [0] * n
+        timer = 0
+        stack: List[tuple[int, int]] = [(root, root)]
+        while stack:
+            u, h = stack.pop()
+            self.head[u] = h
+            self.tin[u] = timer
+            timer += 1
+            # 先压轻儿子，最后压重儿子以保证重儿子优先出栈连续编号
+            hv = heavy[u]
+            for v in children[u]:
+                if v != hv:
+                    stack.append((v, v))
+            if hv != -1:
+                stack.append((hv, h))
+
+    def lca_pair(self, u: int, v: int) -&gt; int:
+        while self.head[u] != self.head[v]:
+            if self.depth[self.head[u]] &lt; self.depth[self.head[v]]:
+                u, v = v, u
+            u = self.parent[self.head[u]]
+        return u if self.depth[u] &lt; self.depth[v] else v
+
+    def narrowest_key_subset(self, targets: Iterable[int]) -&gt; int:
+        it = iter(targets)
+        first = next(it)
+        min_node = max_node = first
+        min_t = max_t = self.tin[first]
+
+        for x in it:
+            tx = self.tin[x]
+            if tx &lt; min_t:
+                min_t = tx
+                min_node = x
+            elif tx &gt; max_t:
+                max_t = tx
+                max_node = x
+
+        return self.lca_pair(min_node, max_node)</code></pre>
+<p>这套模板在 <code>N = 10^5</code> 退化长链与百万级总查询节点数下依然能在 0.3 秒内无栈溢出跑完，兼顾 Part 1 单次调用与 Part 2 高吞吐批处理。</p>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

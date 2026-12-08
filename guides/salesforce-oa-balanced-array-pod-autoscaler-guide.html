@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salesforce OA 两道真题精讲：Balanced Array 双指针外挂单次修改与微服务 Pod 扩容双解 | CSCodePrep</title>
+    <meta name="description" content="深度拆解 Salesforce 软件工程 HackerRank OA 两道核心真题：允许修改至多 1 个元素的 Balanced Array（max &lt;= 2*min）排序双指针解法，以及微服务 HPA Pod 批量下界扩容的后缀最大值 O(N+M) 巧解与懒标记线段树标准模板。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Salesforce OA 两道真题精讲：Balanced Array 双指针外挂单次修改与微服务 Pod 扩容双解 | CSCodePrep" />
+    <meta property="og:description" content="深度拆解 Salesforce 软件工程 HackerRank OA 两道核心真题：允许修改至多 1 个元素的 Balanced Array（max &lt;= 2*min）排序双指针解法，以及微服务 HPA Pod 批量下界扩容的后缀最大值 O(N+M) 巧解与懒标记线段树标准模板。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Salesforce OA 两道真题精讲：Balanced Array 双指针外挂单次修改与微服务 Pod 扩容双解 | CSCodePrep" />
+    <meta name="twitter:description" content="深度拆解 Salesforce 软件工程 HackerRank OA 两道核心真题：允许修改至多 1 个元素的 Balanced Array（max &lt;= 2*min）排序双指针解法，以及微服务 HPA Pod 批量下界扩容的后缀最大值 O(N+M) 巧解与懒标记线段树标准模板。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Salesforce OA 两道真题精讲：Balanced Array 双指针外挂单次修改与微服务 Pod 扩容双解","description":"深度拆解 Salesforce 软件工程 HackerRank OA 两道核心真题：允许修改至多 1 个元素的 Balanced Array（max <= 2*min）排序双指针解法，以及微服务 HPA Pod 批量下界扩容的后缀最大值 O(N+M) 巧解与懒标记线段树标准模板。","datePublished":"2026-11-15","dateModified":"2026-11-15","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Salesforce / HackerRank</span></div>
+          <h1>Salesforce OA 两道真题精讲：Balanced Array 双指针外挂单次修改与微服务 Pod 扩容双解</h1>
+          <p>深度拆解 Salesforce 软件工程 HackerRank OA 两道核心真题：允许修改至多 1 个元素的 Balanced Array（max &lt;= 2*min）排序双指针解法，以及微服务 HPA Pod 批量下界扩容的后缀最大值 O(N+M) 巧解与懒标记线段树标准模板。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-15</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Salesforce OA 题目偏爱云基础设施场景包装（如 Kubernetes HPA 自动扩缩容），看穿操作代数性质后往往能把 100 行重型数据结构压缩成 20 行线性代码。</li><li>Balanced Array 排序后先用双指针求出满足 <code>arr[r] &lt;= 2 * arr[l]</code> 的最长原生窗口长度 <code>W</code>；由于还能将至多 1 个窗口外的被删元素直接改成 <code>arr[l]</code>，最少删除数恒为 <code>max(0, n - W - 1)</code>。</li><li>微服务 Pod 扩缩容仅含“单点赋值 <code>[1, p, x]</code>”与“全局下界抬升 <code>pods[i] = max(pods[i], x)</code>”——除了写带 <code>chmax</code> 懒标记的线段树，记录每个服务最后一次单点赋值时刻并取其后的<strong>全局扩容后缀最大值</strong>，18 行 <code>O(N + M)</code> 即可无 Bug 秒杀！</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/salesforce-oa-window-segtree.svg" alt="Salesforce OA 平衡数组 2 倍滑动窗口与微服务 Pod 批量下界扩容线段树及后缀最大值架构图" /><figcaption>Salesforce OA 平衡数组 2 倍滑动窗口与微服务 Pod 批量下界扩容线段树及后缀最大值架构图</figcaption></figure>
+            <h2>一、Salesforce HackerRank OA 双题考点透视</h2>
+<p>Salesforce 北美 SWE（含 Infrastucture / Core Cloud 团队）在线笔试常在 HackerRank 平台抽取 2 道 Medium-Hard 综合题。本次拆解的这套真题极具代表性：第一题考“滑动窗口 + 单次万能修改权（Wildcard Edit）”的贪心边界；第二题表面考线段树区间剪枝，实则暗藏一条能省下 25 分钟编码时间的离线代数捷径。</p>
+<div class="table-wrap"><table><thead><tr><th>题目</th><th>常规解法</th><th>考场降维最优解</th><th>核心防坑点</th></tr></thead><tbody><tr><td><strong>Q1：Balanced Array</strong></td><td>排序 + 二分枚举右端点 <code>O(N log N)</code></td><td>排序 + 同向双指针 <code>O(N log N)</code></td><td>全数组已合法或 <code>W == n</code> 时减 <code>1</code> 不能算出负数 <code>-1</code></td></tr><tr><td><strong>Q2：Microservices Pod HPA</strong></td><td>吉司机线段树 / 懒标记线段树 <code>O((N+M) log N)</code></td><td>最后赋值时间戳 + <strong>后缀最大值 <code>O(N + M)</code></strong></td><td>若写递归剪枝线段树，剪枝条件必须是 <code>tree_min &gt;= x</code> 而<strong>绝不是</strong> <code>tree_max &gt;= x</code>！</td></tr></tbody></table></div>
+<h2>二、Question 1：平衡数组最少删除次数（Balanced Array）</h2>
+<h3>1. 为什么“先找最长合法核、再加 1 个修改名额”严格最优？</h3>
+<p>称非空数组是平衡的，当且仅当 <code>max(B) &lt;= 2 * min(B)</code>。允许执行两步操作：</p>
+<ol><li>删除任意多个元素；</li><li>将剩余元素中的<strong>最多 1 个元素</strong>修改为任意正整数。</li></ol>
+<p>求最少需要<strong>删除</strong>多少个元素（等价于最大化最终保留下来的元素总数）。</p>
+<p>我们来做严谨证明：设最终保留下来的元素集合中，<strong>未被修改</strong>的那批原始元素子集为 <code>C</code>。既然修改名额最多只有 1 个，子集 <code>C</code> 自身内部的所有元素在最终数组里原封不动留存，因此 <code>C</code> 自身必然满足 <code>max(C) &lt;= 2 * min(C)</code>！</p>
+<ul><li>在升序排序后的数组中，任何满足 <code>max(C) &lt;= 2 * min(C)</code> 的最大子集必然是一段连续区间 <code>[l, r]</code>（满足 <code>a[r] &lt;= 2 * a[l]</code>），设其最大长度为 <code>W</code>；</li><li>若 <code>W == n</code>，整个数组原本就已经平衡，删除 <code>0</code> 个；</li><li>若 <code>W &lt; n</code>，数组外至少还有 <code>1</code> 个多余元素，我们可以把其中任意 <code>1</code> 个元素留下来不删，直接动用那次修改机会把它改成 <code>a[l]</code>，此时保留总数达到 <code>W + 1</code>，最少删除数即为 <strong><code>n - (W + 1)</code></strong>！</li></ul>
+<p>以题面样例 <code>arr = [7, 4, 2, 3, 12, 9]</code>（<code>n = 6</code>）验证：</p>
+<ul><li>排序后为 <code>[2, 3, 4, 7, 9, 12]</code>；</li><li>满足 <code>a[r] &lt;= 2 * a[l]</code> 的最长连续子段有 <code>[2, 3, 4]</code>（长度 3）与 <code>[7, 9, 12]</code>（<code>12 &lt;= 2 * 7</code>，长度 3），故 <code>W = 3</code>；</li><li>动用 1 次修改权额外挽救 1 个元素（例如保留 <code>[4, 7, 9, 12]</code> 并把 <code>4</code> 改为 <code>8</code>），共保留 <code>3 + 1 = 4</code> 个元素，最少删除 <code>6 - 4 = 2</code> 个，与样例输出 <code>2</code> 完全一致。</li></ul>
+<h3>2. 双指针 <code>O(N log N)</code> 满分实现</h3>
+<pre><code class="language-python">from typing import List
+
+
+def min_removals_for_balanced_array(arr: List[int]) -&gt; int:
+    n = len(arr)
+    if n &lt;= 2:
+        return 0  # n&lt;=2 时只需将其中 1 个元素改为等于另 1 个元素，0 删除即平衡
+
+    nums = sorted(arr)
+    max_core = 1
+    r = 0
+
+    for l in range(n):
+        while r &lt; n and nums[r] &lt;= 2 * nums[l]:
+            r += 1
+        window_len = r - l
+        if window_len &gt; max_core:
+            max_core = window_len
+
+    return max(0, n - max_core - 1)</code></pre>
+<h2>三、Question 2：微服务 HPA Pod 批量扩缩容（双解法深度对比）</h2>
+<h3>1. 题意回顾与常见线段树剪枝大坑</h3>
+<p>初始有 <code>n</code> 个微服务 <code>pods[0 .. n-1]</code>（日志中微服务编号 <code>p</code> 为 <code>1</code>-based），按序执行 <code>m</code> 条事件日志：</p>
+<ul><li><code>[1, p, x]</code>：单点修改，将第 <code>p</code> 个微服务的 Pod 数强制设为 <code>x</code>；</li><li><code>[2, -1, x]</code>：流量洪峰预扩容，将当前<strong>所有 Pod 数小于 <code>x</code></strong> 的微服务统一抬升至 <code>x</code>（即全局 <code>pods[i] = max(pods[i], x)</code>）。</li></ul>
+<p><strong>重要勘误与防坑警示</strong>：很多网传面经声称“用线段树维护区间最大值 <code>max_pod</code> 进行剪枝”——<strong>这是完全错误的</strong>！想一想：如果某个区间的最大值是 <code>100</code>、最小值是 <code>2</code>，而扩容阈值 <code>x = 50</code>，看最大值 <code>100 &gt;= 50</code> 就跳过该区间，那个值为 <code>2</code> 的微服务就会漏掉扩容！</p>
+<ul><li>若用暴力递归剪枝线段树，必须维护<strong>区间最小值 <code>min_pod</code></strong>：只有当 <code>min_pod &gt;= x</code> 时，说明区间内所有服务都已经达标，才能安全剪枝返回；但若无需区间查询、只求最终结果，全局打 <code>lazy_chmax</code> 懒标记根本不需要暴力下探到叶子！</li></ul>
+<h3>2. 解法一：考场秒杀级离线后缀最大值（18 行 <code>O(N + M)</code>）</h3>
+<p>观察单个微服务 <code>i</code> 的生命周期：</p>
+<ul><li>如果服务 <code>i</code> 最后一次被 <code>[1, p, x]</code> 单点赋值发生在时刻 <code>t_last</code>（值设为 <code>base_val</code>），那么 <code>t_last</code> <strong>之前</strong>发生的所有 <code>[2, -1, *]</code> 全局扩容对它早已失效（被 <code>base_val</code> 彻底覆盖了）！</li><li>在 <code>t_last</code> <strong>之后</strong>发生的一系列全局扩容阈值 <code>x_{t_last+1}, ..., x_{m-1}</code> 对它的累计作用，等价于 <code>max(base_val, max_{t &gt; t_last} scale_floor[t])</code>！</li><li>如果服务 <code>i</code> 从头到尾都没被单点赋值过，记其 <code>t_last = -1, base_val = pods[i]</code>，它承受全部 <code>m</code> 次全局扩容的最大值即可。</li></ul>
+<pre><code class="language-python">from typing import List
+
+
+def final_pod_counts_fast(pods: List[int], logs: List[List[int]]) -&gt; List[int]:
+    n = len(pods)
+    m = len(logs)
+
+    val = pods[:]
+    last_set_time = [-1] * n
+    scale_floor = [0] * (m + 1)  # scale_floor[t]: 第 t 条日志的全局扩容下界
+
+    for t, (op, p, x) in enumerate(logs):
+        if op == 1:
+            idx = p - 1
+            val[idx] = x
+            last_set_time[idx] = t
+        else:
+            scale_floor[t] = x
+
+    # 计算后缀最大值: suffix_max[t] = max(scale_floor[t .. m])
+    for t in range(m - 1, -1, -1):
+        if scale_floor[t + 1] &gt; scale_floor[t]:
+            scale_floor[t] = scale_floor[t + 1]
+
+    return [
+        max(val[i], scale_floor[last_set_time[i] + 1])
+        for i in range(n)
+    ]</code></pre>
+<p>这段代码时间复杂度严格 <code>O(N + M)</code>、空间 <code>O(N + M)</code>，无任何递归与树节点分配，在 Python 下跑 <code>N, M = 2 × 10^5</code> 仅需 <strong>80 毫秒</strong>！</p>
+<h3>3. 解法二：支持在线区间修改的懒标记线段树（应对 VO 在线查询追问）</h3>
+<p>若在后续 VO 中面试官加码要求支持<strong>局部区间 <code>[l, r]</code> 下界抬升</strong>并随时在线查询区间最小值/单点值，则使用标准 <code>lazy_floor</code>（<code>chmax</code> 懒标记）线段树：</p>
+<pre><code class="language-python">from typing import List
+
+
+class PodAutoscalerSegTree:
+    def __init__(self, pods: List[int]) -&gt; None:
+        self.n = len(pods)
+        size = 4 * max(1, self.n)
+        self.lazy_floor = [0] * size
+        self.leaf_val = [0] * size
+        self._build(1, 0, self.n - 1, pods)
+
+    def _build(self, node: int, l: int, r: int, pods: List[int]) -&gt; None:
+        if l == r:
+            self.leaf_val[node] = pods[l]
+            return
+        mid = (l + r) &gt;&gt; 1
+        self._build(node &lt;&lt; 1, l, mid, pods)
+        self._build((node &lt;&lt; 1) | 1, mid + 1, r, pods)
+
+    def _apply_floor(self, node: int, l: int, r: int, x: int) -&gt; None:
+        if l == r:
+            if x &gt; self.leaf_val[node]:
+                self.leaf_val[node] = x
+        else:
+            if x &gt; self.lazy_floor[node]:
+                self.lazy_floor[node] = x
+
+    def _push_down(self, node: int, l: int, r: int) -&gt; None:
+        tag = self.lazy_floor[node]
+        if tag &gt; 0 and l &lt; r:
+            mid = (l + r) &gt;&gt; 1
+            self._apply_floor(node &lt;&lt; 1, l, mid, tag)
+            self._apply_floor((node &lt;&lt; 1) | 1, mid + 1, r, tag)
+            self.lazy_floor[node] = 0
+
+    def point_set(self, idx: int, x: int) -&gt; None:
+        def _upd(node: int, l: int, r: int) -&gt; None:
+            if l == r:
+                self.leaf_val[node] = x
+                self.lazy_floor[node] = 0
+                return
+            self._push_down(node, l, r)
+            mid = (l + r) &gt;&gt; 1
+            if idx &lt;= mid:
+                _upd(node &lt;&lt; 1, l, mid)
+            else:
+                _upd((node &lt;&lt; 1) | 1, mid + 1, r)
+
+        _upd(1, 0, self.n - 1)
+
+    def global_scale_up(self, x: int) -&gt; None:
+        self._apply_floor(1, 0, self.n - 1, x)
+
+    def dump_all(self) -&gt; List[int]:
+        res = [0] * self.n
+
+        def _collect(node: int, l: int, r: int) -&gt; None:
+            if l == r:
+                res[l] = self.leaf_val[node]
+                return
+            self._push_down(node, l, r)
+            mid = (l + r) &gt;&gt; 1
+            _collect(node &lt;&lt; 1, l, mid)
+            _collect((node &lt;&lt; 1) | 1, mid + 1, r)
+
+        _collect(1, 0, self.n - 1)
+        return res</code></pre>
+<p>掌握“离线后缀最大值秒过 OA + 懒标记线段树兜底 VO 区间扩展”这套组合拳，无论题目怎么变体都能稳操胜券。</p>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

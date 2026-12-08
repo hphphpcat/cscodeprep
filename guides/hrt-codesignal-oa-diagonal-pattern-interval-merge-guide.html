@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HRT CodeSignal OA 四题满分复盘：交叉相乘防精度漂移、对角线 1-2-0 匹配与 64 位区间动态合并 | CSCodePrep</title>
+    <meta name="description" content="逐题拆解量化巨头 Hudson River Trading（HRT）70 分钟 CodeSignal 四道真题：分数交叉相乘精确比大小、小鸟交替方向筑巢双指针模拟、矩阵对角线 1-2-0-2-0 边界终止匹配，以及 10^18 字节流动态区间合并。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="HRT CodeSignal OA 四题满分复盘：交叉相乘防精度漂移、对角线 1-2-0 匹配与 64 位区间动态合并 | CSCodePrep" />
+    <meta property="og:description" content="逐题拆解量化巨头 Hudson River Trading（HRT）70 分钟 CodeSignal 四道真题：分数交叉相乘精确比大小、小鸟交替方向筑巢双指针模拟、矩阵对角线 1-2-0-2-0 边界终止匹配，以及 10^18 字节流动态区间合并。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HRT CodeSignal OA 四题满分复盘：交叉相乘防精度漂移、对角线 1-2-0 匹配与 64 位区间动态合并 | CSCodePrep" />
+    <meta name="twitter:description" content="逐题拆解量化巨头 Hudson River Trading（HRT）70 分钟 CodeSignal 四道真题：分数交叉相乘精确比大小、小鸟交替方向筑巢双指针模拟、矩阵对角线 1-2-0-2-0 边界终止匹配，以及 10^18 字节流动态区间合并。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"HRT CodeSignal OA 四题满分复盘：交叉相乘防精度漂移、对角线 1-2-0 匹配与 64 位区间动态合并","description":"逐题拆解量化巨头 Hudson River Trading（HRT）70 分钟 CodeSignal 四道真题：分数交叉相乘精确比大小、小鸟交替方向筑巢双指针模拟、矩阵对角线 1-2-0-2-0 边界终止匹配，以及 10^18 字节流动态区间合并。","datePublished":"2026-10-31","dateModified":"2026-10-31","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>HRT / CodeSignal</span></div>
+          <h1>HRT CodeSignal OA 四题满分复盘：交叉相乘防精度漂移、对角线 1-2-0 匹配与 64 位区间动态合并</h1>
+          <p>逐题拆解量化巨头 Hudson River Trading（HRT）70 分钟 CodeSignal 四道真题：分数交叉相乘精确比大小、小鸟交替方向筑巢双指针模拟、矩阵对角线 1-2-0-2-0 边界终止匹配，以及 10^18 字节流动态区间合并。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-10-31</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>HRT 的 CodeSignal 70 分钟 4 题测评容错率极低（通常需 4 题全 AC 且耗时领先才能进电面），前两题务必压缩在 10 分钟内完成，给 Q4 动态区间合并留足 25 分钟。</li><li>Q3 最致命的读题陷阱是模式序列为 <code>1, 2, 0, 2, 0, 2, 0...</code>（仅首项为 <code>1</code>，后续无限 <code>2, 0</code> 交替，而非 <code>1, 2, 0</code> 三元循环），且只有<strong>落在矩阵四条边界上的格子</strong>才能结算有效长度。</li><li>Q4 字节下标高达 <code>10^18</code>，必须用有序不相交闭区间集合（C++ <code>std::map</code> 或 Python <code>bisect</code> 双数组）做增量吞并，均摊 <code>O(Q log Q)</code> 实时输出唯一字节总数。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/hrt-codesignal-oa-intervals.svg" alt="Hudson River Trading CodeSignal OA 四题时间分配与 64 位不相交区间动态合并架构图" /><figcaption>Hudson River Trading CodeSignal OA 四题时间分配与 64 位不相交区间动态合并架构图</figcaption></figure>
+            <h2>一、HRT CodeSignal 70 分钟四题全局节奏</h2>
+<p>Hudson River Trading（HRT）Algo Developer 与 Core SWE 岗位的初筛普遍采用 CodeSignal GCA 四题卷。量化机构对分数线的卡控远严于普通互联网公司：不仅要求隐藏测试点全绿，连提交速度都会折算进综合评分。下面按考场实战顺序给出全套零失误代码。</p>
+<div class="table-wrap"><table><thead><tr><th>题号</th><th>核心考点</th><th>建议用时</th><th>常见翻车原因</th></tr></thead><tbody><tr><td><strong>Q1：Best Rating-to-Price</strong></td><td>分数精确比较与最小下标平局</td><td>3 分钟</td><td>用 <code>float</code> 除法在大整数下发生精度粘连</td></tr><tr><td><strong>Q2：Bird Nest Sticks</strong></td><td>左右双指针交替搜索与累计终止</td><td>7 分钟</td><td>单侧木棍耗尽后数组越界，或忘记将已拾取位置清零</td></tr><tr><td><strong>Q3：Diagonal 1-2-0 Pattern</strong></td><td>四对角方向枚举 + 边界落点判定</td><td>22 分钟</td><td>把 <code>1,2,0,2,0...</code> 误写成 <code>i % 3</code>；中途非边界位置提前更新了最大值</td></tr><tr><td><strong>Q4：Unique Transmitted Bytes</strong></td><td><code>64-bit</code> 动态闭区间插入与长度增量维护</td><td>25 分钟</td><td>开哈希集合逐字节存爆内存；每次插入后 <code>O(Q)</code> 全表重扫退化成 <code>O(Q^2)</code></td></tr></tbody></table></div>
+<h2>二、Q1 &amp; Q2 极速满分代码（10 分钟内清场）</h2>
+<h3>1. 第一题：最高性价比商品下标（交叉相乘零浮点误差）</h3>
+<p>给定正整数数组 <code>prices</code> 与 <code>ratings</code>，返回 <code>ratings[i] / prices[i]</code> 最大的最小下标 <code>i</code>。比较 <code>r_i / p_i &gt; best_r / best_p</code> 等价于比较整数乘积 <code>r_i * best_p &gt; best_r * p_i</code>，严格大于号 <code>&gt;</code> 自动保证比值相等时保留更小的下标。</p>
+<pre><code class="language-python">from typing import List
+
+
+def best_value_item(prices: List[int], ratings: List[int]) -&gt; int:
+    best_idx = 0
+    for i in range(1, len(prices)):
+        if ratings[i] * prices[best_idx] &gt; ratings[best_idx] * prices[i]:
+            best_idx = i
+    return best_idx</code></pre>
+<h3>2. 第二题：小鸟交替方向拾木棍筑巢（Bird Nest Simulation）</h3>
+<p>数组 <code>forest</code> 中正整数代表木棍长度，<code>0</code> 代表空位，初始位置 <code>pos</code> 保证为 <code>0</code>。小鸟先向右找第一根木棍取回，再向左找第一根木棍取回，左右严格交替，直到累计木棍长度 <code>&gt;= 100</code>（或两侧木棍全部取尽）停止，返回所有被取走木棍的原下标列表。</p>
+<p>因为每次都是从同一个固定鸟巢位置 <code>pos</code> 出发向左右寻找<strong>最近未取走的木棍</strong>，右侧指针 <code>r_ptr</code> 只增不减、左侧指针 <code>l_ptr</code> 只减不增，双指针总时间复杂度仅为 <code>O(N)</code>！</p>
+<pre><code class="language-python">from typing import List
+
+
+def build_bird_nest(forest: List[int], pos: int, target: int = 100) -&gt; List[int]:
+    n = len(forest)
+    r_ptr = pos + 1
+    l_ptr = pos - 1
+    go_right = True
+    total_len = 0
+    picked_indices: List[int] = []
+
+    while total_len &lt; target:
+        if go_right:
+            while r_ptr &lt; n and forest[r_ptr] == 0:
+                r_ptr += 1
+            if r_ptr &lt; n:
+                total_len += forest[r_ptr]
+                picked_indices.append(r_ptr)
+                r_ptr += 1
+        else:
+            while l_ptr &gt;= 0 and forest[l_ptr] == 0:
+                l_ptr -= 1
+            if l_ptr &gt;= 0:
+                total_len += forest[l_ptr]
+                picked_indices.append(l_ptr)
+                l_ptr -= 1
+
+        if r_ptr &gt;= n and l_ptr &lt; 0:
+            break
+        go_right = not go_right
+
+    return picked_indices</code></pre>
+<h2>三、Q3 矩阵模拟：最长对角线模式匹配（1, 2, 0, 2, 0...）</h2>
+<h3>审题双保险：序列通项与边界终止约束</h3>
+<p>给定元素仅含 <code>{0, 1, 2}</code> 的矩阵 <code>matrix</code>，沿四个对角方向 <code>(-1,-1), (-1,1), (1,-1), (1,1)</code> 寻找匹配目标序列的最长连续对角线段，且<strong>终点必须位于矩阵最外圈边界上</strong>（即 <code>r == 0</code> 或 <code>r == R-1</code> 或 <code>c == 0</code> 或 <code>c == C-1</code>）。</p>
+<p>请把下面两条规则刻在草稿纸上：</p>
+<ol><li><strong>通项公式</strong>：步数索引 <code>step = 0</code> 时期望值为 <code>1</code>；当 <code>step &gt;= 1</code> 时，奇数步（<code>1, 3, 5...</code>）期望值为 <code>2</code>，偶数步（<code>2, 4, 6...</code>）期望值为 <code>0</code>。</li><li><strong>仅在边界更新答案</strong>：一条匹配了 <code>1 -&gt; 2 -&gt; 0 -&gt; 2</code> 却在矩阵内部断掉的对角线<strong>不能按长度 4 计分</strong>！只有在延伸过程中某个匹配格恰好踩在矩阵四条边上时，才能用 <code>step + 1</code> 刷新 <code>ans</code>（注：一旦踩到矩阵边界，下一步沿着对角方向必然越界，除非起点本身就在边界上还可以往内走——注意起点在边界时，<code>step = 0</code> 本身就是一个长度为 <code>1</code> 的合法边界终点，而往内走最终若没能抵达另一侧边界，中间段不刷新 <code>ans</code>）。</li></ol>
+<pre><code class="language-python">from typing import List
+
+
+def longest_diagonal_pattern(matrix: List[List[int]]) -&gt; int:
+    if not matrix or not matrix[0]:
+        return 0
+
+    rows, cols = len(matrix), len(matrix[0])
+    dirs = ((-1, -1), (-1, 1), (1, -1), (1, 1))
+    best = 0
+
+    def expected_val(step: int) -&gt; int:
+        if step == 0:
+            return 1
+        return 2 if (step &amp; 1) == 1 else 0
+
+    def is_border(r: int, c: int) -&gt; bool:
+        return r == 0 or r == rows - 1 or c == 0 or c == cols - 1
+
+    for sr in range(rows):
+        for sc in range(cols):
+            if matrix[sr][sc] != 1:
+                continue
+            for dr, dc in dirs:
+                r, c = sr, sc
+                step = 0
+                while 0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols and matrix[r][c] == expected_val(step):
+                    if is_border(r, c):
+                        if step + 1 &gt; best:
+                            best = step + 1
+                    r += dr
+                    c += dc
+                    step += 1
+
+    return best</code></pre>
+<h2>四、Q4 压轴硬仗：64 位字节区间流实时去重统计</h2>
+<h3>均摊 <code>O(Q log Q)</code> 动态不相交区间树</h3>
+<p>文件分片依次到达，第 <code>i</code> 个分片 <code>segments[i] = [start, end]</code> 表示闭区间 <code>[start, end]</code> 的字节已送达（<code>1 &lt;= start &lt;= end &lt;= 10^18</code>）。每收到一个分片，立即追加输出当前累计收到的<strong>唯一字节总数</strong>。</p>
+<p>设我们始终维护按左端点严格升序、彼此互不重叠（甚至可将紧邻的 <code>[1, 3]</code> 与 <code>[4, 6]</code> 一并合并为 <code>[1, 6]</code>）的区间组 <code>(starts, ends)</code>，以及当前总覆盖长度 <code>covered_bytes</code>：</p>
+<ul><li>当新闭区间 <code>[L, R]</code> 到来时，利用二分查找定位第一个满足 <code>ends[idx] &gt;= L - 1</code> 的区间下标 <code>idx</code>；</li><li>向右扫描所有满足 <code>starts[j] &lt;= R + 1</code> 的旧区间 <code>[starts[j], ends[j]]</code>：</li><li>将 <code>covered_bytes</code> 减去这些被吞并旧区间的长度 <code>ends[j] - starts[j] + 1</code>；</li><li>同步扩张 <code>L = min(L, starts[j])</code>、<code>R = max(R, ends[j])</code>；</li><li>将 <code>[idx : j]</code> 这批旧区间一次性切片替换为单个合并后的 <code>[L, R]</code>，并令 <code>covered_bytes += R - L + 1</code>。</li></ul>
+<p>下面同时给出 <strong>Python <code>bisect</code> 版</strong>与 <strong>HRT 最推荐的 C++ <code>std::map</code> 平衡树版</strong>（严格 <code>O(Q log Q)</code> 复杂度上限）：</p>
+<pre><code class="language-python">import bisect
+from typing import List
+
+
+def unique_bytes_after_segments(segments: List[List[int]]) -&gt; List[int]:
+    starts: List[int] = []
+    ends: List[int] = []
+    covered = 0
+    result: List[int] = []
+
+    for l_raw, r_raw in segments:
+        left, right = l_raw, r_raw
+        # 找到第一个右端点 &gt;= left - 1 的区间
+        idx = bisect.bisect_left(ends, left - 1)
+        j = idx
+        removed_len = 0
+
+        while j &lt; len(starts) and starts[j] &lt;= right + 1:
+            if starts[j] &lt; left:
+                left = starts[j]
+            if ends[j] &gt; right:
+                right = ends[j]
+            removed_len += ends[j] - starts[j] + 1
+            j += 1
+
+        starts[idx:j] = [left]
+        ends[idx:j] = [right]
+        covered += (right - left + 1) - removed_len
+        result.append(covered)
+
+    return result</code></pre>
+<p>C++20 <code>std::map</code> 严格 <code>O(Q log Q)</code> 生产模板（彻底免疫极端逆序插入下的 <code>vector</code> 搬移开销）：</p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;long long&gt; uniqueBytesAfterSegments(
+    const std::vector&lt;std::vector&lt;long long&gt;&gt;&amp; segments
+) {
+    std::map&lt;long long, long long&gt; intervals; // left -&gt; right (closed)
+    long long covered = 0;
+    std::vector&lt;long long&gt; out;
+    out.reserve(segments.size());
+
+    for (const auto&amp; seg : segments) {
+        long long L = seg[0], R = seg[1];
+        auto it = intervals.upper_bound(L);
+        if (it != intervals.begin()) {
+            auto prev = std::prev(it);
+            if (prev-&gt;second &gt;= L - 1) {
+                it = prev;
+            }
+        }
+
+        while (it != intervals.end() &amp;&amp; it-&gt;first &lt;= R + 1) {
+            L = std::min(L, it-&gt;first);
+            R = std::max(R, it-&gt;second);
+            covered -= (it-&gt;second - it-&gt;first + 1);
+            it = intervals.erase(it);
+        }
+
+        intervals.emplace(L, R);
+        covered += (R - L + 1);
+        out.push_back(covered);
+    }
+    return out;
+}</code></pre>
+<blockquote><p>关键溢出提醒：若某道变体中 <code>R</code> 可取到 <code>LLONG_MAX</code>，做相邻合并判断 <code>it-&gt;first &lt;= R + 1</code> 时请改写为 <code>it-&gt;first - 1 &lt;= R</code>，避免 <code>R + 1</code> 有符号溢出。</p></blockquote>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

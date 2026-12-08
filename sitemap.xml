@@ -10,7 +10,7 @@
     <loc>https://cscodeprep.com/coaching</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://cscodeprep.com/companies/</loc>
@@ -28,7 +28,7 @@
     <loc>https://cscodeprep.com/mentors</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://cscodeprep.com/contact</loc>
@@ -37,37 +37,37 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/</loc>
+    <loc>https://cscodeprep.com/en/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/coaching</loc>
+    <loc>https://cscodeprep.com/en/coaching</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/companies/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/mentors</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/zh/guides/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/zh/mentors</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/zh/contact</loc>
+    <loc>https://cscodeprep.com/en/contact</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -79,7 +79,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/amazon-oa-vo/</loc>
+    <loc>https://cscodeprep.com/en/companies/amazon-oa-vo/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -91,7 +91,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/tiktok-codesignal-oa/</loc>
+    <loc>https://cscodeprep.com/en/companies/tiktok-codesignal-oa/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -103,7 +103,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/uber-interview-process/</loc>
+    <loc>https://cscodeprep.com/en/companies/uber-interview-process/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -115,7 +115,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/palantir-interview-process/</loc>
+    <loc>https://cscodeprep.com/en/companies/palantir-interview-process/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -127,7 +127,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/citadel-quant-swe/</loc>
+    <loc>https://cscodeprep.com/en/companies/citadel-quant-swe/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -139,7 +139,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/google-swe-loop/</loc>
+    <loc>https://cscodeprep.com/en/companies/google-swe-loop/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -151,7 +151,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/anthropic-openai-vo/</loc>
+    <loc>https://cscodeprep.com/en/companies/anthropic-openai-vo/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -163,159 +163,285 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/companies/stripe-databricks-vo/</loc>
+    <loc>https://cscodeprep.com/en/companies/stripe-databricks-vo/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/guides/amazon-sde2-phone-screen-interview-guide</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/openai-anthropic-swe-vo-interview-guide</loc>
-    <lastmod>2026-12-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/citadel-quant-swe-oa-coderpad-vo-guide</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/tiktok-oa-codesignal-guide</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/amazon-sde-oa-vo-interview-guide</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/palantir-interview-process-oa-vo-decomp</loc>
-    <lastmod>2026-11-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/guides/uber-interview-process-oa-system-design</loc>
-    <lastmod>2026-11-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cscodeprep.com/zh/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide</loc>
+    <loc>https://cscodeprep.com/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/openai-vo-slack-kvserialization-guide</loc>
+    <loc>https://cscodeprep.com/guides/openai-vo-slack-kvserialization-guide</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/snowflake-vo-kvstore-tree-quota-guide</loc>
+    <loc>https://cscodeprep.com/guides/snowflake-vo-kvstore-tree-quota-guide</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide</loc>
+    <loc>https://cscodeprep.com/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/stripe-vo-invoice-reconciliation-waterfall-guide</loc>
+    <loc>https://cscodeprep.com/guides/stripe-vo-invoice-reconciliation-waterfall-guide</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/citadel-swe-vo-coderpad-nbbo-order-book-guide</loc>
+    <loc>https://cscodeprep.com/guides/citadel-swe-vo-coderpad-nbbo-order-book-guide</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/databricks-vo-transport-tictactoe-automl-guide</loc>
+    <loc>https://cscodeprep.com/guides/databricks-vo-transport-tictactoe-automl-guide</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/tiktok-oa-codesignal-four-questions-guide</loc>
+    <loc>https://cscodeprep.com/guides/tiktok-oa-codesignal-four-questions-guide</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/airbnb-sde-vo-cloud-storage-code-review-calendar-guide</loc>
+    <loc>https://cscodeprep.com/guides/airbnb-sde-vo-cloud-storage-code-review-calendar-guide</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide</loc>
+    <loc>https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/meta-swe-pe-oa-vo-rubric-guide</loc>
+    <loc>https://cscodeprep.com/guides/meta-swe-pe-oa-vo-rubric-guide</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/waymo-vo-sweepline-hdmap-system-design-guide</loc>
+    <loc>https://cscodeprep.com/guides/waymo-vo-sweepline-hdmap-system-design-guide</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/palantir-oa-vo-combinatorics-api-topo-guide</loc>
+    <loc>https://cscodeprep.com/guides/palantir-oa-vo-combinatorics-api-topo-guide</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/google-graph-distributed-search-guide</loc>
+    <loc>https://cscodeprep.com/guides/google-graph-distributed-search-guide</loc>
     <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/uber-surge-pricing-matching-engine</loc>
+    <loc>https://cscodeprep.com/guides/uber-surge-pricing-matching-engine</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/tiktok-realtime-feature-pipeline-design</loc>
+    <loc>https://cscodeprep.com/guides/tiktok-realtime-feature-pipeline-design</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/distributed-rate-limiter-production-design</loc>
+    <loc>https://cscodeprep.com/guides/distributed-rate-limiter-production-design</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cscodeprep.com/zh/guides/ood-interview-extensible-design-framework</loc>
+    <loc>https://cscodeprep.com/guides/ood-interview-extensible-design-framework</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/visa-codesignal-oa-four-questions-number-reversal-guide</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/scale-ai-oa-event-reconciliation-narrowest-key-lca-guide</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/salesforce-oa-balanced-array-pod-autoscaler-guide</loc>
+    <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide</loc>
+    <lastmod>2026-11-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/qrt-oa-keep-apart-rf-nullification-guide</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/north-america-tech-loop-preparation-playbook</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/linkedin-sde-vo-loop-concurrency-fx-dag-feed-guide</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/jane-street-oa-mastermind-cheating-codemaker-guide</loc>
+    <lastmod>2026-11-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/imc-oa-grid-override-dp-weighted-lfu-cache-guide</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/hsbc-oa-cells-simulation-union-find-guide</loc>
+    <lastmod>2026-11-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/hrt-codesignal-oa-diagonal-pattern-interval-merge-guide</loc>
+    <lastmod>2026-10-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/goldman-sachs-oa-prefix-distinct-cost-redundant-backup-guide</loc>
+    <lastmod>2026-10-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/expedia-oa-balanced-numbers-api-invoice-guide</loc>
+    <lastmod>2026-10-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide</loc>
+    <lastmod>2026-10-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/citadel-oa-palindrome-periodic-sweep-line-guide</loc>
+    <lastmod>2026-10-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/bloomberg-market-data-ood-architecture</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/apple-swe-intern-vo-ood-coding-os-guide</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/guides/apple-concurrency-memory-safety-interview</loc>
+    <lastmod>2026-10-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/amazon-sde2-phone-screen-interview-guide</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/openai-anthropic-swe-vo-interview-guide</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/citadel-quant-swe-oa-coderpad-vo-guide</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/tiktok-oa-codesignal-guide</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/amazon-sde-oa-vo-interview-guide</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/palantir-interview-process-oa-vo-decomp</loc>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://cscodeprep.com/en/guides/uber-interview-process-oa-system-design</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
 </urlset>

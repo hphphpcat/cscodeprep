@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖 | CSCodePrep</title>
+    <meta name="description" content="完整复盘 Amazon New Grad SDE 四轮 VO：HM 轮的 Locker &amp; Package 最小柜分配 OOD、Meeting Rooms 重叠判定与最小堆求最少会议室、三层停车场 Parking Lot OOD，以及合并区间与区间交集 Follow-up；并系统梳理 Leadership Principles 与 GenAI 追问的答题策略。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/amazon-sde-oa-vo-interview-guide" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖 | CSCodePrep" />
+    <meta property="og:description" content="完整复盘 Amazon New Grad SDE 四轮 VO：HM 轮的 Locker &amp; Package 最小柜分配 OOD、Meeting Rooms 重叠判定与最小堆求最少会议室、三层停车场 Parking Lot OOD，以及合并区间与区间交集 Follow-up；并系统梳理 Leadership Principles 与 GenAI 追问的答题策略。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖 | CSCodePrep" />
+    <meta name="twitter:description" content="完整复盘 Amazon New Grad SDE 四轮 VO：HM 轮的 Locker &amp; Package 最小柜分配 OOD、Meeting Rooms 重叠判定与最小堆求最少会议室、三层停车场 Parking Lot OOD，以及合并区间与区间交集 Follow-up；并系统梳理 Leadership Principles 与 GenAI 追问的答题策略。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖","description":"完整复盘 Amazon New Grad SDE 四轮 VO：HM 轮的 Locker & Package 最小柜分配 OOD、Meeting Rooms 重叠判定与最小堆求最少会议室、三层停车场 Parking Lot OOD，以及合并区间与区间交集 Follow-up；并系统梳理 Leadership Principles 与 GenAI 追问的答题策略。","datePublished":"2026-11-27","dateModified":"2026-11-27","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/amazon-ng-sde-vo-ood-meeting-rooms-interval-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/amazon-sde-oa-vo-interview-guide" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Amazon / NG SDE</span></div>
+          <h1>Amazon NG SDE 四轮 VO 面经精讲：Locker/Parking OOD、Meeting Rooms 堆与合并区间及 LP 深挖</h1>
+          <p>完整复盘 Amazon New Grad SDE 四轮 VO：HM 轮的 Locker &amp; Package 最小柜分配 OOD、Meeting Rooms 重叠判定与最小堆求最少会议室、三层停车场 Parking Lot OOD，以及合并区间与区间交集 Follow-up；并系统梳理 Leadership Principles 与 GenAI 追问的答题策略。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>VO 现场面经</span> · <span>2026-11-27</span> · <span>14 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Amazon NG SDE 的四轮 VO 是「技术 + BQ/LP」交替混排，每一轮都可能穿插 Leadership Principles 深挖，LP 与 Coding 必须一起练，不能只准备 Bar Raiser 那一轮。</li><li>Locker 与 Parking Lot 的 OOD 核心都是「最小可用匹配」：小包裹/小车优先用能容纳的最小空柜/车位，避免小对象提前占用大资源；并发分配时同一柜位/车位的状态更新必须原子化。</li><li>Meeting Rooms 求最少会议室用<strong>最小堆存结束时间</strong>（堆顶最早结束，新会议开始前弹出已结束的），堆的最大长度即答案；同刻复用与否要先确认「结束 == 开始」是否允许复用，再决定扫描线的平局顺序。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/amazon-ng-vo-ood-meeting-rooms.svg" alt="Amazon NG SDE 四轮 VO Locker 分配与停车场 OOD、Meeting Rooms 堆与合并区间及 Leadership Principles 架构图" /><figcaption>Amazon NG SDE 四轮 VO Locker 分配与停车场 OOD、Meeting Rooms 堆与合并区间及 Leadership Principles 架构图</figcaption></figure>
+            <h2>一、Amazon NG SDE 四轮 VO 全景</h2>
+<p>亚麻 New Grad SDE 的四轮终面典型结构为：一轮 Hiring Manager + 三轮技术轮，每一轮都掺入 Leadership Principles（LP）与项目深挖。题目不偏怪，但写完代码后会被不断改条件、追项目细节，考察「把思路讲清楚」的能力。</p>
+<div class="table-wrap"><table><thead><tr><th>轮次</th><th>技术题</th><th>核心考点</th><th>常见追问</th></tr></thead><tbody><tr><td><strong>Round 1（HM）</strong></td><td>Locker &amp; Package 分配</td><td>OOD + 最小柜匹配 + 并发原子性</td><td>包裹超时、柜门故障、重复投递、并发分配</td></tr><tr><td><strong>Round 2</strong></td><td>Meeting Rooms</td><td>重叠判定 + 最小堆求最少房间</td><td>同刻复用边界；扫描线写法</td></tr><tr><td><strong>Round 3</strong></td><td>Parking Lot（三层停车场）</td><td>OOD 类职责划分 + assign</td><td>预约、充电位、无障碍位扩展</td></tr><tr><td><strong>Round 4</strong></td><td>Merge Intervals + 区间交集</td><td>排序合并 + 双指针交集</td><td><code>[1,3]+[3,5]</code> 是否重叠；空数组、完全包含</td></tr></tbody></table></div>
+<h2>二、Round 1：Locker &amp; Package 分配（最小可用柜）</h2>
+<h3>类设计与最小匹配策略</h3>
+<p><code>Package</code> 存包裹 ID 与尺寸；<code>Locker</code> 存柜号、尺寸、状态（占用/空闲）与当前包裹。<code>assign</code> 时<strong>优先找能容纳包裹的最小空柜</strong>（小包裹先找小柜，没有再往中、大找），避免小包裹提前占掉大柜；取件后柜子恢复可用。</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from typing import List, Optional
+
+
+@dataclass
+class Package:
+    package_id: str
+    size: int
+
+
+@dataclass
+class Locker:
+    locker_id: str
+    size: int
+    occupied: bool = False
+    package: Optional[Package] = None
+
+
+class LockerSystem:
+    def __init__(self, lockers: List[Locker]) -&gt; None:
+        # 按尺寸 -&gt; 柜子列表组织，便于最小匹配
+        self.by_size: dict[int, list[Locker]] = {}
+        for locker in lockers:
+            self.by_size.setdefault(locker.size, []).append(locker)
+
+    def assign(self, package: Package) -&gt; Optional[str]:
+        # 从小到大找第一个能容纳包裹且空闲的柜子
+        for size in sorted(self.by_size):
+            if size &lt; package.size:
+                continue
+            for locker in self.by_size[size]:
+                if not locker.occupied:
+                    locker.occupied = True
+                    locker.package = package
+                    return locker.locker_id
+        return None  # 无可容纳的空柜
+
+    def release(self, locker_id: str) -&gt; None:
+        for lockers in self.by_size.values():
+            for locker in lockers:
+                if locker.locker_id == locker_id and locker.occupied:
+                    locker.occupied = False
+                    locker.package = None
+                    return</code></pre>
+<blockquote><p><strong>并发分配</strong>是 Round 1 的隐藏考点：两个请求同时分配同一柜子时，若「读状态→改状态」非原子，可能拿到同一个柜。主动提出「对柜子状态更新加锁或用 CAS 原子操作」即加分。追问方向：包裹超时（TTL 释放）、柜门故障（标记不可用）、重复投递（幂等键）。</p></blockquote>
+<h2>三、Round 2：Meeting Rooms（重叠判定 + 最少房间）</h2>
+<h3>1. 判断重叠 + 最少会议室</h3>
+<ul><li><strong>是否有重叠</strong>：按开始时间排序，比较相邻会议 <code>curr.start &lt; prev.end</code> 即可（半开区间 <code>[start, end)</code>）。</li><li><strong>最少会议室</strong>：最小堆存正在使用的会议室结束时间。新会议开始前弹出 <code>end &lt;= curr.start</code> 的（已结束可复用），再把当前会议结束时间压入堆；堆的最大长度就是答案。</li></ul>
+<pre><code class="language-python">import heapq
+from typing import List, Tuple
+
+
+def has_overlap(intervals: List[Tuple[int, int]]) -&gt; bool:
+    sorted_intervals = sorted(intervals, key=lambda x: x[0])
+    for i in range(1, len(sorted_intervals)):
+        if sorted_intervals[i][0] &lt; sorted_intervals[i - 1][1]:
+            return True
+    return False
+
+
+def min_meeting_rooms(intervals: List[Tuple[int, int]]) -&gt; int:
+    starts = sorted(s for s, _ in intervals)
+    ends = sorted(e for _, e in intervals)
+
+    rooms = 0
+    end_ptr = 0
+    for start in starts:
+        if start &lt; ends[end_ptr]:
+            rooms += 1  # 需要新房间
+        else:
+            end_ptr += 1  # 复用已结束的房间
+    return rooms
+
+
+def min_meeting_rooms_heap(intervals: List[Tuple[int, int]]) -&gt; int:
+    if not intervals:
+        return 0
+    intervals = sorted(intervals, key=lambda x: x[0])
+    heap: List[int] = []
+    max_rooms = 0
+    for start, end in intervals:
+        while heap and heap[0] &lt;= start:  # 结束时间 &lt;= 当前开始，房间可复用
+            heapq.heappop(heap)
+        heapq.heappush(heap, end)
+        max_rooms = max(max_rooms, len(heap))
+    return max_rooms</code></pre>
+<blockquote><p><strong>边界确认</strong>：<code>结束时间 == 下一场开始时间</code> 是否允许复用同一房间？标准 Meeting Rooms 若 <code>end &lt;= start</code> 可复用，则堆弹出条件用 <code>&lt;=</code>；若题面要求首尾不相接，则用 <code>&lt;</code>。先问清再写，这是必考澄清点。</p></blockquote>
+<h2>四、Round 3：停车场 OOD（三层停车场）</h2>
+<h3>类职责划分与最小匹配 assign</h3>
+<p><code>ParkingSpot</code> 负责车位尺寸、是否占用、绑定车辆；<code>Floor</code> 管理本层车位；<code>ParkingLot</code> 管理所有楼层并对外提供分配入口。分配时从能容纳车辆的最小车位开始找，小车优先小车位，大车只能找大车位。</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from typing import List, Optional
+
+
+@dataclass
+class Vehicle:
+    plate: str
+    size: int  # 1=small, 2=medium, 3=large
+
+
+@dataclass
+class ParkingSpot:
+    spot_id: str
+    size: int
+    occupied: bool = False
+    vehicle: Optional[Vehicle] = None
+
+
+class Floor:
+    def __init__(self, floor_id: int, spots: List[ParkingSpot]) -&gt; None:
+        self.floor_id = floor_id
+        self.spots = spots
+
+
+class ParkingLot:
+    def __init__(self, floors: List[Floor]) -&gt; None:
+        self.floors = floors
+
+    def assign(self, vehicle: Vehicle) -&gt; Optional[str]:
+        # 全局最小可用车位：按 (车位尺寸, 楼层) 找第一个能容纳的空位
+        candidates: List[ParkingSpot] = []
+        for floor in self.floors:
+            candidates.extend(floor.spots)
+        candidates.sort(key=lambda s: (s.size, s.spot_id))
+
+        for spot in candidates:
+            if not spot.occupied and spot.size &gt;= vehicle.size:
+                spot.occupied = True
+                spot.vehicle = vehicle
+                return spot.spot_id
+        return None
+
+    def release(self, spot_id: str) -&gt; None:
+        for floor in self.floors:
+            for spot in floor.spots:
+                if spot.spot_id == spot_id and spot.occupied:
+                    spot.occupied = False
+                    spot.vehicle = None
+                    return</code></pre>
+<blockquote><p><strong>扩展追问</strong>：预约车位、电动车充电位、无障碍车位都可以从「车位属性 + 分配策略」往下加，不需要推翻 ParkingLot 整体结构。先问清是否需计费、多入口、车辆尺寸定义，需求不复杂就把 <code>assign</code> 写完整。</p></blockquote>
+<h2>五、Round 4：合并区间与区间交集 Follow-up</h2>
+<pre><code class="language-python">from typing import List, Tuple
+
+
+def merge_intervals(intervals: List[Tuple[int, int]]) -&gt; List[Tuple[int, int]]:
+    if not intervals:
+        return []
+    intervals = sorted(intervals, key=lambda x: x[0])
+    merged: List[Tuple[int, int]] = [intervals[0]]
+    for start, end in intervals[1:]:
+        last_start, last_end = merged[-1]
+        if start &lt;= last_end:  # 重叠（含首尾相接）
+            merged[-1] = (last_start, max(last_end, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def interval_intersection(
+    first: List[Tuple[int, int]],
+    second: List[Tuple[int, int]],
+) -&gt; List[Tuple[int, int]]:
+    &quot;&quot;&quot;两个已排序区间列表求交集（双指针）。&quot;&quot;&quot;
+    i = j = 0
+    res: List[Tuple[int, int]] = []
+    while i &lt; len(first) and j &lt; len(second):
+        lo = max(first[i][0], second[j][0])
+        hi = min(first[i][1], second[j][1])
+        if lo &lt;= hi:
+            res.append((lo, hi))
+        # 移动结束更早的那个指针
+        if first[i][1] &lt; second[j][1]:
+            i += 1
+        else:
+            j += 1
+    return res</code></pre>
+<p><strong>边界自查</strong>：<code>[1,3]</code> 与 <code>[3,5]</code> 是否算重叠（<code>start &lt;= last_end</code> 用 <code>&lt;=</code> 则算）；空数组返回 <code>[]</code>；一个区间完全包含另一个时交集取内层区间。</p>
+<h2>六、Leadership Principles 与 GenAI 追问</h2>
+<ul><li><strong>LP 准备</strong>：备 5–6 个 STAR 故事，至少覆盖「跨团队依赖、紧急交付、失败复盘、主动推动改进」四类，每个都能扛住「谁不同意、拿什么数据说服、结果如何」的追问。</li><li><strong>GenAI 追问</strong>：别只答「用 AI 写代码更快」。落到具体场景——用 AI 生成测试样例、做日志分类、辅助排查错误，再补一句「人工如何验证结果」，答案会稳很多。</li><li><strong>答题细节</strong>：没听清就让面试官重复；先给结论再讲一件具体的事，别铺太长背景。</li></ul>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/amazon-sde-oa-vo-interview-guide">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

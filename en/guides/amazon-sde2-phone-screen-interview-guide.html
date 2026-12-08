@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search &amp; Sweep-Line Assignment | CSCodePrep</title>
+    <meta name="description" content="Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep &amp; Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/en/guides/amazon-sde2-phone-screen-interview-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/amazon-sde2-phone-screen-interview-guide" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search &amp; Sweep-Line Assignment | CSCodePrep" />
+    <meta property="og:description" content="Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep &amp; Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation." />
+    <meta property="og:url" content="https://cscodeprep.com/en/guides/amazon-sde2-phone-screen-interview-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search &amp; Sweep-Line Assignment | CSCodePrep" />
+    <meta name="twitter:description" content="Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep &amp; Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search & Sweep-Line Assignment","description":"Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep & Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation.","datePublished":"2026-12-07","dateModified":"2026-12-07","inLanguage":"en","mainEntityOfPage":"https://cscodeprep.com/en/guides/amazon-sde2-phone-screen-interview-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long is an Amazon SDE II (L5) Technical Phone Screen, and how is time split?","acceptedAnswer":{"@type":"Answer","text":"Standard scheduling is 55–60 minutes on Amazon Chime plus an uncompiled shared code pad: roughly 18–22 minutes for two Leadership Principle questions (with 2–3 follow-up probes each), 28–32 minutes for a multi-part coding problem, and 5 minutes for reverse Q&A."}},{"@type":"Question","name":"What distinguishes an L5 LP answer from an L4 answer during the phone screen?","acceptedAnswer":{"@type":"Answer","text":"L4 stories stop at fixing the immediate bug or completing an assigned ticket. L5 Inclined signals require independent ambiguity resolution (ruling out competing root-cause hypotheses with telemetry) and shipping a systemic Mechanism (automated CI gate, chaos test, or architectural simplification) quantified by before-and-after metrics."}},{"@type":"Question","name":"Does Amazon's phone-screen editor execute code or run hidden test suites?","acceptedAnswer":{"@type":"Answer","text":"LiveCode / Chime pads used in live phone screens do not compile or execute your solution. Interviewers grade your proactive constraint clarification, clean helper decomposition, explicit Big-O distinction (`O(N log M)` value-range vs. `O(N log N)` input-size), and line-by-line dry-run verification."}},{"@type":"Question","name":"How quickly does Amazon release SDE II Phone Screen results in North America?","acceptedAnswer":{"@type":"Answer","text":"Interviewers typically log written Inclined / Not Inclined feedback within 24 hours, and most experienced-hire candidates hear back from their recruiter within 1 to 3 business days to schedule the 4-round Virtual Onsite Loop."}}]}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">Skip to main content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/en/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">North America SWE & MLE Interview Lab</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/en/">Home</a></li>
+            <li><a href="/en/coaching">Coaching</a></li>
+            <li><a href="/en/companies/">Company Hubs</a></li>
+            <li><a href="/en/guides/" aria-current="page">Guides</a></li>
+            <li><a href="/en/mentors">Mentors</a></li>
+            <li><a href="/en/contact" class="nav-cta">Book 1-on-1 Prep</a></li>
+            <li><a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" class="lang-btn" hreflang="zh-CN">中文</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/guides/">Engineering Guides</a> / <span>Amazon / SDE II (L5) Phone Screen</span></div>
+          <h1>Amazon SDE II (L5) Technical Phone Screen Guide (2026/2027): LP Deep-Dive Rubric, Monotonic Throughput Search &amp; Sweep-Line Assignment</h1>
+          <p>Field-tested 2026/2027 playbook for Amazon North America SDE II (L5) Technical Phone Screens: hitting L5 scope bars on Dive Deep &amp; Invent and Simplify under compressed clocks, proving monotonicity in answer-space binary search, and extending interval overlap checks into exact min-heap host allocation.</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>VO Loop Playbooks</span> · <span>2026-12-07</span> · <span>13 min read</span>
+            </div>
+            <div class="tldr-box"><h2>Key Engineering Takeaways</h2><ul><li>An Amazon SDE II (L5) Phone Screen is a strict <strong>two-gate leveling filter</strong> (20 minutes of 3-layer LP probing + 30 minutes of live no-compiler coding with progressive follow-ups); delivering an L4-scoped hotfix story without a long-term mechanism triggers a rejection or down-level even if your code is optimal.</li><li>When interviewers join late from on-call incidents and compress a 55-minute slot to 35 minutes, pivot immediately to <strong>90-second headline-first LP answers</strong> (impact metric → hypothesis elimination → durable guardrail) so you preserve 20 full minutes for coding and manual dry-runs.</li><li>Across the two dominant L5 phone-screen coding archetypes — <strong>monotonic batch-drain throughput search <code>O(N log M)</code></strong> and <strong>half-open interval capacity &amp; worker ID assignment <code>O(N log N)</code></strong> — stating boundary invariants (<code>[start, end)</code> tie-breaking and overflow-safe integer ceiling) upfront separates Strong Inclined ratings from borderline passes.</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/amazon-sde2-phone-screen-rubric.svg" alt="Amazon SDE II L5 55-minute Technical Phone Screen Leadership Principles rubric, monotonic binary search, and sweep-line host assignment diagram" /><figcaption>Amazon SDE II L5 55-minute Technical Phone Screen Leadership Principles rubric, monotonic binary search, and sweep-line host assignment diagram</figcaption></figure>
+            <h2>1. Anatomy of an Amazon L5 Phone Screen: Why Strong Coders Still Get Down-Leveled</h2>
+<p>For experienced engineers interviewing across Seattle, Bellevue, Bay Area, Austin, and New York, the <strong>Amazon SDE II (L5) Technical Phone Screen</strong> acts as a high-signal calibration gate before the team invests four senior engineers in a full Virtual Onsite Loop.</p>
+<p>Candidates who treat the phone screen as a casual warm-up usually stumble on one of three hidden rubric traps:</p>
+<div class="table-wrap"><table><thead><tr><th>Evaluation Gate</th><th>Clock Budget</th><th>Strong L5 Inclined Signal</th><th>Common L4 / Not-Inclined Trap</th></tr></thead><tbody><tr><td><strong>Gate 1: Leadership Principles</strong></td><td>18–22 mins (2 LPs × 3 drill-down layers)</td><td>Hypothesis-driven root-cause analysis + durable prevention <strong>Mechanism</strong> + hard delta metrics</td><td>Spending 5 minutes on project background, saying <em>&quot;we decided&quot;</em>, or stopping at a one-off patch</td></tr><tr><td><strong>Gate 2: Progressive Live Coding</strong></td><td>28–32 mins (no code execution)</td><td>Clarifying <code>[start, end)</code> vs. <code>[start, end]</code> in 60s, clean primary solution, seamless follow-up extension</td><td>Consuming 25 minutes on Part 1 sorting and leaving heap slot-assignment or scale follow-ups unfinished</td></tr><tr><td><strong>Gate 3: Compressed-Clock Resilience</strong></td><td>Occasional 35-min window (on-call delay)</td><td>Compressing initial STAR narrative to 90 seconds and running 3 boundary dry-run cases unprompted</td><td>Reciting rehearsed 6-minute monologues and starving your own coding window</td></tr></tbody></table></div>
+<h2>2. Winning the First 20 Minutes: High-Frequency L5 LP Probes</h2>
+<p>Phone-screen interviewers are assigned 1–2 specific Leadership Principles — overwhelmingly <strong><code>Dive Deep</code> + <code>Ownership</code></strong> paired with <strong><code>Invent and Simplify</code> + <code>Deliver Results</code></strong>. Structure each story around a <strong>2-minute headline-first spine</strong> so the interviewer's follow-ups pull out your strongest technical decisions:</p>
+<ol><li><strong>Non-Obvious Root-Cause Triage (<code>Dive Deep</code> + <code>Ownership</code>)</strong> — <strong>Prompt Archetype</strong>: <em>&quot;Tell me about a time you tracked down a subtle production degradation or data corruption where surface symptoms were misleading.&quot;</em> — <strong>L5 Execution</strong>: Open with the blast radius and final SLA recovery in one sentence. Next, walk through <strong>two competing hypotheses you tested and falsified</strong> using concrete signals (e.g., flamegraphs, lock-contention counters, shard skew histograms). Close with the <strong>systemic Mechanism</strong> you instituted (canary regression gate, backpressure circuit breaker) so that entire class of failure could never recur.</li><li><strong>Workflow / Architectural Simplification &amp; Failure Ownership (<code>Invent &amp; Simplify</code> / <code>Earn Trust</code>)</strong> — <strong>Prompt Archetype</strong>: <em>&quot;Describe a legacy bottleneck you simplified without being asked, or a technical bet you owned that missed the mark.&quot;</em> — <strong>L5 Execution</strong>: Quantify exact engineering leverage (e.g., cutting deployment verification from 4 hours to 18 minutes across 30 engineers, or reducing DynamoDB write amplification by 62%). When discussing a setback, own your flawed assumption directly in the first 20 seconds, detail the containment plan, and highlight the design review checklist it produced.</li></ol>
+<h2>3. Coding Archetype 1: Schedule Conflict → Peak Capacity → Exact Host Assignment</h2>
+<p>Amazon frequently wraps interval scheduling inside AWS compute reservations, fulfillment dock slotting, or calendar conflict services, escalating across three stages:</p>
+<ol><li><strong>Part A (Fast Overlap Check)</strong>: Lock down endpoint semantics first — <em>&quot;If Job A finishes at <code>t = 30</code> and Job B starts at <code>t = 30</code>, can the same host run Job B immediately?&quot;</em> Under standard half-open <code>[start, end)</code> semantics, sort by <code>start</code> and flag conflict iff <code>curr_start &lt; prev_end</code>.</li><li><strong>Part B (Peak Fleet Count via Sweep Line)</strong>: Emit <code>(start, +1)</code> and <code>(end, -1)</code>. Because <code>end == next_start</code> frees capacity before acquiring it, <code>-1</code> <strong>must sort before <code>+1</code></strong> at identical timestamps.</li><li><strong>Part C (L5 Follow-Up — Exact Worker/Room ID Mapping)</strong>: Sweep line loses individual host identities. Switching to a <strong>min-heap of <code>(free_timestamp, host_id)</code></strong> answers both minimum fleet size <em>and</em> the exact host assignment per request in <code>O(N log N)</code> time.</li></ol>
+<pre><code class="language-python">import heapq
+from typing import List, Tuple
+
+
+def has_overlap(intervals: List[Tuple[int, int]]) -&gt; bool:
+    &quot;&quot;&quot;Part A: O(N log N) conflict check for half-open [start, end) windows.&quot;&quot;&quot;
+    if len(intervals) &lt; 2:
+        return False
+    ordered = sorted(intervals, key=lambda x: x[0])
+    for i in range(1, len(ordered)):
+        if ordered[i][0] &lt; ordered[i - 1][1]:
+            return True
+    return False
+
+
+def peak_concurrency_sweep(intervals: List[Tuple[int, int]]) -&gt; int:
+    &quot;&quot;&quot;Part B: Sweep-line peak capacity; (-1) sorts before (+1) on exact endpoint ties.&quot;&quot;&quot;
+    events: List[Tuple[int, int]] = []
+    for start, end in intervals:
+        if start &lt; end:
+            events.append((start, 1))
+            events.append((end, -1))
+
+    events.sort()
+    running = peak = 0
+    for _, delta in events:
+        running += delta
+        if running &gt; peak:
+            peak = running
+    return peak
+
+
+def allocate_worker_hosts(
+    intervals: List[Tuple[int, int]],
+) -&gt; Tuple[int, List[int]]:
+    &quot;&quot;&quot;
+    Part C (L5 Extension): Returns (total_hosts_needed, host_id_for_each_input_index).
+    Time: O(N log N) | Auxiliary Space: O(N).
+    &quot;&quot;&quot;
+    n = len(intervals)
+    if n == 0:
+        return 0, []
+
+    indexed = sorted(enumerate(intervals), key=lambda item: item[1][0])
+    busy_hosts: List[Tuple[int, int]] = []  # (free_at_time, host_id)
+    assigned_host = [-1] * n
+    fleet_size = 0
+
+    for orig_idx, (start, end) in indexed:
+        if busy_hosts and busy_hosts[0][0] &lt;= start:
+            _, hid = heapq.heappop(busy_hosts)
+        else:
+            hid = fleet_size
+            fleet_size += 1
+
+        assigned_host[orig_idx] = hid
+        heapq.heappush(busy_hosts, (end, hid))
+
+    return fleet_size, assigned_host</code></pre>
+<h2>4. Coding Archetype 2: Answer-Space Binary Search (Minimum Batch Drain Rate)</h2>
+<p>Another staple L5 phone-screen problem models <strong>SQS shard backlog draining or fulfillment conveyor pacing</strong> (isomorphic to monotonic rate search): given <code>N</code> independent backlog queues <code>batches[i]</code>, a worker processes at most <code>rate</code> items from a single queue per hour (idling the remainder of that hour if the queue empties early). Find the <strong>minimum integer <code>rate</code></strong> needed to drain all queues within <code>sla_hours</code>.</p>
+<h3>Three Rubric Details Interviewers Listen For</h3>
+<ol><li><strong>Upfront Infeasibility Guard</strong>: Since each non-empty queue consumes at least 1 hour regardless of throughput, <code>sla_hours &lt; count(non_empty)</code> is physically impossible — return <code>-1</code> in <code>O(1)</code>.</li><li><strong>Explicit Monotonicity Proof</strong>: Total hours <code>H(rate) = sum(ceil(b / rate))</code> is monotonically non-increasing with <code>rate</code>, partitioning <code>[1, max(batches)]</code> cleanly into <code>[False*, True*]</code>.</li><li><strong>Overflow-Safe Integer Ceiling</strong>: Avoid floating-point <code>math.ceil(b / rate)</code> (IEEE-754 precision loss above <code>2^53</code>) and prefer <code>1 + (b - 1) // rate</code> (which also avoids <code>b + rate</code> signed 32-bit overflow when ported to C++ or Java).</li></ol>
+<pre><code class="language-python">from typing import List
+
+
+def min_hourly_drain_rate(batches: List[int], sla_hours: int) -&gt; int:
+    &quot;&quot;&quot;
+    Computes the minimum per-hour per-queue drain rate to clear all backlogs within sla_hours.
+    Returns -1 if sla_hours is smaller than the number of non-empty queues.
+    Time: O(N * log(max(batches))) | Auxiliary Space: O(1).
+    &quot;&quot;&quot;
+    active = [b for b in batches if b &gt; 0]
+    if not active:
+        return 0
+    if sla_hours &lt; len(active):
+        return -1
+
+    lo, hi = 1, max(active)
+    if sla_hours == len(active):
+        return hi
+
+    def meets_sla(rate: int) -&gt; bool:
+        hours_needed = 0
+        for items in active:
+            hours_needed += (items - 1) // rate + 1
+            if hours_needed &gt; sla_hours:
+                return False
+        return True
+
+    while lo &lt; hi:
+        mid = lo + (hi - lo) // 2
+        if meets_sla(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+
+    return lo</code></pre>
+<h2>5. The Final 4-Minute No-Compiler Verification Checklist</h2>
+<p>Before handing control back to your interviewer on Chime:</p>
+<ol><li><strong>Degenerate Single-Queue Trace</strong>: Walk <code>batches = [9], sla_hours = 1</code> (<code>-&gt; 9</code>) and <code>batches = [9], sla_hours = 9</code> (<code>-&gt; 1</code>) to confirm <code>lo &lt; hi</code> terminates without off-by-one loops.</li><li><strong>Boundary Tie Trace</strong>: Walk <code>intervals = [(10, 20), (20, 35)]</code> and highlight <code>busy_hosts[0][0] &lt;= start</code> reusing Host <code>0</code>.</li><li><strong>Precise Complexity Callout</strong>: Explicitly state <code>M = max(batches)</code> when reporting <code>O(N log M)</code> time and <code>O(1)</code> auxiliary space so you never conflate value-domain binary search with <code>O(N log N)</code> comparison sorting.</li></ol>
+            <section style="margin-top: 2.2rem;"><h2>Frequently Asked Questions</h2><div class="faq-list"><div class="faq-item"><h3>How long is an Amazon SDE II (L5) Technical Phone Screen, and how is time split?</h3><p>Standard scheduling is 55–60 minutes on Amazon Chime plus an uncompiled shared code pad: roughly 18–22 minutes for two Leadership Principle questions (with 2–3 follow-up probes each), 28–32 minutes for a multi-part coding problem, and 5 minutes for reverse Q&amp;A.</p></div><div class="faq-item"><h3>What distinguishes an L5 LP answer from an L4 answer during the phone screen?</h3><p>L4 stories stop at fixing the immediate bug or completing an assigned ticket. L5 Inclined signals require independent ambiguity resolution (ruling out competing root-cause hypotheses with telemetry) and shipping a systemic Mechanism (automated CI gate, chaos test, or architectural simplification) quantified by before-and-after metrics.</p></div><div class="faq-item"><h3>Does Amazon's phone-screen editor execute code or run hidden test suites?</h3><p>LiveCode / Chime pads used in live phone screens do not compile or execute your solution. Interviewers grade your proactive constraint clarification, clean helper decomposition, explicit Big-O distinction (`O(N log M)` value-range vs. `O(N log N)` input-size), and line-by-line dry-run verification.</p></div><div class="faq-item"><h3>How quickly does Amazon release SDE II Phone Screen results in North America?</h3><p>Interviewers typically log written Inclined / Not Inclined feedback within 24 hours, and most experienced-hire candidates hear back from their recruiter within 1 to 3 business days to schedule the 4-round Virtual Onsite Loop.</p></div></div></section>
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">1-ON-1 INTERVIEW COACHING</span>
+              <h3 style="margin:0 0 0.5rem;">Practice This Loop 1-on-1</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                Book a free 30-min planning call or calibrate your live coding, OOD, and System Design trade-offs with a Senior+ FAANG or Quant mentor.
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="WeChat consultation QR" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>WeChat Advisor</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/en/contact">Book Mock Session</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">RELATED GUIDES</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/en/guides/openai-anthropic-swe-vo-interview-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI &amp; Anthropic SWE Virtual Onsite Guide (2026/2027): Multi-Part Coding &amp; LLM/Messaging System Design</a><a href="/en/guides/citadel-quant-swe-oa-coderpad-vo-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Citadel &amp; Citadel Securities SWE Guide (2026/2027): HackerRank OA &amp; CoderPad NBBO Order Book VO</a><a href="/en/guides/tiktok-oa-codesignal-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ TikTok CodeSignal OA Guide 2026/2027: 4 High-Frequency Questions &amp; 70-Minute Pacing Rubric</a><a href="/en/guides/amazon-sde-oa-vo-interview-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE Interview Process Guide (2026/2027): HackerRank OA, 4-Round VO Loop, OOD &amp; LP Rubric</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/en/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 380px; font-size: 0.88rem;">
+              Silicon Valley &amp; NYC Senior+ engineers delivering 1-on-1 North America SWE, MLE, and Quant technical interview coaching, OA diagnostics, VO mock interviews, and engineering resume reviews.
+            </p>
+          </div>
+          <div>
+            <h4>Navigation</h4>
+            <ul class="footer-links">
+              <li><a href="/en/">Home</a></li>
+              <li><a href="/en/coaching">1-on-1 Coaching &amp; Resume Prep</a></li>
+              <li><a href="/en/companies/">Company Interview Hubs</a></li>
+              <li><a href="/en/guides/">OA / VO Engineering Guides</a></li>
+              <li><a href="/en/mentors">Silicon Valley Mentors</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Free 30-Min Consultation</h4>
+            <ul class="footer-links">
+              <li>Email: <a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>WeChat Advisor: <a href="/en/contact#wechat">Scan QR to Schedule</a></li>
+              <li>Coverage: US PST / EST · UK/EU · APAC</li>
+              <li>Language: <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide">简体中文首页</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>1-on-1 North America SWE, MLE &amp; Quant Technical Interview Coaching</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

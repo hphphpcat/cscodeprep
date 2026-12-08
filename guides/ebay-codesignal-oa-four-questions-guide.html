@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eBay CodeSignal OA 四道真题完整拆解：从网格图形放置到数轴相邻同色增量维护 | CSCodePrep</title>
+    <meta name="description" content="深度复盘 eBay 近期 CodeSignal OA（GCA 四题制）真题：涵盖 Pivot 严格大小统计、首尾元音单词内部反转、五种固定方块左上优先放置模拟，以及数轴动态染色同色相邻对的 O(1) 增量更新实现。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="eBay CodeSignal OA 四道真题完整拆解：从网格图形放置到数轴相邻同色增量维护 | CSCodePrep" />
+    <meta property="og:description" content="深度复盘 eBay 近期 CodeSignal OA（GCA 四题制）真题：涵盖 Pivot 严格大小统计、首尾元音单词内部反转、五种固定方块左上优先放置模拟，以及数轴动态染色同色相邻对的 O(1) 增量更新实现。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="eBay CodeSignal OA 四道真题完整拆解：从网格图形放置到数轴相邻同色增量维护 | CSCodePrep" />
+    <meta name="twitter:description" content="深度复盘 eBay 近期 CodeSignal OA（GCA 四题制）真题：涵盖 Pivot 严格大小统计、首尾元音单词内部反转、五种固定方块左上优先放置模拟，以及数轴动态染色同色相邻对的 O(1) 增量更新实现。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"eBay CodeSignal OA 四道真题完整拆解：从网格图形放置到数轴相邻同色增量维护","description":"深度复盘 eBay 近期 CodeSignal OA（GCA 四题制）真题：涵盖 Pivot 严格大小统计、首尾元音单词内部反转、五种固定方块左上优先放置模拟，以及数轴动态染色同色相邻对的 O(1) 增量更新实现。","datePublished":"2026-10-27","dateModified":"2026-10-27","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/ebay-codesignal-oa-four-questions-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>eBay / CodeSignal</span></div>
+          <h1>eBay CodeSignal OA 四道真题完整拆解：从网格图形放置到数轴相邻同色增量维护</h1>
+          <p>深度复盘 eBay 近期 CodeSignal OA（GCA 四题制）真题：涵盖 Pivot 严格大小统计、首尾元音单词内部反转、五种固定方块左上优先放置模拟，以及数轴动态染色同色相邻对的 O(1) 增量更新实现。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-10-27</span> · <span>10 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>eBay 在线笔试采用标准 CodeSignal 4 题结构（70 分钟），核心策略是 12 分钟内秒杀 Q1/Q2，优先拿下代码更短、分值更高的 Q4，最后回头攻克模拟细节多的 Q3。</li><li>Q3 网格放置俄罗斯方块（A–E 固定朝向）不要手写冗长分支，直接把每种方块编码为相对坐标偏移列表 <code>(dr, dc)</code>，按行优先扫描首个全 0 合法锚点即可零失误 AC。</li><li>Q4 数轴覆盖染色切忌每次查询 <code>O(N)</code> 重扫全轴，只需在改色前后对 <code>coord - 1</code> 与 <code>coord + 1</code> 做先减旧贡献、再加新贡献的 <code>O(1)</code> 差分维护。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/ebay-codesignal-oa.svg" alt="eBay CodeSignal GCA 四道编程题时间分配与增量维护架构图" /><figcaption>eBay CodeSignal GCA 四道编程题时间分配与增量维护架构图</figcaption></figure>
+            <h2>一、eBay CodeSignal OA 考核结构与 70 分钟抢分策略</h2>
+<p>eBay 北美 SDE（含 New Grad、Intern 与社招初高级岗位）在线笔试长期依托 <strong>CodeSignal General Coding Assessment（GCA）</strong> 风格题库，单场限时 70 分钟完成 4 道题。很多刷过几百道题的候选人依然拿不到满分，根本原因不是算法不会，而是<strong>时间分配倒挂——在 Q3 二维大模拟上耗掉 40 分钟，导致思维量并不难的 Q4 来不及提交</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>题号</th><th>典型考点模型</th><th>目标耗时</th><th>高频丢分陷阱</th></tr></thead><tbody><tr><td><strong>Q1</strong></td><td>数组遍历与 Pivot 严格比较</td><td>3–4 分钟</td><td>漏看“等于 <code>pivot</code> 的元素不计入任何一侧”</td></tr><tr><td><strong>Q2</strong></td><td>字符串首尾元音判定与中间子串反转</td><td>6–8 分钟</td><td>大小写混排漏判、长度为 1 或 2 的短词切片越界</td></tr><tr><td><strong>Q3</strong></td><td><code>n × m</code> 网格五种固定形状左上角优先放置</td><td>25–28 分钟</td><td>形状坐标抄错、行列扫描顺序颠倒、边界越界</td></tr><tr><td><strong>Q4</strong></td><td>数轴覆盖染色 + 相邻同色坐标对实时统计</td><td>18–22 分钟</td><td>每次查询暴力全扫触发 <code>O(N · Q)</code> 超时、同色覆盖重复计数</td></tr></tbody></table></div>
+<blockquote><p>实战建议：进入考试先把 Q1、Q2 一遍跑通隐藏测试，<strong>直接跳到 Q4 写完 <code>O(1)</code> 增量维护拿稳高权重分</strong>，留出充裕的 25 分钟安心调试 Q3 的五种形状偏移表。</p></blockquote>
+<h2>二、Q1 &amp; Q2 快速满分实现：零失误模板</h2>
+<h3>1. 第一题：数组与基准值严格比较（Pivot Comparison）</h3>
+<p>给定整数数组 <code>numbers</code> 与基准整数 <code>pivot</code>，统计严格大于 <code>pivot</code> 的元素个数 <code>greater_cnt</code> 和严格小于 <code>pivot</code> 的元素个数 <code>less_cnt</code>：</p>
+<ul><li>若 <code>greater_cnt &gt; less_cnt</code> 返回 <code>&quot;greater&quot;</code>；</li><li>若 <code>greater_cnt &lt; less_cnt</code> 返回 <code>&quot;smaller&quot;</code>；</li><li>若两者相等返回 <code>&quot;tie&quot;</code>（注意等于 <code>pivot</code> 的元素直接忽略）。</li></ul>
+<pre><code class="language-python">from typing import List
+
+
+def compare_with_pivot(numbers: List[int], pivot: int) -&gt; str:
+    greater_cnt = 0
+    less_cnt = 0
+    for val in numbers:
+        if val &gt; pivot:
+            greater_cnt += 1
+        elif val &lt; pivot:
+            less_cnt += 1
+
+    if greater_cnt &gt; less_cnt:
+        return &quot;greater&quot;
+    if greater_cnt &lt; less_cnt:
+        return &quot;smaller&quot;
+    return &quot;tie&quot;</code></pre>
+<h3>2. 第二题：首尾元音单词内部反转（Text Analysis）</h3>
+<p>给定单词数组 <code>text</code>，若某个单词的首字符与末字符均为元音字母（<code>a, e, i, o, u</code>，不区分大小写），则<strong>保留首尾两个字符原位不变，仅将中间子串反转</strong>；否则保持原样。</p>
+<p>这里最容易踩坑的边界是单字符词（如 <code>&quot;A&quot;</code>）和双字符词（如 <code>&quot;AE&quot;</code>）：当 <code>len(word) &lt;= 2</code> 时中间子串为空，反转后依然是原词，代码必须兼容 <code>len(word) &lt; 3</code> 而不产生重复拼接（例如单字符 <code>&quot;A&quot;</code> 千万不能写成 <code>w[0] + w[-1]</code> 变成 <code>&quot;AA&quot;</code>）。</p>
+<pre><code class="language-python">from typing import List
+
+VOWELS = set(&quot;aeiouAEIOU&quot;)
+
+
+def transform_vowel_words(text: List[str]) -&gt; List[str]:
+    res: List[str] = []
+    for word in text:
+        if len(word) &gt;= 3 and word[0] in VOWELS and word[-1] in VOWELS:
+            res.append(word[0] + word[1:-1][::-1] + word[-1])
+        else:
+            res.append(word)
+    return res</code></pre>
+<p>时间复杂度为 <code>O(N · L)</code>（其中 <code>L</code> 为单词最大长度），远优于题面允许的 <code>O(N · L^2)</code> 上限。</p>
+<h2>三、Q3 深度拆解：二维网格图形放置（Grid Figure Placement）</h2>
+<h3>题意提炼与建模技巧</h3>
+<p>给定 <code>n × m</code> 初始全 <code>0</code> 矩阵，以及由 <code>'A'</code>–<code>'E'</code> 组成的序列 <code>figures</code>。每种字母代表一种固定朝向的方块（不可旋转、不可与已有非零格子重叠）：</p>
+<ul><li><strong>A</strong>：<code>1 × 1</code> 单格；</li><li><strong>B</strong>：<code>1 × 3</code> 水平三连格；</li><li><strong>C</strong>：<code>2 × 2</code> 正方形四格；</li><li><strong>D</strong>：<code>3 × 2</code> 左竖三格 + 中间行右凸一格（<code>T</code> 形侧放：<code>[(0,0), (1,0), (1,1), (2,0)]</code>）；</li><li><strong>E</strong>：<code>2 × 3</code> 上中一格 + 下排三连格（正置 <code>┴</code> 形：<code>[(0,1), (1,0), (1,1), (1,2)]</code>）。</li></ul>
+<p>按 <code>figures</code> 顺序依次放置，第 <code>k</code> 个图形（<code>1</code>-indexed）用数字 <code>k</code> 填充。每次选择<strong>行号 <code>r</code> 最小、同行内列号 <code>c</code> 最小</strong>的合法外接矩形左上角锚点 <code>(r, c)</code>。</p>
+<p><strong>高通过率写法</strong>：把每种形状统一抽象成 <code>(height, width, cells)</code> 元组，主循环逻辑完全复用，彻底杜绝复制粘贴 5 套 <code>if</code> 判断带来的下标笔误：</p>
+<pre><code class="language-python">from typing import Dict, List, Tuple
+
+# (bounding_height, bounding_width, relative_occupied_offsets)
+SHAPES: Dict[str, Tuple[int, int, List[Tuple[int, int]]]] = {
+    &quot;A&quot;: (1, 1, [(0, 0)]),
+    &quot;B&quot;: (1, 3, [(0, 0), (0, 1), (0, 2)]),
+    &quot;C&quot;: (2, 2, [(0, 0), (0, 1), (1, 0), (1, 1)]),
+    &quot;D&quot;: (3, 2, [(0, 0), (1, 0), (1, 1), (2, 0)]),
+    &quot;E&quot;: (2, 3, [(0, 1), (1, 0), (1, 1), (1, 2)]),
+}
+
+
+def place_figures_on_grid(n: int, m: int, figures: List[str]) -&gt; List[List[int]]:
+    grid = [[0] * m for _ in range(n)]
+
+    for idx, fig in enumerate(figures, start=1):
+        h, w, offsets = SHAPES[fig]
+        placed = False
+        for r in range(n - h + 1):
+            for c in range(m - w + 1):
+                if all(grid[r + dr][c + dc] == 0 for dr, dc in offsets):
+                    for dr, dc in offsets:
+                        grid[r + dr][c + dc] = idx
+                    placed = True
+                    break
+            if placed:
+                break
+
+    return grid</code></pre>
+<blockquote><p>现场核对要点：CodeSignal 不同题库变体偶尔会微调 <code>D</code> 或 <code>E</code> 的朝向，开写前务必对照题面配图花 20 秒核对这 4 个 <code>(dr, dc)</code> 偏移点，其余框架一字不用改。</p></blockquote>
+<h2>四、Q4 满分核心：数轴覆盖染色与相邻同色对 O(1) 增量维护</h2>
+<h3>为什么暴力法必挂隐藏用例</h3>
+<p>长度为 <code>length</code> 的数轴（坐标 <code>0 .. length - 1</code>）初始全部未染色（记为 <code>0</code>），每次查询 <code>[coord, color]</code>（<code>color &gt;= 1</code>）将位置 <code>coord</code> 涂成 <code>color</code>（若已有颜色则覆盖），每次操作后输出整个数轴上满足 <code>colors[i] == colors[i + 1] != 0</code> 的相邻坐标对总数。</p>
+<p>如果每次查询都遍历一次数轴，复杂度为 <code>O(length · Q)</code>，当 <code>length, Q &lt;= 10^5</code> 时运算量高达 <code>10^10</code> 直接 TLE。</p>
+<h3>局部贡献抵消法（Delta Maintenance）</h3>
+<p>观察到单次修改 <code>coord</code> <strong>最多只会影响两条相邻边</strong>：<code>(coord - 1, coord)</code> 与 <code>(coord, coord + 1)</code>。因此只需三步：</p>
+<ol><li><strong>撤销旧贡献</strong>：若 <code>colors[coord] != 0</code>，检查它与左邻 <code>coord - 1</code>、右邻 <code>coord + 1</code> 是否同色，每命中一侧就将 <code>same_pairs -= 1</code>；</li><li><strong>写入新颜色</strong>：执行 <code>colors[coord] = color</code>；</li><li><strong>累加新贡献</strong>：再次检查新颜色与左右邻居是否相等，每命中一侧就将 <code>same_pairs += 1</code>。</li></ol>
+<pre><code class="language-python">from typing import List
+
+
+def count_adjacent_same_colors(length: int, queries: List[List[int]]) -&gt; List[int]:
+    colors = [0] * length  # 0 denotes uncolored
+    same_pairs = 0
+    ans: List[int] = []
+
+    for coord, new_color in queries:
+        old_color = colors[coord]
+
+        # Step 1: subtract old adjacent equal pairs involving `coord`
+        if old_color != 0:
+            if coord &gt; 0 and colors[coord - 1] == old_color:
+                same_pairs -= 1
+            if coord + 1 &lt; length and colors[coord + 1] == old_color:
+                same_pairs -= 1
+
+        # Step 2: apply new color
+        colors[coord] = new_color
+
+        # Step 3: add new adjacent equal pairs involving `coord`
+        if new_color != 0:
+            if coord &gt; 0 and colors[coord - 1] == new_color:
+                same_pairs += 1
+            if coord + 1 &lt; length and colors[coord + 1] == new_color:
+                same_pairs += 1
+
+        ans.append(same_pairs)
+
+    return ans</code></pre>
+<p>单次查询严格 <code>O(1)</code>，总时间复杂度 <code>O(length + Q)</code>（若 <code>length</code> 高达 <code>10^9</code> 而 <code>Q &lt;= 10^5</code>，只需把 <code>colors</code> 数组换成 <code>dict</code> 哈希表存储已染色坐标，空间复杂度进一步降至 <code>O(Q)</code>）。</p>
+<h2>五、考前自检清单</h2>
+<ul><li><strong>Q2 短字符串测试</strong>：手测 <code>[&quot;A&quot;, &quot;AE&quot;, &quot;aBa&quot;, &quot;CodeSignal&quot;]</code>，确认不会把长度 1 的元音字母翻倍成 2 个字符。</li><li><strong>Q3 先外层行后内层列</strong>：题目要求优先选行最小、其次列最小，循环嵌套顺序必须是 <code>for r ...: for c ...:</code>，切勿写反。</li><li><strong>Q4 重复涂同色幂等性</strong>：当某个已染成颜色 <code>5</code> 的格子再次被涂成 <code>5</code> 时，“先减后加”逻辑必须保证 <code>same_pairs</code> 数值丝毫不变。</li></ul>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

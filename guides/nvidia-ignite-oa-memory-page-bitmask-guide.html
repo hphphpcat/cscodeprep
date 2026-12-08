@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NVIDIA Ignite HackerRank OA 真题解析：4KB 虚拟内存页判定与 32 位无溢出位掩码构造 | CSCodePrep</title>
+    <meta name="description" content="针对 NVIDIA Ignite 与系统软件方向 HackerRank OA，深入拆解两道高频底层位运算真题——判断两个 32 位地址是否同属一个 4KB 内存页，以及构造闭区间 [lo, hi] 的十六进制 32 位掩码，重点剖析 C/C++ 有符号算术右移与 32 位左移未定义行为（UB）陷阱。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="NVIDIA Ignite HackerRank OA 真题解析：4KB 虚拟内存页判定与 32 位无溢出位掩码构造 | CSCodePrep" />
+    <meta property="og:description" content="针对 NVIDIA Ignite 与系统软件方向 HackerRank OA，深入拆解两道高频底层位运算真题——判断两个 32 位地址是否同属一个 4KB 内存页，以及构造闭区间 [lo, hi] 的十六进制 32 位掩码，重点剖析 C/C++ 有符号算术右移与 32 位左移未定义行为（UB）陷阱。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NVIDIA Ignite HackerRank OA 真题解析：4KB 虚拟内存页判定与 32 位无溢出位掩码构造 | CSCodePrep" />
+    <meta name="twitter:description" content="针对 NVIDIA Ignite 与系统软件方向 HackerRank OA，深入拆解两道高频底层位运算真题——判断两个 32 位地址是否同属一个 4KB 内存页，以及构造闭区间 [lo, hi] 的十六进制 32 位掩码，重点剖析 C/C++ 有符号算术右移与 32 位左移未定义行为（UB）陷阱。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"NVIDIA Ignite HackerRank OA 真题解析：4KB 虚拟内存页判定与 32 位无溢出位掩码构造","description":"针对 NVIDIA Ignite 与系统软件方向 HackerRank OA，深入拆解两道高频底层位运算真题——判断两个 32 位地址是否同属一个 4KB 内存页，以及构造闭区间 [lo, hi] 的十六进制 32 位掩码，重点剖析 C/C++ 有符号算术右移与 32 位左移未定义行为（UB）陷阱。","datePublished":"2026-11-09","dateModified":"2026-11-09","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/nvidia-ignite-oa-memory-page-bitmask-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>NVIDIA / HackerRank</span></div>
+          <h1>NVIDIA Ignite HackerRank OA 真题解析：4KB 虚拟内存页判定与 32 位无溢出位掩码构造</h1>
+          <p>针对 NVIDIA Ignite 与系统软件方向 HackerRank OA，深入拆解两道高频底层位运算真题——判断两个 32 位地址是否同属一个 4KB 内存页，以及构造闭区间 [lo, hi] 的十六进制 32 位掩码，重点剖析 C/C++ 有符号算术右移与 32 位左移未定义行为（UB）陷阱。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-09</span> · <span>8 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>4KB 内存页等于 4096（2^12）字节，最低 12 位为页内偏移（Page Offset），高 20 位为虚拟页号（VPN），判定同页只需验证 <code>((addr1 ^ addr2) &gt;&gt; 12) == 0</code>。</li><li>构造 <code>[lo, hi]</code> 全 1 掩码时，若在 C/C++ 中直接写 <code>(1U &lt;&lt; (hi - lo + 1)) - 1</code>，当 <code>lo = 0, hi = 31</code> 时 <code>1U &lt;&lt; 32</code> 触发 C 标准未定义行为（x86 下常变成 <code>0</code>），必须提升到 <code>uint64_t</code>（<code>1ULL</code>）运算。</li><li>NVIDIA HackerRank OA 除两道编程题外通常附带 OS、虚拟内存、指针与测试相关的多选题，总时长约 90 分钟，提交前务必构造 <code>0x0fff</code> vs <code>0x1000</code> 及 <code>0xffffffff</code> 极限用例。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/nvidia-ignite-bitmask-oa.svg" alt="NVIDIA Ignite OA 32 位内存页号切分与无溢出位掩码构造示意图" /><figcaption>NVIDIA Ignite OA 32 位内存页号切分与无溢出位掩码构造示意图</figcaption></figure>
+            <h2>一、NVIDIA Ignite OA 测评特点：代码极短，但专抓底层细节</h2>
+<p>与互联网大厂偏爱动态规划或图论不同，<strong>NVIDIA（含 Ignite 早期项目、SWE Intern 与系统/驱动软件方向）</strong> 在 HackerRank 在线测评中非常看重候选人对二进制表示、内存寻址与无符号整数边界的掌控力。</p>
+<p>这类题往往十来行代码就能写完，但如果在 C/C++/Java 中忽略了<strong>有符号数算术右移补符号位</strong>或<strong>移位宽度等于类型位宽的未定义行为</strong>，就会在 HackerRank 隐藏极端测试点上莫名丢掉 30%–50% 的分数。</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>NVIDIA Ignite OA 实战信息</th></tr></thead><tbody><tr><td><strong>测评平台</strong></td><td>HackerRank（部分批次开启摄像头监考，收到链接后一般需在 48 小时内启动）</td></tr><tr><td><strong>题型构成</strong></td><td>2 道位运算/系统级编程题 + 若干 CS 基础选择题（OS、虚拟内存、位操作、代码阅读）</td></tr><tr><td><strong>考试时长</strong></td><td>约 90 分钟</td></tr><tr><td><strong>高频失分点</strong></td><td><code>int</code> 最高位 <code>1</code> 右移扩展、<code>(1 &lt;&lt; 32)</code> 溢出、十六进制前缀大小写与前导零格式</td></tr></tbody></table></div>
+<h2>二、真题一：判断两地址是否位于同一 4KB 内存页（Address on Same Page）</h2>
+<h3>题目要求与虚拟寻址原理</h3>
+<p>给定两个 32 位无符号内存地址 <code>addr1</code> 与 <code>addr2</code>（范围 <code>0 &lt;= addr1, addr2 &lt;= 2^32 - 1</code>），若它们位于同一个 <strong>4KB（4096 字节）内存页</strong>内则返回 <code>1</code>，否则返回 <code>0</code>。</p>
+<p>在页式虚拟内存系统中，页大小 <code>Page Size = 4096 = 2^12</code> 字节：</p>
+<ul><li><strong>Bits <code>[11 : 0]</code>（低 12 位）</strong>：页内偏移量（Page Offset），决定字节在该 4KB 页内的具体位置；</li><li><strong>Bits <code>[31 : 12]</code>（高 20 位）</strong>：页号（Page Frame / Virtual Page Number）。</li></ul>
+<p>只要两个地址的高 20 位完全一致，无论低 12 位相差多少，它们都落在同一个 4KB 页内。注意不能用 <code>abs(addr1 - addr2) &lt; 4096</code> 判断！例如 <code>0x00000fff</code>（第 0 页末尾）与 <code>0x00001000</code>（第 1 页开头）仅相差 1 字节，却横跨两个不同内存页。</p>
+<h3>C++ 与 Python 标准满分实现</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+
+int same_page(uint32_t addr1, uint32_t addr2) {
+    // Unsigned right shift guarantees zero-fill on the top bits.
+    // Equivalent bit-trick: return ((addr1 ^ addr2) &gt;&gt; 12) == 0 ? 1 : 0;
+    return (addr1 &gt;&gt; 12) == (addr2 &gt;&gt; 12) ? 1 : 0;
+}</code></pre>
+<pre><code class="language-python">def same_page(addr1: int, addr2: int) -&gt; int:
+    # Mask to 32-bit unsigned first to stay defensive against negative inputs
+    a = addr1 &amp; 0xFFFFFFFF
+    b = addr2 &amp; 0xFFFFFFFF
+    return 1 if (a &gt;&gt; 12) == (b &gt;&gt; 12) else 0</code></pre>
+<blockquote><p>关键防坑：如果用 Java（没有原生 <code>uint32</code>）编写且参数类型是 <code>int</code>，地址 <code>0x80000000</code> 是负数，必须使用无符号右移运算符 <code>&gt;&gt;&gt; 12</code> 而不是 <code>&gt;&gt; 12</code>，虽然两边同时算术右移在相等比较时巧合相等，但在涉及页号提取的场景养成 <code>&gt;&gt;&gt;</code> / <code>uint32_t</code> 习惯能彻底避免符号扩展 Bug。</p></blockquote>
+<h2>三、真题二：生成闭区间位掩码（Generate Bit Mask）</h2>
+<h3>题目要求与 <code>lo = 0, hi = 31</code> 致命陷阱</h3>
+<p>给定两个整数 <code>hi</code> 与 <code>lo</code>（满足 <code>0 &lt;= lo &lt;= hi &lt;= 31</code>），构造一个 32 位位掩码，将第 <code>lo</code> 位到第 <code>hi</code> 位（含两端，<code>0</code>-indexed 从最低有效位计起）全部置为 <code>1</code>，其余位置为 <code>0</code>，并以带 <code>&quot;0x&quot;</code> 前缀的小写十六进制字符串返回（例如 <code>lo = 0, hi = 2</code> 时二进制为 <code>111</code>，返回 <code>&quot;0x7&quot;</code>）。</p>
+<p><strong>为什么很多 C/C++ 选手只过了 85% 用例？</strong> 最直观的公式是：先生成 <code>width = hi - lo + 1</code> 个连续的 <code>1</code>，即 <code>(1 &lt;&lt; width) - 1</code>，再左移 <code>lo</code> 位。然而在 C/C++ 标准中，<strong>对 32 位整数左移大于或等于 32 位属于未定义行为（Undefined Behavior）</strong>。在 x86 指令集下，<code>SHL EAX, CL</code> 会把移位量对 32 取模：当 <code>lo = 0, hi = 31</code> 时，<code>width = 32</code>，<code>(1U &lt;&lt; 32) - 1</code> 实际执行成 <code>(1U &lt;&lt; 0) - 1 = 0</code>，直接把全 <code>1</code> 掩码算成 <code>0x0</code>！</p>
+<h3>64 位无溢出构造法（C++ &amp; Python）</h3>
+<p>把中间位移提升到 <code>uint64_t</code>（<code>1ULL</code>），由于 <code>width &lt;= 32 &lt; 64</code>，<code>1ULL &lt;&lt; 32</code> 完全合法且精确等于 <code>0x100000000ULL</code>，减 <code>1</code> 后得到 <code>0xffffffff</code>：</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+
+std::string set_mask(int hi, int lo) {
+    int width = hi - lo + 1;
+    uint64_t ones = (1ULL &lt;&lt; width) - 1ULL;
+    uint32_t mask = static_cast&lt;uint32_t&gt;(ones &lt;&lt; lo);
+
+    std::ostringstream oss;
+    oss &lt;&lt; &quot;0x&quot; &lt;&lt; std::hex &lt;&lt; std::nouppercase &lt;&lt; mask;
+    return oss.str();
+}</code></pre>
+<pre><code class="language-python">def set_mask(hi: int, lo: int) -&gt; str:
+    width = hi - lo + 1
+    mask = (((1 &lt;&lt; width) - 1) &lt;&lt; lo) &amp; 0xFFFFFFFF
+    return hex(mask)</code></pre>
+<h3>提交前必跑的 5 组边界自测表</h3>
+<div class="table-wrap"><table><thead><tr><th>测试输入 <code>(hi, lo)</code></th><th>掩码二进制含义</th><th>期望返回值</th><th>检验目的</th></tr></thead><tbody><tr><td><code>(2, 0)</code></td><td>最低 3 位置 <code>1</code></td><td><code>&quot;0x7&quot;</code></td><td>验证题面基础样例与无多余前导零</td></tr><tr><td><code>(0, 0)</code></td><td>仅最低位 Bit 0 置 <code>1</code></td><td><code>&quot;0x1&quot;</code></td><td>验证 <code>hi == lo</code> 单比特退化情况</td></tr><tr><td><code>(31, 31)</code></td><td>仅最高位 Bit 31 置 <code>1</code></td><td><code>&quot;0x80000000&quot;</code></td><td>验证符号位不会输出成负号 <code>&quot;-0x80000000&quot;</code></td></tr><tr><td><code>(31, 0)</code></td><td>32 位全 <code>1</code></td><td><code>&quot;0xffffffff&quot;</code></td><td>专门捕获 <code>1U &lt;&lt; 32</code> 溢出变 <code>0</code> 的 Bug</td></tr><tr><td><code>(15, 8)</code></td><td>次低字节全 <code>1</code></td><td><code>&quot;0xff00&quot;</code></td><td>验证中间区间左移对齐准确性</td></tr></tbody></table></div>
+<h2>四、NVIDIA CS 基础选择题高频复习清单</h2>
+<p>除了上述两道位运算编程题，同场 HackerRank 往往还配有 10–15 道计算机基础单选/多选题，建议考前花 30 分钟快速过一遍以下四个高频点：</p>
+<ol><li><strong>页表与 TLB 命中率计算</strong>：给出 TLB 访问耗时（如 <code>2ns</code>）、内存访问耗时（如 <code>100ns</code>）与 TLB Hit Ratio（如 <code>98%</code>），计算有效内存访问时间 <code>EMAT = 0.98 × (2 + 100) + 0.02 × (2 + 100 + 100)</code>。</li><li><strong>大小端序（Endianness）字节布局</strong>：<code>uint32_t x = 0x12345678</code> 在 Little-Endian 机器上最低地址字节存放的是 <code>0x78</code>。</li><li><strong>两数补码（Two's Complement）常用恒等式</strong>：<code>x &amp; (x - 1)</code> 清除最低位的 <code>1</code>；<code>x &amp; (-x)</code> 提取最低位的 <code>1</code>。</li><li><strong>C/C++ 指针常量与常量指针</strong>：<code>const int *p</code>（指向内容不可改）与 <code>int * const p</code>（指针本身指向不可改）的语法区分。</li></ol>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

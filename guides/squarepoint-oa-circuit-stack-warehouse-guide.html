@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Squarepoint OA 两道 Python 真题精讲：电路表达式栈解析与固定容量仓库对象生命周期 | CSCodePrep</title>
+    <meta name="description" content="深度拆解 Squarepoint OA 两道 Python 编程题：含逻辑与/或/非与方括号嵌套的电路表达式求值（Evaluating Circuit Expressions）栈解析，以及通过类变量 + 动态限额 + 成功标记守卫 __del__ 的固定容量仓库对象计数管理。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Squarepoint OA 两道 Python 真题精讲：电路表达式栈解析与固定容量仓库对象生命周期 | CSCodePrep" />
+    <meta property="og:description" content="深度拆解 Squarepoint OA 两道 Python 编程题：含逻辑与/或/非与方括号嵌套的电路表达式求值（Evaluating Circuit Expressions）栈解析，以及通过类变量 + 动态限额 + 成功标记守卫 __del__ 的固定容量仓库对象计数管理。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Squarepoint OA 两道 Python 真题精讲：电路表达式栈解析与固定容量仓库对象生命周期 | CSCodePrep" />
+    <meta name="twitter:description" content="深度拆解 Squarepoint OA 两道 Python 编程题：含逻辑与/或/非与方括号嵌套的电路表达式求值（Evaluating Circuit Expressions）栈解析，以及通过类变量 + 动态限额 + 成功标记守卫 __del__ 的固定容量仓库对象计数管理。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Squarepoint OA 两道 Python 真题精讲：电路表达式栈解析与固定容量仓库对象生命周期","description":"深度拆解 Squarepoint OA 两道 Python 编程题：含逻辑与/或/非与方括号嵌套的电路表达式求值（Evaluating Circuit Expressions）栈解析，以及通过类变量 + 动态限额 + 成功标记守卫 __del__ 的固定容量仓库对象计数管理。","datePublished":"2026-11-17","dateModified":"2026-11-17","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/squarepoint-oa-circuit-stack-warehouse-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Squarepoint / Python</span></div>
+          <h1>Squarepoint OA 两道 Python 真题精讲：电路表达式栈解析与固定容量仓库对象生命周期</h1>
+          <p>深度拆解 Squarepoint OA 两道 Python 编程题：含逻辑与/或/非与方括号嵌套的电路表达式求值（Evaluating Circuit Expressions）栈解析，以及通过类变量 + 动态限额 + 成功标记守卫 __del__ 的固定容量仓库对象计数管理。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-17</span> · <span>10 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Squarepoint OA 两道题都不难，但都藏着「顺序与生命周期」类陷阱：表达式题考嵌套与运算符优先级，仓库题考构造失败后析构是否误减计数。</li><li>电路表达式最稳妥的解法是<strong>中缀转后缀（Shunting-yard）再求值</strong>：一元 <code>!</code> 优先级最高，<code>&amp;</code> 高于 <code>|</code>，方括号当括号处理，一次性解决任意嵌套而不需要为多层括号写递归。</li><li>Fixed Size Warehouse 的关键陷阱是 <strong>Python 中 <code>__init__</code> 抛异常的对象依然会被 GC 调用 <code>__del__</code></strong>——必须用 <code>self._created = True</code> 成功标记来守卫析构中的计数递减，否则构造超限会引发计数雪崩。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/squarepoint-oa-circuit-stack-warehouse.svg" alt="Squarepoint Python OA 电路表达式栈解析与固定容量仓库对象生命周期架构图" /><figcaption>Squarepoint Python OA 电路表达式栈解析与固定容量仓库对象生命周期架构图</figcaption></figure>
+            <h2>一、Squarepoint OA 命题特点与两道题速览</h2>
+<p>Squarepoint Capital（量化对冲基金）的软件开发岗 OA 常用 Python 命题，重点考察<strong>语言特性层面的严谨性</strong>：第一题考逻辑表达式的结构化解析，第二题考 Python 对象生命周期（类变量、自定义异常、<code>__del__</code> 的副作用）。这两道题若只用「能过样例」的心态写，极易在边界用例翻车。</p>
+<div class="table-wrap"><table><thead><tr><th>题目</th><th>考察核心</th><th>推荐解法</th><th>隐藏陷阱</th></tr></thead><tbody><tr><td><strong>Q1：Evaluating Circuit Expressions</strong></td><td>逻辑表达式解析与优先级</td><td>中缀转后缀（Shunting-yard）+ RPN 求值</td><td><code>!</code> 一元前缀优先级高于 <code>&amp;</code>；<code>[ ]</code> 的括号语义</td></tr><tr><td><strong>Q2：Fixed Size Warehouse</strong></td><td>类变量计数 + 动态限额 + 自定义异常</td><td>类变量 <code>_count</code> + <code>_created</code> 成功标记守卫 <code>__del__</code></td><td>构造中抛异常后 <code>__del__</code> 仍被调用导致计数误减</td></tr></tbody></table></div>
+<h2>二、Question 1：电路表达式计算（Evaluating Circuit Expressions）</h2>
+<h3>1. 运算符优先级与括号约定</h3>
+<p>表达式由 <code>1</code>（True）、<code>0</code>（False）、二元运算符 <code>&amp;</code>（与）、<code>|</code>（或）、一元前缀 <code>!</code>（非）以及方括号 <code>[ ]</code> 组成，按嵌套结构求值。约定优先级（从高到低）：</p>
+<p><code>!</code>（一元非） &gt; <code>&amp;</code>（与） &gt; <code>|</code>（或）</p>
+<p>方括号 <code>[ ]</code> 与圆括号等价，用于改变优先级。例如 <code>![1 &amp; 0] | 1</code> 先算 <code>1 &amp; 0 = 0</code>，再 <code>!0 = 1</code>，最后 <code>1 | 1 = 1</code>。</p>
+<h3>2. 中缀转后缀（Shunting-yard）单趟全解</h3>
+<p>与其写「遇到 <code>]</code> 就弹栈」的递归，不如直接用经典 <strong>Shunting-yard 算法</strong>：把 <code>[ ]</code> 直接当作括号，一元 <code>!</code> 单独赋予最高优先级。这样任何嵌套深度都在一个循环内解决，且逻辑清晰不易错。</p>
+<pre><code class="language-python">from typing import List, Union
+
+
+def _apply(op: str, a: int, b: Union[int, None] = None) -&gt; int:
+    if op == &quot;!&quot;:
+        return 1 - a
+    if op == &quot;&amp;&quot;:
+        return a &amp; b
+    if op == &quot;|&quot;:
+        return a | b
+    raise ValueError(f&quot;Unknown operator: {op!r}&quot;)
+
+
+def evaluate_circuit(expression: str) -&gt; int:
+    &quot;&quot;&quot;
+    计算含 1/0、&amp;、|、! 与 [ ] 嵌套的逻辑表达式，返回 1 或 0。
+    &quot;&quot;&quot;
+    # 优先级表：! 最高，&amp; 次之，| 最低
+    precedence = {&quot;!&quot;: 3, &quot;&amp;&quot;: 2, &quot;|&quot;: 1}
+
+    # 中缀转后缀（Shunting-yard）
+    output: List[str] = []
+    op_stack: List[str] = []
+    i = 0
+    n = len(expression)
+
+    while i &lt; n:
+        ch = expression[i]
+        if ch == &quot; &quot;:
+            i += 1
+            continue
+
+        if ch in (&quot;0&quot;, &quot;1&quot;):
+            output.append(ch)
+        elif ch in (&quot;&amp;&quot;, &quot;|&quot;):
+            # 二元运算符：弹出优先级 &gt;= 自身的栈顶运算符
+            while op_stack and op_stack[-1] not in (&quot;[&quot;, &quot;]&quot;) and precedence.get(op_stack[-1], 0) &gt;= precedence[ch]:
+                output.append(op_stack.pop())
+            op_stack.append(ch)
+        elif ch == &quot;!&quot;:
+            op_stack.append(ch)
+        elif ch in (&quot;[&quot;, &quot;(&quot;):
+            op_stack.append(&quot;[&quot;)
+        elif ch in (&quot;]&quot;, &quot;)&quot;):
+            while op_stack and op_stack[-1] != &quot;[&quot;:
+                output.append(op_stack.pop())
+            if not op_stack:
+                raise ValueError(&quot;Unbalanced brackets&quot;)
+            op_stack.pop()  # 丢弃 '['
+        else:
+            raise ValueError(f&quot;Unexpected token: {ch!r}&quot;)
+        i += 1
+
+    while op_stack:
+        op = op_stack.pop()
+        if op in (&quot;[&quot;, &quot;]&quot;):
+            raise ValueError(&quot;Unbalanced brackets&quot;)
+        output.append(op)
+
+    # 后缀求值
+    val_stack: List[int] = []
+    for token in output:
+        if token in (&quot;0&quot;, &quot;1&quot;):
+            val_stack.append(int(token))
+        elif token == &quot;!&quot;:
+            if not val_stack:
+                raise ValueError(&quot;Invalid unary expression&quot;)
+            val_stack.append(_apply(&quot;!&quot;, val_stack.pop()))
+        elif token in (&quot;&amp;&quot;, &quot;|&quot;):
+            if len(val_stack) &lt; 2:
+                raise ValueError(&quot;Invalid binary expression&quot;)
+            b = val_stack.pop()
+            a = val_stack.pop()
+            val_stack.append(_apply(token, a, b))
+
+    return val_stack[0] if len(val_stack) == 1 else (_raise_expr())</code></pre>
+<blockquote><p>说明：以上是工业级鲁棒写法。考场若求快，也可用「两个栈 + 边遍历边算」的直观版本，但 Shunting-yard 对任意嵌套更稳妥，避免在多层 <code>[ ]</code> 时漏算优先级。</p></blockquote>
+<h3>3. 直观双栈考场速写版（备选）</h3>
+<pre><code class="language-python">def evaluate_circuit_simple(expr: str) -&gt; int:
+    ops: list[str] = []
+    vals: list[int] = []
+
+    def flush() -&gt; None:
+        while ops and ops[-1] != &quot;[&quot;:
+            op = ops.pop()
+            if op == &quot;!&quot;:
+                vals.append(1 - vals.pop())
+            elif op == &quot;&amp;&quot;:
+                b, a = vals.pop(), vals.pop()
+                vals.append(a &amp; b)
+            elif op == &quot;|&quot;:
+                b, a = vals.pop(), vals.pop()
+                vals.append(a | b)
+
+    for ch in expr:
+        if ch == &quot; &quot;:
+            continue
+        if ch in &quot;01&quot;:
+            vals.append(int(ch))
+        elif ch in (&quot;&amp;&quot;, &quot;|&quot;):
+            flush()
+            ops.append(ch)
+        elif ch == &quot;!&quot;:
+            ops.append(ch)
+        elif ch in &quot;[(&quot;:
+            ops.append(&quot;[&quot;)
+        elif ch in &quot;])&quot;:
+            flush()
+            ops.pop()
+    flush()
+    return vals[0]</code></pre>
+<h2>三、Question 2：固定容量仓库（Fixed Size Warehouse）</h2>
+<h3>1. 需求与生命周期陷阱</h3>
+<p>实现 <code>Product</code> 类与自定义异常 <code>UserLimitExceeded</code>：</p>
+<ul><li><code>Product(name)</code> 构造时从 <code>Limit.get_limit()</code> <strong>动态</strong>读取当前仓库容量上限；</li><li>维护全局（类变量）当前已创建的实例数量；若已达到上限，构造须抛出 <code>UserLimitExceeded</code>，错误信息含商品名与上限；</li><li>实现 <code>__del__()</code> 在实例被销毁时减少计数。</li></ul>
+<p><strong>最致命的坑</strong>：当 <code>__init__</code> 中因超限抛出 <code>UserLimitExceeded</code> 时，Python 依然会为该「半成品」对象调用 <code>__del__</code>（因为 <code>__init__</code> 抛异常后 <code>__new__</code> 已分配的对象会被回收）。若 <code>__del__</code> 无条件 <code>Product._count -= 1</code>，就会在<strong>本未成功创建</strong>的情况下多减一次，导致后续计数永远偏低。</p>
+<h3>2. 成功标记守卫的完整实现</h3>
+<pre><code class="language-python">class UserLimitExceeded(Exception):
+    def __init__(self, name: str, limit: int) -&gt; None:
+        super().__init__(f&quot;User limit exceeded for product '{name}' (limit: {limit})&quot;)
+        self.name = name
+        self.limit = limit
+
+
+class Limit:
+    &quot;&quot;&quot;题目给定的限额源，这里以可配置上限模拟动态获取。&quot;&quot;&quot;
+    _limit = 3
+
+    @classmethod
+    def get_limit(cls) -&gt; int:
+        return cls._limit
+
+    @classmethod
+    def set_limit(cls, value: int) -&gt; None:
+        cls._limit = value
+
+
+class Product:
+    _count = 0  # 类变量：当前已成功创建的实例总数
+
+    def __init__(self, name: str) -&gt; None:
+        self._created = False  # 成功创建标记，先置 False
+        self.name = name
+
+        limit = Limit.get_limit()
+        if Product._count &gt;= limit:
+            raise UserLimitExceeded(name, limit)
+
+        # 通过校验后再正式登记并标记成功
+        Product._count += 1
+        self._created = True
+
+    def __del__(self) -&gt; None:
+        # 只有真正成功登记过的实例才允许递减，防止构造抛异常后误减
+        if getattr(self, &quot;_created&quot;, False):
+            Product._count -= 1
+            self._created = False
+
+    @classmethod
+    def active_count(cls) -&gt; int:
+        return cls._count
+
+
+def warehouse_sequence(products: list[str], limit: int) -&gt; list[str]:
+    &quot;&quot;&quot;模拟题目要求的创建流程，返回操作结果说明列表。&quot;&quot;&quot;
+    Limit.set_limit(limit)
+    log: list[str] = []
+    for name in products:
+        try:
+            Product(name)
+            log.append(f&quot;created {name}&quot;)
+        except UserLimitExceeded as e:
+            log.append(f&quot;rejected {name} ({e.limit})&quot;)
+    return log</code></pre>
+<p>用 <code>limit = 2</code> 与 <code>products = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]</code> 验证：<code>A</code>、<code>B</code> 各成功创建（<code>_count</code> 依次为 1、2），<code>C</code> 触发 <code>UserLimitExceeded</code> 且<strong>由于 <code>_created</code> 为 False 不会在 <code>__del__</code> 里减计数</strong>，最终 <code>_count</code> 仍为 2。若删除该守卫，<code>C</code> 的 <code>__del__</code> 会把 <code>_count</code> 误减成 1，埋下隐藏用例必炸的雷。</p>
+<h2>四、Squarepoint OA 备考要点</h2>
+<ol><li><strong>Q1</strong>：写清楚优先级表再动手；<code>!</code> 是前缀一元运算，<code>&amp;</code>/<code>|</code> 是二元，别把 <code>!!1</code> 或 <code>!0&amp;1</code> 的求值顺序弄反。</li><li><strong>Q2</strong>：任何涉及 <code>__del__</code> 的题目，第一反应都是「构造失败时会不会被误减」；用成功标记或 <code>try/finally</code> 把计数变更与对象存活状态严格绑定。</li><li>两道题合计预计 30 分钟内可完成，留足时间给边界用例（空串、连续 <code>!</code>、括号不匹配、限额为 0）。</li></ol>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pinterest OA 三道真题硬核拆解：严格局部极值 O(N) 预处理、纯 Python 梯度下降与余弦 K-Means | CSCodePrep</title>
+    <meta name="description" content="深度解析 Pinterest 近期 SWE 与 MLE 在线笔试三道核心真题：双向严格单调局部极值 O(N) 游程预处理、禁用 NumPy 手写多特征线性回归梯度下降，以及基于余弦距离的 K-Means 质心迭代实现与空簇防御。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Pinterest OA 三道真题硬核拆解：严格局部极值 O(N) 预处理、纯 Python 梯度下降与余弦 K-Means | CSCodePrep" />
+    <meta property="og:description" content="深度解析 Pinterest 近期 SWE 与 MLE 在线笔试三道核心真题：双向严格单调局部极值 O(N) 游程预处理、禁用 NumPy 手写多特征线性回归梯度下降，以及基于余弦距离的 K-Means 质心迭代实现与空簇防御。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pinterest OA 三道真题硬核拆解：严格局部极值 O(N) 预处理、纯 Python 梯度下降与余弦 K-Means | CSCodePrep" />
+    <meta name="twitter:description" content="深度解析 Pinterest 近期 SWE 与 MLE 在线笔试三道核心真题：双向严格单调局部极值 O(N) 游程预处理、禁用 NumPy 手写多特征线性回归梯度下降，以及基于余弦距离的 K-Means 质心迭代实现与空簇防御。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Pinterest OA 三道真题硬核拆解：严格局部极值 O(N) 预处理、纯 Python 梯度下降与余弦 K-Means","description":"深度解析 Pinterest 近期 SWE 与 MLE 在线笔试三道核心真题：双向严格单调局部极值 O(N) 游程预处理、禁用 NumPy 手写多特征线性回归梯度下降，以及基于余弦距离的 K-Means 质心迭代实现与空簇防御。","datePublished":"2026-11-11","dateModified":"2026-11-11","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/pinterest-oa-local-maxima-gradient-descent-kmeans-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Pinterest / SWE &amp; MLE</span></div>
+          <h1>Pinterest OA 三道真题硬核拆解：严格局部极值 O(N) 预处理、纯 Python 梯度下降与余弦 K-Means</h1>
+          <p>深度解析 Pinterest 近期 SWE 与 MLE 在线笔试三道核心真题：双向严格单调局部极值 O(N) 游程预处理、禁用 NumPy 手写多特征线性回归梯度下降，以及基于余弦距离的 K-Means 质心迭代实现与空簇防御。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-11</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Pinterest OA 横跨传统数组与零依赖机器学习手写实现（Skeleton Code 填空模式），严禁导入 <code>numpy</code> 或 <code>scikit-learn</code>，且不可改动平台给定的函数签名。</li><li>局部最大值题要求左右 <code>localArea</code> 步内沿远离中心方向<strong>严格递减</strong>（相邻相等直接淘汰），通过左右双向严格单调递增跨度预处理可将 <code>O(N · K)</code> 压缩至严格 <code>O(N)</code>。</li><li>手写梯度下降必须对 <code>b</code> 与 <code>theta</code> 做<strong>同步参数更新</strong>（切忌原地边算边改污染本轮梯度）；余弦距离 K-Means 需防御零向量除零与空簇质心丢失。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/pinterest-oa-ml-coding.svg" alt="Pinterest OA 局部最大值单调跨度、无依赖线性梯度下降与余弦距离 K-Means 架构图" /><figcaption>Pinterest OA 局部最大值单调跨度、无依赖线性梯度下降与余弦距离 K-Means 架构图</figcaption></figure>
+            <h2>一、Pinterest OA 题型特征与判题约束</h2>
+<p>Pinterest 在线笔试（SWE / ML Engineer 方向）极具辨识度：不同于纯刷题模板，它经常在同一场测评中混合考察<strong>一维信号/序列边界判定</strong>与<strong>脱离第三方科学计算库的机器学习底层实现</strong>。平台通常给出预设的 <code>Skeleton Code</code>，考生只能在 <code># implement this</code> 区域补全逻辑。</p>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>核心算法任务</th><th>复杂度目标</th><th>考场高频挂点</th></tr></thead><tbody><tr><td><strong>题一：Local Maximum</strong></td><td>温度序列双向 <code>localArea</code> 严格单调极值索引</td><td><code>O(N)</code></td><td>只判 <code>a[i] &gt; neighbors</code> 漏判远端相邻递增/相等；左右越界截断写错</td></tr><tr><td><strong>题二：Gradient Descent</strong></td><td>纯标准库多维线性回归参数迭代与预测舍入</td><td><code>O(T · N · D)</code></td><td>原地更新 <code>theta</code> 导致同轮特征串扰；损失函数 <code>1/N</code> 与 <code>1/(2N)</code> 系数看反</td></tr><tr><td><strong>题三：Cosine K-Means</strong></td><td>余弦距离最近质心分配 + 均值更新迭代</td><td><code>O(T · N · K · D)</code></td><td>把欧氏距离当成余弦距离；迭代中某簇为空时触发 <code>ZeroDivisionError</code></td></tr></tbody></table></div>
+<blockquote><p>考前铁律：进入带 Skeleton 的题目后，前 90 秒先看顶部 <code>import</code> 白名单与注释里的损失公式常数（是 <code>MSE = (1/N) * sum(...)</code> 还是 <code>(1/2N) * sum(...)</code>），梯度前是否带系数 <code>2</code> 完全取决于题面定义。</p></blockquote>
+<h2>二、第一题：序列局部极值（Strict Local Maximum）</h2>
+<h3>题意还原与边界拆解</h3>
+<p>给定整数温度数组 <code>rawData</code> 与窗口半径 <code>localArea</code>（记为 <code>k</code>）。若下标 <code>i</code> 同时满足：</p>
+<ul><li>向左最多 <code>k</code> 步（即区间 <code>[max(0, i - k), i]</code>）从左往右<strong>严格递增</strong>到 <code>rawData[i]</code>；</li><li>向右最多 <code>k</code> 步（即区间 <code>[i, min(n - 1, i + k)]</code>）从 <code>rawData[i]</code> 开始往右<strong>严格递减</strong>；</li><li>若某一侧剩余元素不足 <code>k</code> 个，则该侧现存的所有元素都必须满足上述严格单调关系。</li></ul>
+<p>按升序返回所有合法下标 <code>i</code>。</p>
+<h3>为什么朴素双层循环容易踩坑？</h3>
+<p>许多候选人误以为只要 <code>rawData[i]</code> 大于窗口内所有元素即可，忽略了题面要求的是<strong>整段序列沿远离 <code>i</code> 的方向严格递减</strong>——例如 <code>rawData = [1, 3, 2, 5, 4, 2]</code>、<code>k = 3</code>，在 <code>i = 3</code>（值为 <code>5</code>）左侧序列是 <code>1, 3, 2, 5</code>，虽然 <code>5</code> 最大，但 <code>3 -&gt; 2</code> 出现了回落，不满足“从左到 <code>i</code> 始终严格递增”，因此 <code>i = 3</code> <strong>不合法</strong>。</p>
+<p>我们只需预处理两个数组：</p>
+<ul><li><code>left_inc[i]</code>：以 <code>i</code> 结尾的最长连续严格递增子段边数（即满足 <code>a[j] &lt; a[j+1]</code> 的连续步数）；</li><li><code>right_dec[i]</code>：以 <code>i</code> 起点向右的最长连续严格递减步数。</li></ul>
+<p>对任意位置 <code>i</code>，左侧实际需要满足的步数为 <code>need_left = min(i, k)</code>，右侧为 <code>need_right = min(n - 1 - i, k)</code>，只需 <code>O(1)</code> 判断 <code>left_inc[i] &gt;= need_left and right_dec[i] &gt;= need_right</code>。</p>
+<pre><code class="language-python">from typing import List
+
+
+def find_strict_local_maxima(raw_data: List[int], local_area: int) -&gt; List[int]:
+    n = len(raw_data)
+    if n == 0 or local_area &lt; 0:
+        return []
+
+    # left_inc[i]: 到达下标 i 时连续严格递增的步数
+    left_inc = [0] * n
+    for i in range(1, n):
+        if raw_data[i - 1] &lt; raw_data[i]:
+            left_inc[i] = left_inc[i - 1] + 1
+
+    # right_dec[i]: 从下标 i 向右连续严格递减的步数
+    right_dec = [0] * n
+    for i in range(n - 2, -1, -1):
+        if raw_data[i] &gt; raw_data[i + 1]:
+            right_dec[i] = right_dec[i + 1] + 1
+
+    ans: List[int] = []
+    for i in range(n):
+        need_left = min(i, local_area)
+        need_right = min(n - 1 - i, local_area)
+        if left_inc[i] &gt;= need_left and right_dec[i] &gt;= need_right:
+            ans.append(i)
+    return ans</code></pre>
+<h2>三、第二题：纯 Python 线性回归梯度下降（Zero-Library Gradient Descent）</h2>
+<h3>数学推导与同步更新规范</h3>
+<p>在不使用任何第三方包的条件下，给定训练集 <code>x_train</code>（<code>N × D</code> 浮点矩阵）、标签 <code>y_train</code>（长度 <code>N</code>）、学习率 <code>alpha</code>、迭代轮数 <code>iterations</code> 以及测试样本 <code>x_test</code>。模型预测方程为：</p>
+<p><code>y_hat[i] = b + sum_{j=0..D-1} theta[j] * x_train[i][j]</code></p>
+<p>在标准均方误差 <code>L = (1 / (2N)) * sum (y_hat[i] - y[i])^2</code> 定义下（若题面采用 <code>1 / N</code> 不含 <code>1/2</code>，把下方梯度乘以 <code>2.0</code> 即可）：</p>
+<ul><li>偏置项偏导：<code>db = (1 / N) * sum_{i} (y_hat[i] - y[i])</code></li><li>权重第 <code>j</code> 维偏导：<code>dtheta[j] = (1 / N) * sum_{i} (y_hat[i] - y[i]) * x_train[i][j]</code></li></ul>
+<pre><code class="language-python">import random
+from typing import List
+
+
+def linear_regression_gd(
+    x_train: List[List[float]],
+    y_train: List[float],
+    x_test: List[List[float]],
+    alpha: float = 0.01,
+    iterations: int = 1000,
+    mse_scale_two: bool = False,
+    seed: int = 42,
+) -&gt; List[float]:
+    n_samples = len(x_train)
+    n_features = len(x_train[0]) if n_samples &gt; 0 else 0
+
+    rng = random.Random(seed)
+    b = rng.uniform(-0.01, 0.01)
+    theta = [rng.uniform(-0.01, 0.01) for _ in range(n_features)]
+    factor = (2.0 / n_samples) if mse_scale_two else (1.0 / n_samples)
+
+    for _ in range(iterations):
+        grad_b = 0.0
+        grad_theta = [0.0] * n_features
+
+        for row, target in zip(x_train, y_train):
+            pred = b + sum(w * x for w, x in zip(theta, row))
+            err = pred - target
+            grad_b += err
+            for j in range(n_features):
+                grad_theta[j] += err * row[j]
+
+        # 同步更新 b 与全部 theta 分量
+        b -= alpha * factor * grad_b
+        for j in range(n_features):
+            theta[j] -= alpha * factor * grad_theta[j]
+
+    predictions: List[float] = []
+    for row in x_test:
+        pred = b + sum(w * x for w, x in zip(theta, row))
+        predictions.append(round(pred, 2))
+    return predictions</code></pre>
+<p><strong>工程细节提示</strong>：若题面提供了固定的 <code>random.seed</code> 或初始权重向量，请务必保留 Skeleton 原有的初始化语句，不要自行覆盖随机数种子，否则隐藏测试点比对参数收敛轨迹时可能出现微小浮点偏差。</p>
+<h2>四、第三题：基于余弦距离的 K-Means 聚类（Cosine K-Means）</h2>
+<h3>算法流程与数值鲁棒性</h3>
+<p>给定二维浮点数据集 <code>data</code>（<code>N × D</code>）、簇数 <code>k</code>、初始质心 <code>initial_centroids</code>（<code>k × D</code>）与迭代次数 <code>iterations</code>，执行标准两步迭代：</p>
+<ol><li><strong>分配步（Assignment）</strong>：计算每个样本 <code>x</code> 到每个质心 <code>c_m</code> 的余弦距离 <code>1 - (x · c_m) / (||x|| * ||c_m||)</code>，归入距离最小的簇（距离并列时取下标更小的簇 <code>m</code>）；</li><li><strong>更新步（Update）</strong>：对每个非空簇计算所有成员在各维度上的算术平均值作为新质心；若某个簇在本轮没有分配到任何样本，则<strong>保留上一轮原质心不变</strong>，防止除零崩溃。</li></ol>
+<pre><code class="language-python">import math
+from typing import List
+
+
+def cosine_distance(u: List[float], v: List[float]) -&gt; float:
+    dot = 0.0
+    norm_u = 0.0
+    norm_v = 0.0
+    for a, b in zip(u, v):
+        dot += a * b
+        norm_u += a * a
+        norm_v += b * b
+    denom = math.sqrt(norm_u) * math.sqrt(norm_v)
+    if denom == 0.0:
+        return 1.0
+    # 截断浮点误差至 [-1, 1]
+    cos_sim = max(-1.0, min(1.0, dot / denom))
+    return 1.0 - cos_sim
+
+
+def kmeans_cosine_clustering(
+    data: List[List[float]],
+    k: int,
+    initial_centroids: List[List[float]],
+    iterations: int,
+) -&gt; List[int]:
+    if not data or k &lt;= 0:
+        return []
+
+    dim = len(data[0])
+    centroids = [list(c) for c in initial_centroids]
+    labels = [0] * len(data)
+
+    for _ in range(iterations):
+        clusters: List[List[int]] = [[] for _ in range(k)]
+
+        # Step 1: 样本分配至余弦距离最近的质心
+        for idx, point in enumerate(data):
+            best_cluster = 0
+            best_dist = cosine_distance(point, centroids[0])
+            for c_idx in range(1, k):
+                d = cosine_distance(point, centroids[c_idx])
+                if d &lt; best_dist:
+                    best_dist = d
+                    best_cluster = c_idx
+            labels[idx] = best_cluster
+            clusters[best_cluster].append(idx)
+
+        # Step 2: 逐簇更新质心均值
+        for c_idx in range(k):
+            member_ids = clusters[c_idx]
+            if not member_ids:
+                continue
+            new_center = [0.0] * dim
+            for idx in member_ids:
+                for j in range(dim):
+                    new_center[j] += data[idx][j]
+            inv_cnt = 1.0 / len(member_ids)
+            centroids[c_idx] = [val * inv_cnt for val in new_center]
+
+    return labels</code></pre>
+<h3>考前自检清单</h3>
+<ul><li><strong>最后一次迭代后的标签一致性</strong>：注意题面要求返回的是“完成 <code>iterations</code> 次质心更新后再重新分配一次的结果”，还是“第 <code>iterations</code> 轮分配步产生的结果”。如不确定，用题目自带 Sample Case 手算 1 轮核对即可立即确认。</li><li><strong>浮点精度与并列规则</strong>：比较 <code>d &lt; best_dist</code> 时采用严格小于号 <code>&lt;</code>，天然保证并列最小距离时选中编号较小的质心。</li></ul>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

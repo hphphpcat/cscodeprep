@@ -1,53 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Google &amp; Meta SWE Interview Process (2026/2027): Coding Rubric &amp; System Design Hub | CSCodePrep</title>
-    <meta name="description" content="Side-by-side 2026/2027 interview playbook for Google (L3–L5) and Meta (E3–E5): graph &amp; search scaling, Hiring Committee rubrics, and Meta's 40-min two-question no-execution format." />
+    <title>Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep</title>
+    <meta name="description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
     <link rel="canonical" href="https://cscodeprep.com/companies/google-swe-loop/" />
-    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/companies/google-swe-loop/" />
-    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/zh/companies/google-swe-loop/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/companies/google-swe-loop/" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/companies/google-swe-loop/" />
     <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/companies/google-swe-loop/" />
-    <link rel="alternate" type="application/rss+xml" title="CSCodePrep Engineering Interview Guides RSS" href="https://cscodeprep.com/sitemap.rss" />
-    <meta property="og:locale" content="en_US" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Google &amp; Meta SWE Interview Process (2026/2027): Coding Rubric &amp; System Design Hub | CSCodePrep" />
-    <meta property="og:description" content="Side-by-side 2026/2027 interview playbook for Google (L3–L5) and Meta (E3–E5): graph &amp; search scaling, Hiring Committee rubrics, and Meta's 40-min two-question no-execution format." />
+    <meta property="og:title" content="Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep" />
+    <meta property="og:description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
     <meta property="og:url" content="https://cscodeprep.com/companies/google-swe-loop/" />
     <meta property="og:site_name" content="CSCodePrep" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Google &amp; Meta SWE Interview Process (2026/2027): Coding Rubric &amp; System Design Hub | CSCodePrep" />
-    <meta name="twitter:description" content="Side-by-side 2026/2027 interview playbook for Google (L3–L5) and Meta (E3–E5): graph &amp; search scaling, Hiring Committee rubrics, and Meta's 40-min two-question no-execution format." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Meta allow running code during SWE interviews?","acceptedAnswer":{"@type":"Answer","text":"No — Meta's CoderPad disables execution during SWE Coding rounds, making manual pointer tracing mandatory."}},{"@type":"Question","name":"Does Google L4 include a System Design round?","acceptedAnswer":{"@type":"Answer","text":"Usually L3 and L4 loops consist of 3 Coding rounds plus 1 Googleyness & Leadership round; System Design is standard at L5+."}},{"@type":"Question","name":"How fast should I finish Q1 in a Meta Coding screen?","acceptedAnswer":{"@type":"Answer","text":"Target 15–17 minutes including dry-run verification so you keep 20+ minutes for the harder Q2 and its follow-up."}},{"@type":"Question","name":"Can CSCodePrep run timed no-execution mocks graded on exact rubrics?","acceptedAnswer":{"@type":"Answer","text":"Yes — book a 1-on-1 Google or Meta calibration loop with written 4-axis rubric feedback."}}]}</script>
+    <meta name="twitter:title" content="Google &amp; Meta SWE 2026/2027 面试考纲：图论分布式搜索、HC 评分与 Meta 40 分钟双题指南 | CSCodePrep" />
+    <meta name="twitter:description" content="全面对比 Google L3/L4/L5 与 Meta E3/E4/E5 2026/2027 面试流程与评分 Rubric：双向 BFS 与倒排索引分片、Meta 无执行 CoderPad 变体挂点诊断与高效 Dry Run。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Google 2026/2027 面试还会发纯白板/无自动补全编辑器吗？","acceptedAnswer":{"@type":"Answer","text":"Google 专用面试编辑器依然保持极简风格（无代码执行、无强 IDE 自动补全），强烈建议赛前用纯文本模式练习手写语法与边界追踪。"}},{"@type":"Question","name":"Meta 面试第二题没来得及写完还有希望通过吗？","acceptedAnswer":{"@type":"Answer","text":"极难。Meta 对 Coding 吞吐量要求极其刚性，标准节奏是前 15–17 分钟解决第一题（含 Dry Run），留足 20 分钟以上彻底完成第二题。"}},{"@type":"Question","name":"Google L4 考不考 System Design？","acceptedAnswer":{"@type":"Answer","text":"绝大多数 L3/L4 候选人以 3 轮 Coding + 1 轮 Googleyness 为主，L5（Senior）必考分布式 System Design。"}},{"@type":"Question","name":"可以针对 Google HC Rubric 或 Meta 40 分钟双题做 1v1 压测吗？","acceptedAnswer":{"@type":"Answer","text":"可以。预约后会严格按 45 分钟禁运行模式做双题计时演练，并逐项出具四维 Rubric 诊断反馈。"}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/theme.css" />
   </head>
     <body>
-      <a class="sr-skip" href="#content">Skip to main content</a>
+      <a class="sr-skip" href="#content">跳到主要内容</a>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand-link" href="/" aria-label="CSCodePrep Home">
           <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
           <span class="brand-text">
             <span class="brand-title">CSCodePrep</span>
-            <span class="brand-sub">North America SWE & MLE Interview Lab</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
           </span>
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
         <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
           <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/coaching">Coaching</a></li>
-            <li><a href="/companies/" aria-current="page">Company Hubs</a></li>
-            <li><a href="/guides/">Guides</a></li>
-            <li><a href="/mentors">Mentors</a></li>
-            <li><a href="/contact" class="nav-cta">Book 1-on-1 Prep</a></li>
-            <li><a href="/zh/companies/google-swe-loop/" class="lang-btn" hreflang="zh-CN">中文</a></li>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/" aria-current="page">大厂考纲</a></li>
+            <li><a href="/guides/">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/companies/google-swe-loop/" class="lang-btn" hreflang="en">EN</a></li>
           </ul>
         </nav>
       </div>
@@ -55,9 +55,9 @@
       <main id="content">
         <section class="page-banner">
           <div class="container">
-            <div class="breadcrumb"><a href="/">Home</a> / <a href="/companies/">Company Hubs</a> / <span>GOOGLE</span></div>
-            <h1>Google &amp; Meta 2026/2027 SWE Interview Rubric Hub</h1>
-            <p>Google rewards low-hint algorithmic derivation on open-ended problems, while Meta grades raw 40-minute execution speed and proactive line-by-line dry runs without a Run button.</p>
+            <div class="breadcrumb"><a href="/">首页</a> / <a href="/companies/">大厂考纲</a> / <span>GOOGLE</span></div>
+            <h1>Google &amp; Meta 2026/2027 SWE 全流程考纲与评分 Rubric 中心</h1>
+            <p>Google 看重“从模糊开放题推导最优算法与清晰代码抽象”，Meta 看重“40 分钟无运行环境下连解两道变体题并主动 Dry Run”。一页打通两大顶级大厂的 Hiring Committee 过关密码。</p>
           </div>
         </section>
 
@@ -66,26 +66,26 @@
             <div class="section-head">
               <div>
                 <p class="section-label">GOOGLE LOOP MATRIX</p>
-                <h2>Google (L3–L5) vs. Meta (E3–E5) Format Comparison</h2>
-                <p class="section-sub">Calibrate your pacing and communication style to the exact rubric in front of you.</p>
+                <h2>Google (L3–L5) vs. Meta (E3–E5) 核心考核对照</h2>
+                <p class="section-sub">精准区分两家风格差异，避免把背模板习惯带错考场。</p>
               </div>
-              <a class="btn btn-primary" href="/contact">Book Targeted Mock</a>
+              <a class="btn btn-primary" href="/contact">预约 1v1 模拟面试</a>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Stage</th>
-                    <th>Format & Timing</th>
-                    <th>Core Rubric Focus</th>
-                    <th>Common Pitfall</th>
+                    <th>考核阶段</th>
+                    <th>时长与形式</th>
+                    <th>核心评分重点</th>
+                    <th>常见失分点</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>Google · Phone + 3 Coding VOs</strong></td><td>45m 1 Open Problem + Deep Follow-Ups</td><td>Graphs (BFS/Dijkstra/Topo), intervals, trees/DP, modular abstractions</td><td>Jumping straight to memorized templates without clarifying constraints</td></tr>
-                  <tr><td><strong>Google · System Design (L5+)</strong></td><td>45m Distributed Architecture</td><td>Inverted index sharding, consistent hashing, distributed search fan-out</td><td>Ignoring shard hotspots and tail-latency straggler mitigation</td></tr>
-                  <tr><td><strong>Meta · Phone + 2 Coding VOs</strong></td><td>45m (Run Disabled) — 2 Questions</td><td>Classic problems twisted with O(1) space or imbalanced-scale constraints</td><td>Spending 25m on Q1 and leaving Q2 unfinished; skipping manual dry-runs</td></tr>
-                  <tr><td><strong>Meta · Design &amp; PE Track</strong></td><td>45m Product/Infra SD or Linux Systems</td><td>Feed/messaging storage trade-offs; streaming file joins &amp; USE Linux triage</td><td>Loading 50GB logs with <code>readlines()</code> in PE coding; unsystematic triage</td></tr>
+                  <tr><td><strong>Google · 电话面 + 3 轮 Coding VO</strong></td><td>45 分钟 1 道开放式深挖题（支持多级 Follow-up）</td><td>图论（最短路/拓扑/双向 BFS）、区间/扫描线、树与动态规划、代码模块化</td><td>直接背现成套路忽略题意澄清，或代码写完不做复杂度/边界分析</td></tr>
+                  <tr><td><strong>Google · System Design (L5+) &amp; Googleyness</strong></td><td>45m 分布式架构 + 45m 行为面</td><td>倒排索引分片、一致性哈希、大规模批流检索与包容协作案例</td><td>忽视超大规模数据倾斜与热点 Shard 治理</td></tr>
+                  <tr><td><strong>Meta · 电面 + 2 轮 Coding VO</strong></td><td>45 分钟（禁用 Run 按钮）连写 2 题</td><td>原题加空间/规模约束（如 O(1) 空间 LCA、极度不均衡稀疏向量点积）</td><td>第一题超时写不完第二题；写完不做逐行指针 Dry Run 被考官抓 Bug</td></tr>
+                  <tr><td><strong>Meta · Product/Infra Design &amp; PE Track</strong></td><td>45 分钟架构/Linux 排障</td><td>高吞吐 Feed/消息存储权衡；PE 岗考察流式大文件处理与 USE Linux 排障</td><td>PE 编码一次性 <code>readlines()</code> 爆内存；排障无分层逻辑瞎猜</td></tr>
                 </tbody>
               </table>
             </div>
@@ -97,29 +97,29 @@
             <div class="section-head">
               <div>
                 <p class="section-label">CALIBRATION RUBRICS</p>
-                <h2>High-Signal Grading Takeaways</h2>
+                <h2>关键高分评分标准（Strong Hire 要点）</h2>
               </div>
             </div>
             <div class="grid-3">
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 01</span>
-                  <h3>Google HC Prizes Low-Hint Signal</h3>
-                  <p>State brute-force vs. optimal trade-offs in 2 minutes, write clean helper functions, and drive follow-up scaling proactively.</p>
+                  <h3>Google HC 最看重“无提示推进（Low Hint）”</h3>
+                  <p>写代码前先用 2 分钟把暴力解与最优解的复杂度边界讲透；遇到 Follow-up 时主动拆分子问题，把考官变成合作者而非提示机。</p>
                 </div>
               </article>
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 02</span>
-                  <h3>Meta Verification Separates Hire from Strong Hire</h3>
-                  <p>With execution disabled, walk a concrete trace line-by-line through normal and edge inputs. Catching your own off-by-one bug boosts your score.</p>
+                  <h3>Meta Verification 维度决定 Strong Hire</h3>
+                  <p>禁用运行环境下，写完代码必须亲自挑 1 个常规例 + 1 个边界例逐行口述变量变化，自己抓出 Off-by-one 反而加分。</p>
                 </div>
               </article>
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 03</span>
-                  <h3>Drill O(1) Space &amp; Streaming Twists</h3>
-                  <p>Prepare parent-pointer LCA without HashSets, binary-search sparse dot products, and streaming top-K heaps before loop day.</p>
+                  <h3>提前练熟 O(1) 空间与流式变体</h3>
+                  <p>Meta 极爱在经典题上砍掉 HashMap 空间预算或改大文件流式输入，平时刷题务必同时掌握空间压缩版。</p>
                 </div>
               </article>
             </div>
@@ -131,30 +131,41 @@
             <div class="section-head">
               <div>
                 <p class="section-label">PLAYBOOKS &amp; GUIDES</p>
-                <h2>Related Engineering Guides</h2>
+                <h2>配套深度 OA 真题与 VO 面经文章</h2>
               </div>
             </div>
             <div class="grid-2">
               <article class="card">
                 <div>
-                  <span class="card-kicker">Amazon / NG &amp; L4–L5 SDE</span>
-                  <h3><a href="/guides/amazon-sde-oa-vo-interview-guide">Amazon SDE Interview Process Guide (2026/2027): HackerRank OA, 4-Round VO Loop, OOD &amp; LP Rubric</a></h3>
-                  <p>End-to-end preparation guide for Amazon North America SDE I (New Grad) and SDE II (L5) loops: HackerRank OA + Work Style Simulation traps, extensible Locker/Parking OOD, heap-based interval scheduling, and how Bar Raisers score Leadership Principles.</p>
+                  <span class="card-kicker">Google</span>
+                  <h3><a href="/guides/google-graph-distributed-search-guide">Google L4/L5 图论与分布式搜索面试全景指南：从双向 BFS 到倒排索引分片</a></h3>
+                  <p>系统拆解 Google L4/L5 面试中最常出现的两类高区分度考核：复杂图论建模（状态扩展 Dijkstra、双向 BFS、动态连通性）与大规模分布式倒排搜索的尾延迟控制。</p>
                 </div>
                 <div class="card-foot">
-                  <span>2026-11-28</span>
-                  <a class="link-accent" href="/guides/amazon-sde-oa-vo-interview-guide">Read Guide →</a>
+                  <span>2026-11-23</span>
+                  <a class="link-accent" href="/guides/google-graph-distributed-search-guide">阅读全文 →</a>
                 </div>
               </article>
               <article class="card">
                 <div>
-                  <span class="card-kicker">Uber / L4 &amp; L5A SWE</span>
-                  <h3><a href="/guides/uber-interview-process-oa-system-design">Uber SWE Interview Process Guide (2026/2027): CodeSignal OA, Graph Coding &amp; Surge Pricing System Design</a></h3>
-                  <p>Deep-dive guide to Uber's 2026/2027 SWE &amp; Backend interview loop: CodeSignal screening expectations, multi-source graph &amp; Dijkstras live coding, and production architecture for real-time H3 geo-sharded dispatch &amp; surge pricing.</p>
+                  <span class="card-kicker">Meta / E3–E5 SWE &amp; PE</span>
+                  <h3><a href="/guides/meta-swe-pe-oa-vo-rubric-guide">Meta SWE / Production Engineer 2026/2027 电面与 VO 全攻略：40 分钟双题 Rubric 与变体挂点诊断</a></h3>
+                  <p>深度拆解 Meta（Facebook）2026/2027 北美 E3/E4/E5 SWE 与 Production Engineer（PE）面试官真实评分 Rubric：剖析“40 分钟禁用运行按钮连写两道变体题”的速度陷阱、无父指针 vs 有父指针 O(1) 空间 LCA、流式大文件解析与 Linux 排障高频追问。</p>
                 </div>
                 <div class="card-foot">
-                  <span>2026-11-24</span>
-                  <a class="link-accent" href="/guides/uber-interview-process-oa-system-design">Read Guide →</a>
+                  <span>2026-11-26</span>
+                  <a class="link-accent" href="/guides/meta-swe-pe-oa-vo-rubric-guide">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">求职规划</span>
+                  <h3><a href="/guides/north-america-tech-loop-preparation-playbook">2026 北美 SDE / MLE 求职时间线与多轮 Loop 体力节奏管理手册</a></h3>
+                  <p>面向正在规划北美秋招与社招跳槽的工程师，提供可执行的 8 周分层冲刺路线、Tiered 公司投递与内推节奏、多轮 Onsite 拆分技巧及同步 Offer 谈判时间窗管理。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-11-08</span>
+                  <a class="link-accent" href="/guides/north-america-tech-loop-preparation-playbook">阅读全文 →</a>
                 </div>
               </article>
             </div>
@@ -166,14 +177,14 @@
             <div class="section-head">
               <div>
                 <p class="section-label">FAQ</p>
-                <h2>Frequently Asked Questions</h2>
+                <h2>高频备考疑问</h2>
               </div>
             </div>
             <div class="faq-list">
-              <div class="faq-item"><h3>Does Meta allow running code during SWE interviews?</h3><p>No — Meta's CoderPad disables execution during SWE Coding rounds, making manual pointer tracing mandatory.</p></div>
-              <div class="faq-item"><h3>Does Google L4 include a System Design round?</h3><p>Usually L3 and L4 loops consist of 3 Coding rounds plus 1 Googleyness &amp; Leadership round; System Design is standard at L5+.</p></div>
-              <div class="faq-item"><h3>How fast should I finish Q1 in a Meta Coding screen?</h3><p>Target 15–17 minutes including dry-run verification so you keep 20+ minutes for the harder Q2 and its follow-up.</p></div>
-              <div class="faq-item"><h3>Can CSCodePrep run timed no-execution mocks graded on exact rubrics?</h3><p>Yes — book a 1-on-1 Google or Meta calibration loop with written 4-axis rubric feedback.</p></div>
+              <div class="faq-item"><h3>Google 2026/2027 面试还会发纯白板/无自动补全编辑器吗？</h3><p>Google 专用面试编辑器依然保持极简风格（无代码执行、无强 IDE 自动补全），强烈建议赛前用纯文本模式练习手写语法与边界追踪。</p></div>
+              <div class="faq-item"><h3>Meta 面试第二题没来得及写完还有希望通过吗？</h3><p>极难。Meta 对 Coding 吞吐量要求极其刚性，标准节奏是前 15–17 分钟解决第一题（含 Dry Run），留足 20 分钟以上彻底完成第二题。</p></div>
+              <div class="faq-item"><h3>Google L4 考不考 System Design？</h3><p>绝大多数 L3/L4 候选人以 3 轮 Coding + 1 轮 Googleyness 为主，L5（Senior）必考分布式 System Design。</p></div>
+              <div class="faq-item"><h3>可以针对 Google HC Rubric 或 Meta 40 分钟双题做 1v1 压测吗？</h3><p>可以。预约后会严格按 45 分钟禁运行模式做双题计时演练，并逐项出具四维 Rubric 诊断反馈。</p></div>
             </div>
           </div>
         </section>
@@ -186,33 +197,33 @@
               <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
               <span class="brand-title" style="color: #fff;">CSCodePrep</span>
             </a>
-            <p style="margin: 0; max-width: 380px; font-size: 0.88rem;">
-              1-on-1 North America SWE, MLE, and Quant technical interview coaching, timed OA diagnostics, and rubric-calibrated Virtual Onsite mock loops.
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
             </p>
           </div>
           <div>
-            <h4>Navigation</h4>
+            <h4>核心导航</h4>
             <ul class="footer-links">
-              <li><a href="/">Home</a></li>
-              <li><a href="/coaching">1-on-1 Coaching Programs</a></li>
-              <li><a href="/companies/">Company Interview Hubs</a></li>
-              <li><a href="/guides/">Engineering &amp; Rubric Guides</a></li>
-              <li><a href="/mentors">Engineering Mentors</a></li>
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
             </ul>
           </div>
           <div>
-            <h4>Consultation</h4>
+            <h4>免费语音评估与预约</h4>
             <ul class="footer-links">
-              <li>Email: <a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
-              <li>WeChat Advisor: <a href="/contact#wechat">Scan QR to Schedule</a></li>
-              <li>Coverage: US PST / EST · Europe · APAC</li>
-              <li>Language: <a href="/zh/companies/google-swe-loop/">简体中文版</a></li>
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/companies/google-swe-loop/">English Version</a></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
           <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
-          <span>1-on-1 SWE, MLE &amp; Quant Technical Interview Prep</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
         </div>
       </div>
     </footer>

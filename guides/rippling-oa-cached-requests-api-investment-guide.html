@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rippling OA 三道真题拆解：缓存请求二分时间、国际生人数分页 API 与服务器投资闭式推导 | CSCodePrep</title>
+    <meta name="description" content="完整复盘 Rippling HackerRank OA 三道编程题：通过二分总时间判定服务请求调度可行性的 Cached Requests、逐页遍历大学数据库并做城市筛选与最大值比较的 Highest International Students，以及基于不等式推导直接求解的服务器投资（Server Investment）贪心。" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
+    <link rel="canonical" href="https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/guides/" />
+    <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rippling OA 三道真题拆解：缓存请求二分时间、国际生人数分页 API 与服务器投资闭式推导 | CSCodePrep" />
+    <meta property="og:description" content="完整复盘 Rippling HackerRank OA 三道编程题：通过二分总时间判定服务请求调度可行性的 Cached Requests、逐页遍历大学数据库并做城市筛选与最大值比较的 Highest International Students，以及基于不等式推导直接求解的服务器投资（Server Investment）贪心。" />
+    <meta property="og:url" content="https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide" />
+    <meta property="og:site_name" content="CSCodePrep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rippling OA 三道真题拆解：缓存请求二分时间、国际生人数分页 API 与服务器投资闭式推导 | CSCodePrep" />
+    <meta name="twitter:description" content="完整复盘 Rippling HackerRank OA 三道编程题：通过二分总时间判定服务请求调度可行性的 Cached Requests、逐页遍历大学数据库并做城市筛选与最大值比较的 Highest International Students，以及基于不等式推导直接求解的服务器投资（Server Investment）贪心。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Rippling OA 三道真题拆解：缓存请求二分时间、国际生人数分页 API 与服务器投资闭式推导","description":"完整复盘 Rippling HackerRank OA 三道编程题：通过二分总时间判定服务请求调度可行性的 Cached Requests、逐页遍历大学数据库并做城市筛选与最大值比较的 Highest International Students，以及基于不等式推导直接求解的服务器投资（Server Investment）贪心。","datePublished":"2026-11-14","dateModified":"2026-11-14","inLanguage":"zh-CN","mainEntityOfPage":"https://cscodeprep.com/guides/rippling-oa-cached-requests-api-investment-guide","author":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"},"publisher":{"@type":"Organization","name":"CSCodePrep","url":"https://cscodeprep.com/"}}]}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/theme.css" />
+  </head>
+  <body>
+    <a class="sr-skip" href="#content">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="/" aria-label="CSCodePrep Home">
+          <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
+          <span class="brand-text">
+            <span class="brand-title">CSCodePrep</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
+        <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
+          <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/">大厂考纲</a></li>
+            <li><a href="/guides/" aria-current="page">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/guides/" class="lang-btn" hreflang="en">EN</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="page-banner">
+        <div class="container">
+          <div class="breadcrumb"><a href="/">首页</a> / <a href="/guides/">OA/VO面经与真题库</a> / <span>Rippling / HackerRank</span></div>
+          <h1>Rippling OA 三道真题拆解：缓存请求二分时间、国际生人数分页 API 与服务器投资闭式推导</h1>
+          <p>完整复盘 Rippling HackerRank OA 三道编程题：通过二分总时间判定服务请求调度可行性的 Cached Requests、逐页遍历大学数据库并做城市筛选与最大值比较的 Highest International Students，以及基于不等式推导直接求解的服务器投资（Server Investment）贪心。</p>
+        </div>
+      </section>
+
+      <section class="article-shell">
+        <div class="container article-grid">
+          <article class="article-main prose">
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+              <span>OA 笔试真题</span> · <span>2026-11-14</span> · <span>11 分钟</span>
+            </div>
+            <div class="tldr-box"><h2>核心考点与通关速览</h2><ul><li>Rippling OA 是「二分查找 + REST 分页 + 数学推导」的典型组合，另附带 4 道选择题；编程题难度 Medium 到 Hard，重在可行性判定与分页完整性。</li><li>Cached Requests 的二分判定是：对时间上限 <code>t</code>，每个服务 <code>i</code> 的缓存请求数 <code>cnt[i]</code> 超出 <code>t</code> 的部分必须外迁，而每个服务可提供的额外容量为 <code>(t - cnt[i]) // 2</code>（外迁请求耗时 2 单位），当总外迁量 ≤ 总容量时 <code>t</code> 可行。</li><li>Server Investment 无需二分——对第 <code>i</code> 个网络设升级 <code>k</code> 台、出售 <code>n-k</code> 台，由 <code>money + (n-k)*sell &gt;= k*upgrade</code> 直接解得 <code>k &lt;= (money + n*sell)/(upgrade + sell)</code>，取 <code>floor</code> 并夹在 <code>[0, n]</code> 即得答案。</li></ul></div>
+            <figure class="figure-box"><img src="/static/figures/rippling-oa-binarysearch-api-investment.svg" alt="Rippling HackerRank OA 缓存请求二分、分页 API 国际生人数与服务器投资闭式推导架构图" /><figcaption>Rippling HackerRank OA 缓存请求二分、分页 API 国际生人数与服务器投资闭式推导架构图</figcaption></figure>
+            <h2>一、Rippling OA 全景与三道题定位</h2>
+<p>Rippling（SaaS HR/IT 管理平台）的在线测评在 HackerRank 平台发放，含 4 道选择题 + 2–3 道编程题，考察重点是<strong>二分查找的可行性建模、REST API 分页的完整性遍历，以及业务场景下的数学闭式推导</strong>。三道编程题代码量都不大，但每道都有一个「想清楚再写」的模型点。</p>
+<div class="table-wrap"><table><thead><tr><th>题目</th><th>算法内核</th><th>最优复杂度</th><th>关键卡点</th></tr></thead><tbody><tr><td><strong>Q1：Cached Requests</strong></td><td>二分答案 + 容量判定</td><td><code>O(m log m)</code></td><td>外迁容量只能按「2 单位/个」计，不可混用缓存容量</td></tr><tr><td><strong>Q2：Highest International Students</strong></td><td>REST 分页 + 城市筛选</td><td><code>O(total_pages)</code> 请求</td><td><code>&quot;15,075&quot;</code> 千分位字符串转 int；城市 1 优先、城市 2 回退</td></tr><tr><td><strong>Q3：Server Investment</strong></td><td>不等式闭式推导 + 贪心</td><td><code>O(n)</code></td><td>升级数量夹在 <code>[0, n]</code>；出售与升级是「卖旧筹新」的耦合关系</td></tr></tbody></table></div>
+<h2>二、Question 1：Cached Requests（缓存请求调度）</h2>
+<h3>1. 二分答案与可行性判定模型</h3>
+<p><code>n</code> 个服务处理 <code>m</code> 个请求，<code>cache[i]</code> 表示第 <code>i</code> 个请求的缓存所在服务（1-based）。请求若由自身缓存服务处理耗时 <code>1</code> 单位，若外迁到其它服务处理耗时 <code>2</code> 单位；不同服务并行，同一服务同一时刻只处理一个请求。求处理完所有请求的最短总时间。</p>
+<p>设答案时间为 <code>t</code>。先统计每个服务的缓存请求数 <code>cnt[1..n]</code>：</p>
+<ul><li>服务 <code>i</code> 自己在 <code>t</code> 时间内最多处理 <code>t</code> 个请求，若 <code>cnt[i] &gt; t</code>，则超出部分 <code>excess_i = cnt[i] - t</code> 必须外迁；</li><li>服务 <code>i</code> 在 <code>t</code> 时间内除了处理自己的 <code>cnt[i]</code> 个缓存请求，还能<strong>用剩余时间处理外迁请求</strong>（每个 2 单位），可提供的容量为 <code>capacity_i = (t - cnt[i]) // 2</code>（仅当 <code>cnt[i] &lt; t</code> 时为正）；</li><li>若 <code>Σ excess_i &lt;= Σ capacity_i</code>，则所有超出的缓存请求都能被外迁消化，<code>t</code> 可行。</li></ul>
+<p>二分最小的可行 <code>t</code> 即为答案。<code>t</code> 的下界是 <code>max(cnt)</code>（缓存请求最集中的服务至少要这么久），上界可设为 <code>m * 2</code>。</p>
+<pre><code class="language-python">from typing import List
+
+
+def min_time_cached_requests(n: int, cache: List[int]) -&gt; int:
+    m = len(cache)
+    cnt = [0] * (n + 1)
+    for c in cache:
+        cnt[c] += 1
+
+    def feasible(t: int) -&gt; bool:
+        excess = 0
+        capacity = 0
+        for i in range(1, n + 1):
+            c = cnt[i]
+            if c &gt; t:
+                excess += c - t
+            else:
+                capacity += (t - c) // 2
+        return excess &lt;= capacity
+
+    lo, hi = max(cnt), m * 2
+    ans = hi
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if feasible(mid):
+            ans = mid
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return ans</code></pre>
+<p>以 <code>n = 3, cache = [1, 1, 1, 2, 3]</code> 为例：<code>cnt = [3, 1, 1]</code>。<code>t = 3</code> 时服务 1 缓存 3 个恰好自处理完（excess 0），服务 2/3 各有 <code>(3-1)//2 = 1</code> 容量，总容量 2 ≥ 0，可行；<code>t = 2</code> 时服务 1 有 <code>1</code> 个 excess，服务 2/3 各 <code>(2-1)//2 = 0</code> 容量，总容量 0 &lt; 1，不可行。故答案为 <code>3</code>。</p>
+<h2>三、Question 2：Highest International Students（国际生人数最多的大学）</h2>
+<h3>分页完整性 + 城市优先回退</h3>
+<p>通过 <code>GET https://jsonmock.hackerrank.com/api/universities?page=num</code> 分页获取大学数据，目标：给定两个目标城市，返回<strong>第一个城市</strong>中国际生人数最多的大学名称；若第一个城市无数据，回退返回<strong>第二个城市</strong>中最多的大学。关键点：<code>international_students</code> 是千分位字符串（如 <code>&quot;15,075&quot;</code>），须去逗号转整数。</p>
+<pre><code class="language-python">import json
+import urllib.parse
+import urllib.request
+from typing import Optional
+
+API_BASE = &quot;https://jsonmock.hackerrank.com/api/universities&quot;
+
+
+def _int_students(raw: Optional[str]) -&gt; int:
+    if raw is None:
+        return -1
+    try:
+        return int(str(raw).replace(&quot;,&quot;, &quot;&quot;).strip())
+    except ValueError:
+        return -1
+
+
+def _fetch_page(page: int) -&gt; dict:
+    url = f&quot;{API_BASE}?page={page}&quot;
+    req = urllib.request.Request(url, headers={&quot;Accept&quot;: &quot;application/json&quot;})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.loads(resp.read().decode(&quot;utf-8&quot;))
+
+
+def highest_international_students(city1: str, city2: str) -&gt; Optional[str]:
+    page = 1
+    best1 = (&quot;&quot;, -1)   # (university, students)
+    best2 = (&quot;&quot;, -1)
+
+    while True:
+        payload = _fetch_page(page)
+        records = payload.get(&quot;data&quot;) or []
+        for rec in records:
+            city = (rec.get(&quot;location&quot;) or {}).get(&quot;city&quot;, &quot;&quot;)
+            if city.lower() == city1.lower():
+                s = _int_students(rec.get(&quot;international_students&quot;))
+                if s &gt; best1[1]:
+                    best1 = (rec.get(&quot;university&quot;, &quot;&quot;), s)
+            elif city.lower() == city2.lower():
+                s = _int_students(rec.get(&quot;international_students&quot;))
+                if s &gt; best2[1]:
+                    best2 = (rec.get(&quot;university&quot;, &quot;&quot;), s)
+
+        total_pages = int(payload.get(&quot;total_pages&quot;, 1))
+        if page &gt;= total_pages:
+            break
+        page += 1
+
+    if best1[0]:
+        return best1[0]
+    return best2[0] if best2[0] else None</code></pre>
+<blockquote><p>注意：城市字段可能嵌套在 <code>location.city</code> 而非顶层 <code>city</code>，务必以实际 API 返回结构为准（可先打印一页 JSON 核对字段路径）；比较时大小写不敏感，避免 <code>&quot;new york&quot;</code> 与 <code>&quot;New York&quot;</code> 失配。</p></blockquote>
+<h2>四、Question 3：Server Investment（服务器投资）</h2>
+<h3>闭式推导一步到位</h3>
+<p><code>n</code> 个网络，第 <code>i</code> 个网络有 <code>num_servers[i]</code> 台服务器、初始资金 <code>money[i]</code>、升级单台费用 <code>upgrade[i]</code>、出售单台收益 <code>sell[i]</code>。目标是让每个网络<strong>尽可能多地升级服务器</strong>（出售未升级的服务器来筹钱）。求每个网络最多可升级的台数。</p>
+<p>对第 <code>i</code> 个网络，设升级 <code>k</code> 台，则需出售其余 <code>n - k</code> 台（<code>n = num_servers[i]</code>）。资金约束为：</p>
+<p><code>money + (n - k) * sell &gt;= k * upgrade</code></p>
+<p>移项合并：</p>
+<p><code>money + n * sell &gt;= k * (upgrade + sell)</code>  ⇒  <code>k &lt;= (money + n * sell) / (upgrade + sell)</code></p>
+<p>于是最大升级数 <code>k = floor((money + n*sell) / (upgrade + sell))</code>，再夹在 <code>[0, n]</code> 之间（不能升级比拥有的还多）。注意 <code>upgrade + sell &gt; 0</code> 恒成立（费用与收益至少一个为正）。</p>
+<pre><code class="language-python">from typing import List
+
+
+def max_upgraded_servers(
+    num_servers: List[int],
+    money: List[int],
+    upgrade: List[int],
+    sell: List[int],
+) -&gt; List[int]:
+    result: List[int] = []
+    for n, m, u, s in zip(num_servers, money, upgrade, sell):
+        denom = u + s
+        if denom == 0:
+            result.append(n)  # 无成本也无收益，全部可视为已升级
+            continue
+        k = (m + n * s) // denom
+        k = max(0, min(n, k))
+        result.append(k)
+    return result</code></pre>
+<p>以 <code>n = 5, money = 10, upgrade = 4, sell = 2</code> 验证：<code>denom = 6</code>，<code>k = (10 + 5*2) // 6 = 20 // 6 = 3</code>。即升级 3 台、出售 2 台，资金 <code>10 + 4 = 14 &gt;= 3*4 = 12</code> 可行；升级 4 台需出售 1 台得 <code>10 + 2 = 12 &lt; 16</code> 不可行，故最大为 3，正确。</p>
+<h2>五、Rippling OA 备考要点</h2>
+<ol><li><strong>Q1</strong>：二分下界用 <code>max(cnt)</code> 而非 <code>1</code>；外迁容量只算 <code>(t - cnt)//2</code>，别把缓存请求自己的时间也当成可外迁容量。</li><li><strong>Q2</strong>：翻页必须 <code>while page &lt;= total_pages</code>，别只取第一页；千分位字符串务必 <code>replace(&quot;,&quot;, &quot;&quot;)</code> 再转 int。</li><li><strong>Q3</strong>：先想清「卖旧筹新」的耦合，再列不等式一步解出 <code>k</code>，不要写循环模拟买卖过程。</li></ol>
+            
+          </article>
+
+          <aside>
+            <div class="sidebar-card sticky">
+              <span class="card-kicker">硅谷 SENIOR+ 导师 1v1</span>
+              <h3 style="margin:0 0 0.5rem;">预约该厂同方向 1v1 模拟面试</h3>
+              <p style="font-size:0.88rem;color:var(--ink-body);margin:0 0 0.85rem;">
+                支持 30 分钟免费语音备考规划评估，匹配在职 Senior/Staff 工程师一对一打磨 OA 计时策略、CoderPad 实操与系统设计 Rubric。
+              </p>
+              <div class="qr-box">
+                <img src="/static/wechat-qrcode.jpg" alt="微信咨询二维码" width="84" height="84" loading="lazy" />
+                <div style="font-size:0.82rem;color:var(--ink-body);">
+                  <strong>微信扫码免费评估</strong><br/>
+                  <a href="mailto:shy991207@gmail.com" style="color:var(--teal-700);font-weight:600;">shy991207@gmail.com</a>
+                </div>
+              </div>
+              <div style="margin-top:1rem;">
+                <a class="btn btn-primary" style="width:100%;" href="/contact">预约 1v1 辅导与 Mock</a>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <span class="card-kicker">相关大厂面经拆解</span>
+              <div style="display:grid;gap:0.75rem;margin-top:0.5rem;">
+                <a href="/guides/amazon-sde2-phone-screen-lp-coding-rubric-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Amazon SDE II (L5) 技术电面通关指南：55 分钟 LP 行为追问、单调吞吐二分与时间轴容量调度拆解</a><a href="/guides/openai-vo-slack-kvserialization-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ OpenAI VO 高压复盘精讲：Design Slack 大频道读时扇出与 1KB 分片 KV 序列化</a><a href="/guides/snowflake-vo-kvstore-tree-quota-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Snowflake Backend SDE 电面实战精讲：支持事务的 KV Store、限高树删除策略与配额管理服务</a><a href="/guides/anthropic-sde-vo-stack-profiler-llm-api-snowflake-guide" style="font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.4;">→ Anthropic SDE 四轮 VO 全真复盘：采样栈防抖事件流、流式推理 API 架构与分布式发号器</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand-link" href="/" style="margin-bottom: 0.75rem;">
+              <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
+              <span class="brand-title" style="color: #fff;">CSCodePrep</span>
+            </a>
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
+            </p>
+          </div>
+          <div>
+            <h4>核心导航</h4>
+            <ul class="footer-links">
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>免费语音评估与预约</h4>
+            <ul class="footer-links">
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/guides/">English Version</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,53 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TikTok SWE &amp; MLE Interview Process (2026/2027): CodeSignal OA &amp; VO Hub | CSCodePrep</title>
-    <meta name="description" content="Complete 2026/2027 TikTok North America interview guide: CodeSignal 70-min Q1-Q4 pacing strategy, hidden edge-case diagnostics, and real-time feature pipeline system design." />
+    <title>TikTok 2026/2027 面试攻略：CodeSignal OA 四题满分策略、VO 算法与 MLE 实时特征架构 | CSCodePrep</title>
+    <meta name="description" content="TikTok 北美 SDE/MLE 2026/2027 OA 与 VO 专属考纲页：揭秘 CodeSignal 70 分钟 Q1→Q2→Q4→Q3 抢分法则、高频挂点诊断与短视频推荐实时特征系统设计。" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="icon" type="image/svg+xml" href="/static/brand-icon.svg" />
     <link rel="canonical" href="https://cscodeprep.com/companies/tiktok-codesignal-oa/" />
-    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/companies/tiktok-codesignal-oa/" />
-    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/zh/companies/tiktok-codesignal-oa/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cscodeprep.com/companies/tiktok-codesignal-oa/" />
+    <link rel="alternate" hreflang="en" href="https://cscodeprep.com/en/companies/tiktok-codesignal-oa/" />
     <link rel="alternate" hreflang="x-default" href="https://cscodeprep.com/companies/tiktok-codesignal-oa/" />
-    <link rel="alternate" type="application/rss+xml" title="CSCodePrep Engineering Interview Guides RSS" href="https://cscodeprep.com/sitemap.rss" />
-    <meta property="og:locale" content="en_US" />
+    <link rel="alternate" type="application/rss+xml" title="CSCodePrep 北美技术面试辅导与 OA/VO 真题库 RSS" href="https://cscodeprep.com/sitemap.rss" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="TikTok SWE &amp; MLE Interview Process (2026/2027): CodeSignal OA &amp; VO Hub | CSCodePrep" />
-    <meta property="og:description" content="Complete 2026/2027 TikTok North America interview guide: CodeSignal 70-min Q1-Q4 pacing strategy, hidden edge-case diagnostics, and real-time feature pipeline system design." />
+    <meta property="og:title" content="TikTok 2026/2027 面试攻略：CodeSignal OA 四题满分策略、VO 算法与 MLE 实时特征架构 | CSCodePrep" />
+    <meta property="og:description" content="TikTok 北美 SDE/MLE 2026/2027 OA 与 VO 专属考纲页：揭秘 CodeSignal 70 分钟 Q1→Q2→Q4→Q3 抢分法则、高频挂点诊断与短视频推荐实时特征系统设计。" />
     <meta property="og:url" content="https://cscodeprep.com/companies/tiktok-codesignal-oa/" />
     <meta property="og:site_name" content="CSCodePrep" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="TikTok SWE &amp; MLE Interview Process (2026/2027): CodeSignal OA &amp; VO Hub | CSCodePrep" />
-    <meta name="twitter:description" content="Complete 2026/2027 TikTok North America interview guide: CodeSignal 70-min Q1-Q4 pacing strategy, hidden edge-case diagnostics, and real-time feature pipeline system design." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What CodeSignal score is competitive for TikTok SWE/MLE?","acceptedAnswer":{"@type":"Answer","text":"Aim for 550–600/600 (full hidden-test pass on Q1, Q2, Q4 and near-complete Q3) to reliably clear automated screening."}},{"@type":"Question","name":"Are TikTok VO coding problems executed live?","acceptedAnswer":{"@type":"Answer","text":"Yes, most interviewers run test cases directly on the shared coding platform, making edge-case testing critical."}},{"@type":"Question","name":"How fast can I schedule a targeted TikTok OA diagnostic?","acceptedAnswer":{"@type":"Answer","text":"We offer 24–48h express 1-on-1 matching in Python, C++, Java, and Go across US/EU/APAC timezones."}},{"@type":"Question","name":"Does TikTok test System Design for New Grads?","acceptedAnswer":{"@type":"Answer","text":"New Grads rarely face a full System Design round, though HM rounds frequently probe architecture decisions from past internships."}}]}</script>
+    <meta name="twitter:title" content="TikTok 2026/2027 面试攻略：CodeSignal OA 四题满分策略、VO 算法与 MLE 实时特征架构 | CSCodePrep" />
+    <meta name="twitter:description" content="TikTok 北美 SDE/MLE 2026/2027 OA 与 VO 专属考纲页：揭秘 CodeSignal 70 分钟 Q1→Q2→Q4→Q3 抢分法则、高频挂点诊断与短视频推荐实时特征系统设计。" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"TikTok CodeSignal OA 需要考到多少分才能进 VO？","acceptedAnswer":{"@type":"Answer","text":"NG 与 Intern 热门组通常要求 540–600（或 4 题全 AC 含绝大部分隐藏点）；不同业务线（Ads/Infra/E-commerce）划线略有浮动，冲击满分最稳妥。"}},{"@type":"Question","name":"TikTok 面试可以用中文还是必须全英文？","acceptedAnswer":{"@type":"Answer","text":"北美办公室视面试官背景而定，华人团队常支持中英文切换，但跨组或美籍面试官全程英文，建议准备中英双语技术术语表达。"}},{"@type":"Question","name":"旧版文章 /oavo/tiktok-oa-codesignal-guide 迁移到哪里了？","acceptedAnswer":{"@type":"Answer","text":"已全面升级为 2026/2027 新版中英双语四题精讲，并保留了永久 301 无损跳转，可直接点击下方真题卡片阅读完整代码。"}},{"@type":"Question","name":"收到 TikTok OA 链接只有 3 天有效期，如何高效冲刺？","acceptedAnswer":{"@type":"Answer","text":"重点演练 CodeSignal 高频 Q3 刚体下落/旋转模板与 Q4 同余/前缀哈希优化，可预约 1v1 赛前诊断与模拟计时压测。"}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/theme.css" />
   </head>
     <body>
-      <a class="sr-skip" href="#content">Skip to main content</a>
+      <a class="sr-skip" href="#content">跳到主要内容</a>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand-link" href="/" aria-label="CSCodePrep Home">
           <img src="/static/brand-icon.svg" alt="CSCodePrep logo" width="34" height="34" />
           <span class="brand-text">
             <span class="brand-title">CSCodePrep</span>
-            <span class="brand-sub">North America SWE & MLE Interview Lab</span>
+            <span class="brand-sub">北美求职辅导 · OA辅导 · VO模拟面试</span>
           </span>
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Toggle menu">☰</button>
         <nav class="site-nav" data-nav-drawer aria-label="Primary navigation">
           <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/coaching">Coaching</a></li>
-            <li><a href="/companies/" aria-current="page">Company Hubs</a></li>
-            <li><a href="/guides/">Guides</a></li>
-            <li><a href="/mentors">Mentors</a></li>
-            <li><a href="/contact" class="nav-cta">Book 1-on-1 Prep</a></li>
-            <li><a href="/zh/companies/tiktok-codesignal-oa/" class="lang-btn" hreflang="zh-CN">中文</a></li>
+            <li><a href="/">首页</a></li>
+            <li><a href="/coaching">辅导方案</a></li>
+            <li><a href="/companies/" aria-current="page">大厂考纲</a></li>
+            <li><a href="/guides/">OA/VO面经库</a></li>
+            <li><a href="/mentors">硅谷导师</a></li>
+            <li><a href="/contact" class="nav-cta">免费评估与预约</a></li>
+            <li><a href="/en/companies/tiktok-codesignal-oa/" class="lang-btn" hreflang="en">EN</a></li>
           </ul>
         </nav>
       </div>
@@ -55,9 +55,9 @@
       <main id="content">
         <section class="page-banner">
           <div class="container">
-            <div class="breadcrumb"><a href="/">Home</a> / <a href="/companies/">Company Hubs</a> / <span>TIKTOK</span></div>
-            <h1>TikTok 2026/2027 CodeSignal OA &amp; Virtual Onsite Hub</h1>
-            <p>Crack TikTok's fast-paced San Jose, Seattle, and NYC SWE/MLE hiring loop — from clearing 600/600 on the 4-question CodeSignal OA to passing deep resume probes and real-time system design.</p>
+            <div class="breadcrumb"><a href="/">首页</a> / <a href="/companies/">大厂考纲</a> / <span>TIKTOK</span></div>
+            <h1>TikTok 2026/2027 CodeSignal OA &amp; VO 全流程考纲中心</h1>
+            <p>TikTok 北美校招与社招以“快节奏、重代码落地与高并发/推荐业务贴合度”著称。掌握 CodeSignal 600 分时间分配与 VO 算法/系统设计追问链，大幅提升通过率。</p>
           </div>
         </section>
 
@@ -66,26 +66,26 @@
             <div class="section-head">
               <div>
                 <p class="section-label">TIKTOK LOOP MATRIX</p>
-                <h2>TikTok North America SWE / MLE Stage Breakdown</h2>
-                <p class="section-sub">Covering Backend, Infra, Trust &amp; Safety, E-Commerce, and Recommendation MLE pipelines.</p>
+                <h2>TikTok 北美 SWE / MLE 考核轮次全景</h2>
+                <p class="section-sub">涵盖 San Jose、Seattle、New York 办公室 Backend、Infra、Ads 及 Recommendation MLE 岗位。</p>
               </div>
-              <a class="btn btn-primary" href="/contact">Book Targeted Mock</a>
+              <a class="btn btn-primary" href="/contact">预约 1v1 模拟面试</a>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Stage</th>
-                    <th>Format & Timing</th>
-                    <th>Core Rubric Focus</th>
-                    <th>Common Pitfall</th>
+                    <th>考核阶段</th>
+                    <th>时长与形式</th>
+                    <th>核心评分重点</th>
+                    <th>常见失分点</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>Stage 1 · CodeSignal OA</strong></td><td>70 mins, 4 questions (GCA / Custom)</td><td>Sliding windows, canonical cyclic hashing, 2D gravity simulation, modulo buckets</td><td>Burning 40 mins on Q3 matrix indexing and submitting an O(N^2) TLE on Q4</td></tr>
-                  <tr><td><strong>VO Round 1 · Live Algorithms</strong></td><td>45–60 mins, 1–2 Medium/Hard Qs</td><td>Graphs, monotonic stack, tree DP, prefix hashing with live execution</td><td>Missing 64-bit integer overflow or cyclic graph edge cases</td></tr>
-                  <tr><td><strong>VO Round 2 · Coding + Resume Depth</strong></td><td>60 mins (Coding + Infra/DB Deep Dive)</td><td>Concurrency safety, Redis/Kafka internals, latency profiling on past work</td><td>Listing metrics on resume without knowing benchmark methodology or bottlenecks</td></tr>
-                  <tr><td><strong>VO Round 3 · System / ML Design</strong></td><td>60 mins (Level-determining round)</td><td>Real-time Flink feature store, eliminating train-serve skew, hybrid feed fan-out</td><td>Discussing offline models while ignoring online P99 serving SLA and fallbacks</td></tr>
+                  <tr><td><strong>Stage 1 · CodeSignal OA</strong></td><td>70 分钟 4 题（GCA / 定制题库）</td><td>数组/字符串处理、循环移位规范化、二维重力模拟、同余桶/哈希优化</td><td>死磕 Q3 模拟耗尽时间导致高权重的 Q4 写暴力 TLE</td></tr>
+                  <tr><td><strong>VO Round 1 · 算法编码面</strong></td><td>45–60 分钟 1–2 道 Medium/Hard</td><td>图论 BFS/DFS、单调栈、前缀和与树形 DP，要求本地/平台实跑通过</td><td>忽略极端数据范围（10^9 溢出、空串、环图）导致测试用例报 WA</td></tr>
+                  <tr><td><strong>VO Round 2 · 项目深挖 + 工程算法</strong></td><td>60 分钟（代码 + 简历底层追问）</td><td>高并发缓存、消息队列背压、分布式锁或 SQL/并发编程实战</td><td>简历写的 QPS / 延迟指标说不清压测口径与瓶颈定位手段</td></tr>
+                  <tr><td><strong>VO Round 3 · System / ML Design</strong></td><td>60 分钟（社招与 MLE 核心定级轮）</td><td>短视频实时特征管道、消除 Train-Serve Skew、Feed 推拉结合架构</td><td>泛泛谈推荐模型，忽略线上特征低延迟一致性与降级兜底</td></tr>
                 </tbody>
               </table>
             </div>
@@ -97,29 +97,29 @@
             <div class="section-head">
               <div>
                 <p class="section-label">CALIBRATION RUBRICS</p>
-                <h2>High-Signal Grading Takeaways</h2>
+                <h2>关键高分评分标准（Strong Hire 要点）</h2>
               </div>
             </div>
             <div class="grid-3">
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 01</span>
-                  <h3>Always Solve Q1 → Q2 → Q4 → Q3</h3>
-                  <p>Q4 usually requires fewer lines of code than Q3 and carries higher GCA weight. Secure Q1, Q2, and Q4 in the first 35 minutes before tackling Q3.</p>
+                  <h3>CodeSignal 严守 Q1 → Q2 → Q4 → Q3</h3>
+                  <p>Q4 代码量往往短于 Q3 且 GCA 权重更高。先用 10 分钟清完前两题，直接用 20 分钟拿满 Q4，再回头从容解决 Q3 矩阵模拟。</p>
                 </div>
               </article>
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 02</span>
-                  <h3>Expect Deep 'Onion-Peeling' Resume Probes</h3>
-                  <p>TikTok engineers drill into every database, cache, and queue listed on your resume — prepare failure modes and concrete P99 trade-offs.</p>
+                  <h3>简历项目必须经得起“剥洋葱”追问</h3>
+                  <p>字节/TikTok 面试官极爱顺着简历里的 Redis/Kafka/Flink 一路追问到底层数据结构与故障切换，切忌写不熟悉的技术栈。</p>
                 </div>
               </article>
               <article class="card">
                 <div>
                   <span class="card-kicker">RUBRIC 03</span>
-                  <h3>MLE Differentiator: Train-Serve Skew</h3>
-                  <p>Show how online Flink feature ingestion logs exact serving-time feature vectors back to offline storage to eliminate feature drift.</p>
+                  <h3>MLE 必答 Train-Serve Skew 治理</h3>
+                  <p>系统设计轮讲清楚 Kafka → Flink 实时窗口特征与离线 Hive/Iceberg 样本对齐机制，直接拉开与普通候选人的定级差距。</p>
                 </div>
               </article>
             </div>
@@ -131,19 +131,41 @@
             <div class="section-head">
               <div>
                 <p class="section-label">PLAYBOOKS &amp; GUIDES</p>
-                <h2>Related Engineering Guides</h2>
+                <h2>配套深度 OA 真题与 VO 面经文章</h2>
               </div>
             </div>
             <div class="grid-2">
               <article class="card">
                 <div>
-                  <span class="card-kicker">TikTok / CodeSignal GCA</span>
-                  <h3><a href="/guides/tiktok-oa-codesignal-guide">TikTok CodeSignal OA Guide 2026/2027: 4 High-Frequency Questions &amp; 70-Minute Pacing Rubric</a></h3>
-                  <p>Complete engineering diagnostic for the 2026/2027 TikTok North America SWE &amp; MLE CodeSignal OA: why strong candidates stall at 480/600, optimal Q1→Q2→Q4→Q3 execution order, canonical cyclic digit hashing, O(10·N) modulo-K concatenation buckets, and rigid-body gravity simulation.</p>
+                  <span class="card-kicker">TikTok / CodeSignal</span>
+                  <h3><a href="/guides/tiktok-oa-codesignal-four-questions-guide">TikTok 2026/2027 NG &amp; Intern CodeSignal OA 四道高频题精讲：挂点诊断与 70 分钟满分策略</a></h3>
+                  <p>从候选人高频挂点诊断与 CodeSignal GCA 600 分评分机制出发，完整拆解 TikTok 2026/2027 秋招与春招四道典型 OA 真题：滑动窗口波动阈值、循环数位等价对、二维重力连通块消除模拟，以及同余桶拼接整除计数 O(N) 实现。</p>
                 </div>
                 <div class="card-foot">
-                  <span>2026-11-30</span>
-                  <a class="link-accent" href="/guides/tiktok-oa-codesignal-guide">Read Guide →</a>
+                  <span>2026-11-29</span>
+                  <a class="link-accent" href="/guides/tiktok-oa-codesignal-four-questions-guide">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">TikTok / MLE</span>
+                  <h3><a href="/guides/tiktok-realtime-feature-pipeline-design">短视频推荐与实时特征管道工程复盘：消除 Train-Serve Skew 的完整架构</a></h3>
+                  <p>针对北美 MLE 与推荐系统面试，系统拆解亿级视频召回-粗排-精排-重排漏斗、Flink 秒级实时特征更新、Online Feature Logging 避免训练预测不一致，以及延迟反馈样本拼接方法。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-11-21</span>
+                  <a class="link-accent" href="/guides/tiktok-realtime-feature-pipeline-design">阅读全文 →</a>
+                </div>
+              </article>
+              <article class="card">
+                <div>
+                  <span class="card-kicker">Infrastructure</span>
+                  <h3><a href="/guides/distributed-rate-limiter-production-design">分布式限流器生产级设计指南：令牌桶、滑动窗口与 Redis Lua 原子实现</a></h3>
+                  <p>从面试常考的分布式 API Rate Limiter 出发，对比四种经典限流算法边界差异，给出可直接上生产的 Redis Lua 单往返原子令牌桶脚本，以及百万 QPS 场景下的本地令牌批租借优化。</p>
+                </div>
+                <div class="card-foot">
+                  <span>2026-11-20</span>
+                  <a class="link-accent" href="/guides/distributed-rate-limiter-production-design">阅读全文 →</a>
                 </div>
               </article>
             </div>
@@ -155,14 +177,14 @@
             <div class="section-head">
               <div>
                 <p class="section-label">FAQ</p>
-                <h2>Frequently Asked Questions</h2>
+                <h2>高频备考疑问</h2>
               </div>
             </div>
             <div class="faq-list">
-              <div class="faq-item"><h3>What CodeSignal score is competitive for TikTok SWE/MLE?</h3><p>Aim for 550–600/600 (full hidden-test pass on Q1, Q2, Q4 and near-complete Q3) to reliably clear automated screening.</p></div>
-              <div class="faq-item"><h3>Are TikTok VO coding problems executed live?</h3><p>Yes, most interviewers run test cases directly on the shared coding platform, making edge-case testing critical.</p></div>
-              <div class="faq-item"><h3>How fast can I schedule a targeted TikTok OA diagnostic?</h3><p>We offer 24–48h express 1-on-1 matching in Python, C++, Java, and Go across US/EU/APAC timezones.</p></div>
-              <div class="faq-item"><h3>Does TikTok test System Design for New Grads?</h3><p>New Grads rarely face a full System Design round, though HM rounds frequently probe architecture decisions from past internships.</p></div>
+              <div class="faq-item"><h3>TikTok CodeSignal OA 需要考到多少分才能进 VO？</h3><p>NG 与 Intern 热门组通常要求 540–600（或 4 题全 AC 含绝大部分隐藏点）；不同业务线（Ads/Infra/E-commerce）划线略有浮动，冲击满分最稳妥。</p></div>
+              <div class="faq-item"><h3>TikTok 面试可以用中文还是必须全英文？</h3><p>北美办公室视面试官背景而定，华人团队常支持中英文切换，但跨组或美籍面试官全程英文，建议准备中英双语技术术语表达。</p></div>
+              <div class="faq-item"><h3>旧版文章 /oavo/tiktok-oa-codesignal-guide 迁移到哪里了？</h3><p>已全面升级为 2026/2027 新版中英双语四题精讲，并保留了永久 301 无损跳转，可直接点击下方真题卡片阅读完整代码。</p></div>
+              <div class="faq-item"><h3>收到 TikTok OA 链接只有 3 天有效期，如何高效冲刺？</h3><p>重点演练 CodeSignal 高频 Q3 刚体下落/旋转模板与 Q4 同余/前缀哈希优化，可预约 1v1 赛前诊断与模拟计时压测。</p></div>
             </div>
           </div>
         </section>
@@ -175,33 +197,33 @@
               <img src="/static/brand-icon.svg" alt="" width="30" height="30" />
               <span class="brand-title" style="color: #fff;">CSCodePrep</span>
             </a>
-            <p style="margin: 0; max-width: 380px; font-size: 0.88rem;">
-              1-on-1 North America SWE, MLE, and Quant technical interview coaching, timed OA diagnostics, and rubric-calibrated Virtual Onsite mock loops.
+            <p style="margin: 0; max-width: 390px; font-size: 0.88rem;">
+              硅谷与纽约在职 Senior/Staff 工程师团队，专注北美及海外 SDE面试、MLE面试、量化求职辅导：提供 OA辅导（CodeSignal / HackerRank）、VO模拟面试、算法辅导、系统设计辅导、BQ辅导与工业级简历润色。
             </p>
           </div>
           <div>
-            <h4>Navigation</h4>
+            <h4>核心导航</h4>
             <ul class="footer-links">
-              <li><a href="/">Home</a></li>
-              <li><a href="/coaching">1-on-1 Coaching Programs</a></li>
-              <li><a href="/companies/">Company Interview Hubs</a></li>
-              <li><a href="/guides/">Engineering &amp; Rubric Guides</a></li>
-              <li><a href="/mentors">Engineering Mentors</a></li>
+              <li><a href="/">网站首页</a></li>
+              <li><a href="/coaching">1v1 辅导方案与简历润色</a></li>
+              <li><a href="/companies/">北美大厂面试考纲中心</a></li>
+              <li><a href="/guides/">OA / VO 真题与面经分享</a></li>
+              <li><a href="/mentors">硅谷 Senior+ 导师团队</a></li>
             </ul>
           </div>
           <div>
-            <h4>Consultation</h4>
+            <h4>免费语音评估与预约</h4>
             <ul class="footer-links">
-              <li>Email: <a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
-              <li>WeChat Advisor: <a href="/contact#wechat">Scan QR to Schedule</a></li>
-              <li>Coverage: US PST / EST · Europe · APAC</li>
-              <li>Language: <a href="/zh/companies/tiktok-codesignal-oa/">简体中文版</a></li>
+              <li>官方邮箱：<a href="mailto:shy991207@gmail.com">shy991207@gmail.com</a></li>
+              <li>微信顾问：<a href="/contact#wechat">扫码预约 30 分钟免费评估</a></li>
+              <li>覆盖地区：北美 PST / EST · 英国欧洲 · 新加坡澳洲</li>
+              <li>语言版本：<a href="/en/companies/tiktok-codesignal-oa/">English Version</a></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
           <span>© 2026 CSCodePrep (cscodeprep.com). All rights reserved.</span>
-          <span>1-on-1 SWE, MLE &amp; Quant Technical Interview Prep</span>
+          <span>北美技术面试辅导 · OA辅导 · VO模拟面试 · 系统设计辅导</span>
         </div>
       </div>
     </footer>
